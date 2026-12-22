@@ -129,7 +129,7 @@ export function LandingScreen() {
         <section>
           <SectionText
             title="Take your notes here too"
-            text="Meeting notes, plans and ideas sit in the project they belong to. It’s small on purpose, so you can just open a page and write."
+            text="Meeting notes, plans and ideas sit in the project they belong to, or in Notes for everyone. It’s small on purpose, so you can just open a page and write."
           />
           <Stage
             colors="night"

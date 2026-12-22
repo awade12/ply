@@ -15,7 +15,7 @@ export function useCommandRows(menu: Menu, moveCount: number) {
   const goTo = useGoTo(menu)
   const place = useCurrentPlace(menu.context)
   const createDocument = useCreateDocument(menu)
-  const projectId = place && 'projectId' in place ? place.projectId : undefined
+  const projectId = place && 'projectId' in place ? (place.projectId ?? undefined) : undefined
   const teamId = place?.kind === 'issue' ? place.teamId : undefined
   const team = workspace.teams.find(({ id }) => id === teamId) ?? workspace.teams[0]
   const plus = <Icon name="plus" className="text-ink-muted" />
@@ -35,6 +35,13 @@ export function useCommandRows(menu: Menu, moveCount: number) {
             },
           ]
         : []),
+      {
+        id: 'new-note',
+        name: 'New note',
+        mark: plus,
+        title: describe('New note'),
+        act: () => createDocument.mutate({ projectId: null, title }),
+      },
       {
         id: 'new-doc',
         name: 'New doc',
@@ -71,6 +78,13 @@ export function useCommandRows(menu: Menu, moveCount: number) {
       mark: <Icon name="project" className="text-ink-muted" />,
       title: 'Projects',
       act: goTo.openProjects,
+    },
+    {
+      id: 'go-notes',
+      name: 'Notes',
+      mark: <Icon name="document" className="text-ink-muted" />,
+      title: 'Notes',
+      act: goTo.openNotes,
     },
     ...workspace.teams.flatMap(({ id, code, name, hasCycles, hasSort, hasRecap }) => [
       {

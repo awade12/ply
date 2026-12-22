@@ -6,17 +6,28 @@ import type {
 } from '@tracker/contract'
 import { api, readJson } from '../../shared/api/client.ts'
 
-const listRoute = api.projects[':projectId'].documents
+const projectRoute = api.projects[':projectId']
+const workspaceRoute = api.workspaces[':organizationId']
 const route = api.documents[':documentId']
 
-const loadDocuments = (projectId: string) => readJson(listRoute.$get({ param: { projectId } }))
+export type DocsPlace = { organizationId: string; projectId: string | null }
+
+const readPlaceKey = ({ organizationId, projectId }: DocsPlace) => projectId ?? organizationId
+
+const loadDocuments = ({ organizationId, projectId }: DocsPlace) =>
+  projectId
+    ? readJson(projectRoute.documents.$get({ param: { projectId } }))
+    : readJson(workspaceRoute.documents.$get({ param: { organizationId } }))
 const loadDocument = (documentId: string) => readJson(route.$get({ param: { documentId } }))
 
 export type DocumentSummary = Awaited<ReturnType<typeof loadDocuments>>[number]
-export type ProjectDocument = Awaited<ReturnType<typeof loadDocument>>
+export type OpenDocument = Awaited<ReturnType<typeof loadDocument>>
 
-export const documentsQuery = (projectId: string) =>
-  queryOptions({ queryKey: ['documents', projectId], queryFn: () => loadDocuments(projectId) })
+export const documentsQuery = (place: DocsPlace) =>
+  queryOptions({
+    queryKey: ['documents', readPlaceKey(place)],
+    queryFn: () => loadDocuments(place),
+  })
 
 export const documentQuery = (documentId: string) =>
   queryOptions({
@@ -25,8 +36,13 @@ export const documentQuery = (documentId: string) =>
     staleTime: 0,
   })
 
-export const createDocument = (projectId: string, json: CreateDocumentInput = {}) =>
-  readJson(listRoute.$post({ param: { projectId }, json }))
+export const createDocument = (
+  { organizationId, projectId }: DocsPlace,
+  json: CreateDocumentInput = {},
+) =>
+  projectId
+    ? readJson(projectRoute.documents.$post({ param: { projectId }, json }))
+    : readJson(workspaceRoute.documents.$post({ param: { organizationId }, json }))
 
 export const saveDocument = (documentId: string, json: SaveDocumentInput) =>
   readJson(route.$put({ param: { documentId }, json }))
@@ -34,15 +50,17 @@ export const saveDocument = (documentId: string, json: SaveDocumentInput) =>
 export const arrangeDocument = (documentId: string, json: ArrangeDocumentInput) =>
   readJson(route.$patch({ param: { documentId }, json }))
 
-const loadDeleted = (projectId: string) =>
-  readJson(api.projects[':projectId']['deleted-documents'].$get({ param: { projectId } }))
+const loadDeleted = ({ organizationId, projectId }: DocsPlace) =>
+  projectId
+    ? readJson(projectRoute['deleted-documents'].$get({ param: { projectId } }))
+    : readJson(workspaceRoute['deleted-documents'].$get({ param: { organizationId } }))
 
 export type DeletedDocument = Awaited<ReturnType<typeof loadDeleted>>[number]
 
-export const deletedDocumentsQuery = (projectId: string) =>
+export const deletedDocumentsQuery = (place: DocsPlace) =>
   queryOptions({
-    queryKey: ['documents', projectId, 'deleted'],
-    queryFn: () => loadDeleted(projectId),
+    queryKey: ['documents', readPlaceKey(place), 'deleted'],
+    queryFn: () => loadDeleted(place),
   })
 
 export const restoreDocument = (documentId: string) =>
@@ -70,10 +88,10 @@ export const versionQuery = (documentId: string, versionId: string) =>
 export const restoreVersion = (documentId: string, versionId: string) =>
   readJson(route.versions[':versionId'].restore.$post({ param: { documentId, versionId } }))
 
-export const uploadImage = (projectId: string, file: File) =>
+export const uploadImage = (documentId: string, file: File) =>
   readJson(
-    api.projects[':projectId'].images.$post(
-      { param: { projectId } },
+    route.images.$post(
+      { param: { documentId } },
       { headers: { 'content-type': file.type }, init: { body: file } },
     ),
   )

@@ -40,8 +40,7 @@ export function DocumentList(props: DocumentListProps) {
             {group.documents.map((document) => (
               <motion.li key={document.id} layout="position">
                 <Link
-                  from="/$workspace/projects/$project/docs"
-                  to="/$workspace/projects/$project/docs"
+                  to="."
                   search={{ doc: document.id }}
                   aria-current={document.id === selectedId ? 'page' : undefined}
                   className={`flex gap-2.5 rounded-[8px] p-2.5 hover:bg-selected ${document.id === selectedId ? 'bg-chip' : ''}`}
@@ -61,8 +60,7 @@ export function DocumentList(props: DocumentListProps) {
       ))}
       {(deletedCount > 0 || isShowingDeleted) && (
         <Link
-          from="/$workspace/projects/$project/docs"
-          to="/$workspace/projects/$project/docs"
+          to="."
           search={{ view: 'deleted' }}
           aria-current={isShowingDeleted ? 'page' : undefined}
           className={`flex h-9 items-center gap-2.5 rounded-[8px] px-2.5 hover:bg-selected ${isShowingDeleted ? 'bg-chip' : 'text-ink-soft'}`}

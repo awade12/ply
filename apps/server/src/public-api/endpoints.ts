@@ -1,7 +1,8 @@
 import { commentEndpoints } from './issue/comment-endpoints.ts'
 import { issueEndpoints } from './issue/issue-endpoints.ts'
 import { cycleEndpoints } from './plan/cycle-endpoints.ts'
-import { docEndpoints } from './plan/doc-endpoints.ts'
+import { docEndpoints } from './plan/doc/doc-endpoints.ts'
+import { docListEndpoints } from './plan/doc/doc-list-endpoints.ts'
 import { projectEndpoints } from './plan/project-endpoints.ts'
 import { labelEndpoints } from './workspace/label-endpoints.ts'
 import { searchEndpoints } from './workspace/search-endpoints.ts'
@@ -14,6 +15,7 @@ export const endpoints = [
   ...issueEndpoints,
   ...commentEndpoints,
   ...projectEndpoints,
+  ...docListEndpoints,
   ...docEndpoints,
   ...cycleEndpoints,
   ...labelEndpoints,

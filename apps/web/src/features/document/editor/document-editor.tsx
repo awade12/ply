@@ -14,7 +14,7 @@ import { takeImages } from '../../../shared/writing/insert/take-images.ts'
 import { useImages } from '../../../shared/writing/insert/use-images.ts'
 import { createSlashMenu } from '../../../shared/writing/menu/slash-menu.ts'
 import type { IssueContext } from '../../issue/data/issue-context.ts'
-import { documentQuery, type ProjectDocument, uploadImage } from '../documents-query.ts'
+import { documentQuery, type OpenDocument, uploadImage } from '../documents-query.ts'
 import { documentExtensions } from './blocks/extensions.ts'
 import { IssueBlockContext } from './blocks/issue-block.tsx'
 import { IssueTools } from './insert/issue-tools.tsx'
@@ -30,7 +30,7 @@ const readContent = (editor: Editor): Draft['content'] => ({
 
 type DocumentEditorProps = {
   documentId: string
-  projectId: string
+  projectId: string | null
   context: IssueContext
   actions: ReactNode
 }
@@ -43,7 +43,7 @@ export function DocumentEditor(props: DocumentEditorProps) {
   const titleNow = useRef(title)
   const tools = useRef<InsertHandle>(null)
   const issueTools = useRef<IssueInsert>(null)
-  const { addImages, isAdding, problem } = useImages((file) => uploadImage(projectId, file))
+  const { addImages, isAdding, problem } = useImages((file) => uploadImage(documentId, file))
   const client = useQueryClient()
   const [extensions] = useState(() => [
     ...documentExtensions,
@@ -67,7 +67,7 @@ export function DocumentEditor(props: DocumentEditorProps) {
     showVersion(document)
   })
 
-  function showVersion(latest: ProjectDocument) {
+  function showVersion(latest: OpenDocument) {
     editor.commands.setContent(latest.content, { emitUpdate: false })
     titleNow.current = latest.title
     setTitle(latest.title)

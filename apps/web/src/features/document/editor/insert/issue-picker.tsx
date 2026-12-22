@@ -1,15 +1,14 @@
-import { useQuery } from '@tanstack/react-query'
 import { type RefObject, useId, useState } from 'react'
 import { useHighlight } from '../../../../shared/list/use-highlight.ts'
 import { Icon } from '../../../../shared/ui/icon.tsx'
 import { findTeamOf, type IssueContext } from '../../../issue/data/issue-context.ts'
-import { projectIssuesQuery } from '../../../issue/data/issue-queries.ts'
 import { IssueFacts } from '../blocks/issue-facts.tsx'
+import { useLinkableIssues } from '../blocks/use-linkable-issues.ts'
 
 const maxShown = 8
 
 type IssuePickerProps = {
-  projectId: string
+  projectId: string | null
   context: IssueContext
   searchField: RefObject<HTMLInputElement | null>
   onChoose: (issueId: string) => void
@@ -18,7 +17,8 @@ type IssuePickerProps = {
 
 export function IssuePicker(props: IssuePickerProps) {
   const { projectId, context, searchField, onChoose, onCreate } = props
-  const { data: issues } = useQuery(projectIssuesQuery(projectId))
+  const issues = useLinkableIssues(projectId, context)
+  const findLabel = projectId ? 'Find an issue in this project' : 'Find an issue'
   const [words, setWords] = useState('')
   const listId = useId()
   const search = words.trim().toLowerCase()
@@ -55,11 +55,11 @@ export function IssuePicker(props: IssuePickerProps) {
         <input
           ref={searchField}
           role="combobox"
-          aria-label="Find an issue in this project"
+          aria-label={findLabel}
           aria-expanded="true"
           aria-controls={listId}
           aria-activedescendant={`${listId}-${active}`}
-          placeholder="Find an issue in this project"
+          placeholder={findLabel}
           value={words}
           onChange={(event) => {
             setWords(event.target.value)

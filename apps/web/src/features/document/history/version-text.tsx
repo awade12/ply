@@ -38,7 +38,7 @@ const extensions = [...documentExtensions, ChangeMarks]
 type VersionTextProps = {
   content: JSONContent
   previous: JSONContent | null
-  projectId: string
+  projectId: string | null
   context: IssueContext
 }
 

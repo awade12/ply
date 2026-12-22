@@ -66,6 +66,15 @@ export function SidebarContent({ workspace, onLeave }: SidebarContentProps) {
         >
           All projects
         </SidebarLink>
+        <SidebarLink
+          mark={<Icon name="document" />}
+          to="/$workspace/notes"
+          params={params}
+          activeOptions={{ includeSearch: false }}
+          onClick={onLeave}
+        >
+          Notes
+        </SidebarLink>
       </div>
       {team && (
         <>

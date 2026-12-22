@@ -51,10 +51,10 @@ export async function findDocuments(database: Database, organizationId: string, 
       content: document.content,
     })
     .from(document)
-    .innerJoin(project, eq(project.id, document.projectId))
+    .leftJoin(project, eq(project.id, document.projectId))
     .where(
       and(
-        eq(project.organizationId, organizationId),
+        eq(document.organizationId, organizationId),
         isNull(document.deletedAt),
         isNull(project.deletedAt),
         hasEveryWord(allText, words),

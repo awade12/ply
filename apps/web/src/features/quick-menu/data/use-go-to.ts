@@ -21,9 +21,15 @@ export function useGoTo({ context, close }: Menu) {
       close()
       navigate({ to: '/$workspace/projects/$project', params: { workspace, project } })
     },
-    openDocument: async (project: string, doc: string) => {
+    openDocument: async (project: string | null, doc: string) => {
       close()
-      await queryClient.fetchQuery(documentsQuery(project))
+      await queryClient.fetchQuery(
+        documentsQuery({ organizationId: context.workspace.id, projectId: project }),
+      )
+      if (!project) {
+        await navigate({ to: '/$workspace/notes', params: { workspace }, search: { doc } })
+        return
+      }
       await navigate({
         to: '/$workspace/projects/$project/docs',
         params: { workspace, project },
@@ -45,6 +51,10 @@ export function useGoTo({ context, close }: Menu) {
     openProjects: () => {
       close()
       navigate({ to: '/$workspace/projects', params: { workspace } })
+    },
+    openNotes: () => {
+      close()
+      navigate({ to: '/$workspace/notes', params: { workspace } })
     },
     openSettings: () => {
       close()

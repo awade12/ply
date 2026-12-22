@@ -11,7 +11,7 @@ import { documentQuery, restoreVersion, versionQuery, versionsQuery } from '../d
 import { VersionList } from './version-list.tsx'
 import { VersionText } from './version-text.tsx'
 
-type HistoryScreenProps = { documentId: string; projectId: string; context: IssueContext }
+type HistoryScreenProps = { documentId: string; projectId: string | null; context: IssueContext }
 
 export function HistoryScreen({ documentId, projectId, context }: HistoryScreenProps) {
   const { people } = context.workspace

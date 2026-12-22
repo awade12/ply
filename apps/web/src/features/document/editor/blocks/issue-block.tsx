@@ -1,13 +1,13 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { mergeAttributes, Node } from '@tiptap/core'
 import { NodeViewWrapper, type ReactNodeViewProps, ReactNodeViewRenderer } from '@tiptap/react'
 import { createContext, use } from 'react'
 import { findTeamOf, type IssueContext } from '../../../issue/data/issue-context.ts'
-import { type Issue, projectIssuesQuery } from '../../../issue/data/issue-queries.ts'
+import type { Issue } from '../../../issue/data/issue-queries.ts'
 import { IssueFacts } from './issue-facts.tsx'
+import { useLinkableIssues } from './use-linkable-issues.ts'
 
-type BlockContext = { projectId: string; context: IssueContext }
+type BlockContext = { projectId: string | null; context: IssueContext }
 
 export const IssueBlockContext = createContext<BlockContext | null>(null)
 
@@ -40,14 +40,13 @@ function IssueBlockView({ node, selected }: ReactNodeViewProps) {
 }
 
 function LinkedIssue({ issueId, projectId, context }: BlockContext & { issueId: string }) {
-  const { data: issues } = useQuery(projectIssuesQuery(projectId))
+  const issues = useLinkableIssues(projectId, context)
+  const missing = projectId
+    ? "This issue isn't in the project any more."
+    : 'This issue was deleted.'
   const issue = issues?.find(({ id }) => id === issueId)
   if (issue) return <IssueLine issue={issue} context={context} />
-  return (
-    <p className="px-3.5 py-2.5 text-ink-muted">
-      {issues ? "This issue isn't in the project any more." : 'Loading…'}
-    </p>
-  )
+  return <p className="px-3.5 py-2.5 text-ink-muted">{issues ? missing : 'Loading…'}</p>
 }
 
 function IssueLine({ issue, context }: { issue: Issue; context: IssueContext }) {

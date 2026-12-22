@@ -39,9 +39,12 @@ export function useStartRows(menu: Menu) {
       .map(({ teamId, number }) => ({ ...issueQuery(teamId, number), retry: false })),
     combine: (results) => results.flatMap(({ data }) => data?.issue ?? []),
   })
-  const projectIds = places.flatMap((place) => (place.kind === 'document' ? place.projectId : []))
+  const projectIds = places.flatMap((place) => (place.kind === 'document' ? [place.projectId] : []))
   const documents = useQueries({
-    queries: [...new Set(projectIds)].map((id) => ({ ...documentsQuery(id), retry: false })),
+    queries: [...new Set(projectIds)].map((id) => ({
+      ...documentsQuery({ organizationId: context.workspace.id, projectId: id }),
+      retry: false,
+    })),
     combine: (results) => results.flatMap(({ data }) => data ?? []),
   })
 
@@ -58,8 +61,8 @@ export function useStartRows(menu: Menu) {
       return issue && moveRows.every(({ id }) => id !== issue.id) ? buildIssueRow(issue, tools) : []
     }
     const project = projects.find(({ id }) => id === place.projectId)
-    if (!project) return []
-    if (place.kind === 'project') return buildProjectRow(project, tools)
+    if (place.kind === 'project') return project ? buildProjectRow(project, tools) : []
+    if (place.projectId && !project) return []
     const document = documents.find(({ id }) => id === place.documentId)
     return document ? buildDocumentRow(document, project, tools) : []
   })

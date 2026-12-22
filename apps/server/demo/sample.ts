@@ -141,20 +141,33 @@ export const issues: SampleIssue[] = [
 export const documents = [
   {
     title: 'Pricing plan',
+    project: 'pay',
     kind: 'decision',
     isPinned: true,
     lines: ['Unlocking costs €1, then €0.15 a minute.', 'The deposit is €20 and is never charged.'],
   },
   {
     title: 'Call with the bank',
+    project: 'pay',
     kind: 'note',
     isPinned: false,
     lines: ['Deposits can be held for up to seven days.', 'Show riders a message while they wait.'],
   },
   {
     title: 'Charge riders only after the bike unlocks',
+    project: 'pay',
     kind: 'decision',
     isPinned: false,
     lines: ['Nobody should pay for a bike that stays locked.'],
+  },
+  {
+    title: 'How we work',
+    project: null,
+    kind: 'note',
+    isPinned: true,
+    lines: [
+      'Pass an issue on as soon as your part is done.',
+      'Say what the next person needs to do.',
+    ],
   },
 ] as const

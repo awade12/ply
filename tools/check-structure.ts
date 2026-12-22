@@ -5,7 +5,7 @@ import { extname, join, relative } from 'node:path'
 const root = join(import.meta.dirname, '..')
 const maxLines = 500
 const maxFiles = 5
-const skippedFolders = new Set(['node_modules', 'dist', 'migrations'])
+const skippedFolders = new Set(['node_modules', 'dist', 'migrations', 'changelog'])
 const codeExtensions = new Set(['.ts', '.tsx', '.css'])
 const fileName = /^(_{0,2}|\$)[a-z0-9]+([.-][a-z0-9$]+)*$/
 const commentLine = /^\s*(\/\/|\/\*|\{\/\*)/

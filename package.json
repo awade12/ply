@@ -11,7 +11,7 @@
     "dev": "turbo run dev",
     "demo": "pnpm --filter @tracker/web build && pnpm --filter @tracker/server demo",
     "build": "turbo run build",
-    "check": "biome check . && node tools/check-structure.ts && turbo run typecheck test",
+    "check": "biome check . && node tools/check-structure.ts && node tools/check-changelog.ts && turbo run typecheck test",
     "fix": "biome check --write .",
     "database:start": "sh tools/start-database.sh",
     "database:migrate": "pnpm --filter @tracker/database migrate",

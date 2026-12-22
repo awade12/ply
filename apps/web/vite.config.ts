@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { appVersion } from './plugins/app-version.ts'
 import { guideFiles } from './plugins/guide-files.ts'
 import { licences } from './plugins/licences.ts'
 
@@ -16,6 +17,7 @@ export default defineConfig({
     tailwindcss(),
     guideFiles(),
     licences(),
+    appVersion(),
   ],
   server: {
     port: 5173,

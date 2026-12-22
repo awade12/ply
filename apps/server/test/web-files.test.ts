@@ -13,6 +13,7 @@ beforeAll(async () => {
   await writeFile(join(root, 'index.html'), '<title>Ply</title>')
   await writeFile(join(root, 'docs/moves.md'), 'See https://ply.example.com/docs/api.md')
   await writeFile(join(root, 'llms.txt'), 'https://ply.example.com/docs/moves.md')
+  await writeFile(join(root, 'version.json'), '{}')
   app = createWebRoutes(root, 'https://work.test/')
 })
 
@@ -32,5 +33,11 @@ test('a missing Markdown page is not found, and other pages open the app', async
   expect((await app.request('/docs/nothing.md')).status).toBe(404)
   for (const path of ['/', '/docs', '/docs/moves']) {
     expect(await (await app.request(path)).text()).toContain('<title>Ply</title>')
+  }
+})
+
+test('browsers always check for a new version', async () => {
+  for (const path of ['/', '/version.json']) {
+    expect((await app.request(path)).headers.get('cache-control')).toBe('no-cache')
   }
 })

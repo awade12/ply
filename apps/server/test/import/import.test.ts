@@ -157,3 +157,22 @@ WEB-2,Web,Old,Todo,IOS-4
   const outsider = await startTeam(app)
   expect((await outsider.send(path, input)).status).toBe(404)
 })
+
+it('brings in one team without the teams it was tied to', async () => {
+  const { send, readWorkspace } = await startSplit()
+  const { web, app: phone } = await readWorkspace()
+  const text = `ID,Team,Title,Status,Blocked by,Parent issue
+WEB-1,Web,Page,Todo,IOS-1,IOS-2
+WEB-2,Web,Styles,Todo,WEB-1,
+IOS-1,Phone,Screen,Todo,,
+IOS-2,Phone,Launch,Todo,,
+`
+  const picked = readLinearExport(text).filter(({ teamCode }) => teamCode === 'WEB')
+  const plan = planImport(picked, { readStatus: () => 'todo', readPerson: () => null })
+  expect(plan.waits).toEqual([{ key: 'WEB-2', waitsOnKey: 'WEB-1' }])
+  const saved = await send(`/teams/${web.id}/import`, { projects: [], issues: plan.issues })
+  expect(saved.body.createdKeys.toSorted()).toEqual(['WEB-1', 'WEB-2'])
+  const { body: issues } = await send(`/teams/${web.id}/issues`)
+  expect(issues.map(({ parentId }: { parentId: string | null }) => parentId)).toEqual([null, null])
+  expect((await send(`/teams/${phone.id}/issues`)).body).toEqual([])
+})

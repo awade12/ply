@@ -1,3 +1,4 @@
+import { Button } from '../../../../shared/ui/button.tsx'
 import { Icon } from '../../../../shared/ui/icon.tsx'
 import { TeamAvatar } from '../../../team/avatar/team-avatar.tsx'
 import type { Team } from '../../../team/workspace-queries.ts'
@@ -7,14 +8,33 @@ import { newTeam, type useTeamMatches } from './use-team-matches.ts'
 type TeamRowsProps = { matches: ReturnType<typeof useTeamMatches>; teams: Team[] }
 
 export function TeamRows({ matches, teams }: TeamRowsProps) {
-  const { linearTeams, readTeam, readNewCode, matchTeam } = matches
+  const { linearTeams, pickedTeams, isPicked, readTeam, readNewCode } = matches
+  const { matchTeam, pickTeam, pickAll } = matches
+  const canPick = linearTeams.length > 1
+  const hasAll = pickedTeams.length === linearTeams.length
   return (
-    <MatchGroup title="Teams" hint="Each Linear team gets its own team here.">
+    <MatchGroup
+      title="Teams"
+      hint={
+        canPick
+          ? 'Pick the ones to bring in. Each gets its own team here.'
+          : 'Each Linear team gets its own team here.'
+      }
+      action={
+        canPick && (
+          <Button look="bare" className="-mr-3" onClick={() => pickAll(!hasAll)}>
+            {hasAll ? 'Pick none' : 'Pick all'}
+          </Button>
+        )
+      }
+    >
       {linearTeams.map((linearTeam) => (
         <MatchRow
           key={linearTeam.code}
           name={linearTeam.name}
           count={linearTeam.count}
+          isPicked={isPicked(linearTeam)}
+          onPick={canPick ? (isWanted) => pickTeam(linearTeam, isWanted) : undefined}
           selected={readTeam(linearTeam)}
           choices={[
             {
@@ -27,11 +47,6 @@ export function TeamRows({ matches, teams }: TeamRowsProps) {
               label: name,
               mark: <TeamAvatar id={id} teams={teams} />,
             })),
-            {
-              value: null,
-              label: 'Leave behind',
-              mark: <Icon name="close" className="text-ink-muted" />,
-            },
           ]}
           onChoose={(choice) => matchTeam(linearTeam, choice)}
         />

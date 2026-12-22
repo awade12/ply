@@ -14,6 +14,7 @@ import { listDocuments } from '../../document/list-documents.ts'
 import { updateLabel } from '../../label/change-label.ts'
 import { createLabel } from '../../label/create-label.ts'
 import { createProject, updateProject } from '../../project/change-project.ts'
+import { summarizeDoc } from '../docs/write-doc.ts'
 import { describePlace, describeProject } from '../place/describe-place.ts'
 import { findByName, findPerson } from '../place/find-by-name.ts'
 import { chooseTeam, type Place, requireOpenCycle } from '../place/load-place.ts'
@@ -53,17 +54,14 @@ export function addPlanTools({ server, database, actor, loadPlace }: ToolKit) {
       answer(async () => {
         const place = await loadPlace()
         const found = findByName(place.projects, 'project', project)
-        const docs = await listDocuments(database, found.id)
+        const docs = await listDocuments(database, {
+          organizationId: actor.organizationId,
+          projectId: found.id,
+        })
         return {
           ...describeProject(found, place),
           link: `${place.home}/projects/${found.id}`,
-          docs: docs.map(({ id, title, kind, isPinned, updatedAt }) => ({
-            doc: id,
-            title,
-            kind,
-            isPinned,
-            updatedAt,
-          })),
+          docs: docs.map(summarizeDoc),
         }
       }),
   )

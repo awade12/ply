@@ -1,10 +1,13 @@
 # Notes
 
-Meeting notes, plans and ideas sit in the project they belong to. In the app you find them under Docs.
+Notes can live in two places:
+
+- **For everyone:** choose Notes in the sidebar. This is the place for meeting notes, ideas and how you work.
+- **In a project:** open the project and choose Docs. Keep plans and decisions here, next to the work.
 
 ## Write
 
-Open a project, choose Docs and start typing. Everything saves as you go. Type `/` to add something:
+Choose New note, or New doc in a project, and start typing. Everything saves as you go. Type `/` to add something:
 
 | Choice         | What it adds                        | Shortcut |
 | -------------- | ----------------------------------- | -------- |
@@ -16,7 +19,7 @@ Open a project, choose Docs and start typing. Everything saves as you go. Type `
 | New issue      | An issue that starts in this note   |          |
 | Existing issue | An issue you already have           |          |
 
-Issues in a note stay up to date. They always show their status and whose move it is.
+Issues in a note stay up to date. They always show their status and whose move it is. A note for everyone can show any issue. A project's doc shows issues from that project.
 
 ## Keep them tidy
 

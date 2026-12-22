@@ -25,11 +25,11 @@ async function startDocument() {
 
 function sendImage(
   cookie: string,
-  projectId: string,
+  documentId: string,
   type: string,
   bytes: Uint8Array<ArrayBuffer>,
 ) {
-  return app.sendBytes(`/api/projects/${projectId}/images`, type, bytes, cookie)
+  return app.sendBytes(`/api/documents/${documentId}/images`, type, bytes, cookie)
 }
 
 describe('docs', () => {
@@ -64,24 +64,24 @@ describe('docs', () => {
   })
 
   it('stores images and refuses other files', async () => {
-    const { cookie, project } = await startDocument()
+    const { cookie, id: documentId } = await startDocument()
     const bytes = new Uint8Array([137, 80, 78, 71])
-    const { id } = await (await sendImage(cookie, project.id, 'image/png', bytes)).json()
+    const { id } = await (await sendImage(cookie, documentId, 'image/png', bytes)).json()
     const saved = await app.send(`/api/images/${id}`, undefined, cookie)
     expect(saved.headers.get('content-type')).toBe('image/png')
     expect(new Uint8Array(await saved.arrayBuffer())).toEqual(bytes)
 
-    expect((await sendImage(cookie, project.id, 'image/svg+xml', bytes)).status).toBe(415)
+    expect((await sendImage(cookie, documentId, 'image/svg+xml', bytes)).status).toBe(415)
     const large = new Uint8Array(10 * 1024 * 1024 + 1)
-    expect((await sendImage(cookie, project.id, 'image/png', large)).status).toBe(413)
+    expect((await sendImage(cookie, documentId, 'image/png', large)).status).toBe(413)
   })
 
   it('hides history, deleted docs and images from outsiders', async () => {
-    const { cookie, project, path, read, save } = await startDocument()
+    const { cookie, project, id, path, read, save } = await startDocument()
     await save('private', 1)
     const [version] = await read(`${path}/versions`)
     const bytes = new Uint8Array([1])
-    const image = await (await sendImage(cookie, project.id, 'image/png', bytes)).json()
+    const image = await (await sendImage(cookie, id, 'image/png', bytes)).json()
     const outsider = await startDocument()
     const paths = [
       `${path}/versions`,
@@ -96,6 +96,6 @@ describe('docs', () => {
     expect((await app.send(restore, {}, outsider.cookie)).status).toBe(404)
     await app.send(path, undefined, cookie, 'DELETE')
     expect((await app.send(`${path}/restore`, {}, outsider.cookie)).status).toBe(404)
-    expect((await sendImage(outsider.cookie, project.id, 'image/png', bytes)).status).toBe(404)
+    expect((await sendImage(outsider.cookie, id, 'image/png', bytes)).status).toBe(404)
   })
 })

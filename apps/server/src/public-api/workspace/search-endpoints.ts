@@ -9,7 +9,7 @@ import { id } from '../request/shapes.ts'
 
 const foundDoc = z.object({
   id,
-  projectId: id,
+  projectId: id.nullable().describe('Null for a note that belongs to the whole workspace'),
   title: z.string(),
   line: z.string().nullable().describe('The line that matched'),
 })

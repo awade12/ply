@@ -5,7 +5,9 @@ import { useProject } from '../../../../../features/project/use-project.ts'
 
 export const Route = createFileRoute('/_signed-in/$workspace/projects/$project/')({
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(documentsQuery(params.project))
+    await context.queryClient.ensureQueryData(
+      documentsQuery({ organizationId: context.workspace.id, projectId: params.project }),
+    )
   },
   component: Overview,
 })

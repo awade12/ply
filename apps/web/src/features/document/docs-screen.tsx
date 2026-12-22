@@ -15,14 +15,16 @@ import {
   documentsQuery,
 } from './documents-query.ts'
 import { DocumentEditor } from './editor/document-editor.tsx'
+import { EmptyDocs } from './empty-docs.tsx'
 import { HistoryScreen } from './history/history-screen.tsx'
 import { DocumentActions } from './list/document-actions.tsx'
 import { DocumentList } from './list/document-list.tsx'
 import { ListPanel } from './list/list-panel.tsx'
 import { useListToggle } from './list/use-list-toggle.ts'
+import { NotesShell } from './notes-shell.tsx'
 
 type DocsScreenProps = {
-  project: Project
+  project?: Project
   context: IssueContext
   documentId?: string
   view?: 'history' | 'deleted'
@@ -30,8 +32,10 @@ type DocsScreenProps = {
 
 export function DocsScreen({ project, context, documentId, view }: DocsScreenProps) {
   const { workspace } = context
-  const { data: documents } = useSuspenseQuery(documentsQuery(project.id))
-  const { data: deleted } = useSuspenseQuery(deletedDocumentsQuery(project.id))
+  const projectId = project?.id ?? null
+  const place = { organizationId: workspace.id, projectId }
+  const { data: documents } = useSuspenseQuery(documentsQuery(place))
+  const { data: deleted } = useSuspenseQuery(deletedDocumentsQuery(place))
   const [justDeleted, setJustDeleted] = useState<DocumentSummary>()
   const closeUndo = useCallback(() => setJustDeleted(undefined), [])
   const isShowingDeleted = view === 'deleted'
@@ -44,15 +48,15 @@ export function DocsScreen({ project, context, documentId, view }: DocsScreenPro
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const create = useMutation({
-    mutationFn: () => createDocument(project.id),
+    mutationFn: () => createDocument(place),
     onSuccess: async ({ id }) => {
-      await queryClient.invalidateQueries(documentsQuery(project.id))
+      await queryClient.invalidateQueries(documentsQuery(place))
       await navigate({ to: '.', search: { doc: id } })
     },
   })
   const newDoc = (
     <Button look="main" disabled={create.isPending} onClick={() => create.mutate()}>
-      New doc
+      {project ? 'New doc' : 'New note'}
     </Button>
   )
 
@@ -72,27 +76,16 @@ export function DocsScreen({ project, context, documentId, view }: DocsScreenPro
     </Button>
   )
 
-  const noDocs = (
-    <div className="mx-auto flex max-w-sm flex-col items-start px-5 pt-[20vh]">
-      <Icon name="document" className="size-5 text-ink-muted" />
-      <h2 className="mt-4 text-xl font-semibold tracking-tight">No docs yet</h2>
-      <p className="mt-1.5 text-[15px] leading-6 font-normal text-ink-soft">
-        Keep notes, plans and decisions next to the work. Select any line to turn it into an issue.
-      </p>
-    </div>
-  )
+  const noDocs = <EmptyDocs place={project ? 'project' : 'workspace'} />
 
-  return (
-    <ProjectShell
-      workspace={workspace}
-      project={project}
-      actions={
-        <>
-          {listToggle}
-          {newDoc}
-        </>
-      }
-    >
+  const actions = (
+    <>
+      {listToggle}
+      {newDoc}
+    </>
+  )
+  const page = (
+    <>
       {create.error && (
         <p role="alert" className="px-5 py-3 text-danger">
           {create.error.message}
@@ -118,7 +111,7 @@ export function DocsScreen({ project, context, documentId, view }: DocsScreenPro
               <HistoryScreen
                 key={selected.id}
                 documentId={selected.id}
-                projectId={project.id}
+                projectId={projectId}
                 context={context}
               />
             )}
@@ -127,7 +120,7 @@ export function DocsScreen({ project, context, documentId, view }: DocsScreenPro
                 <DocumentEditor
                   key={selected.id}
                   documentId={selected.id}
-                  projectId={project.id}
+                  projectId={projectId}
                   context={context}
                   actions={
                     <DocumentActions
@@ -144,6 +137,19 @@ export function DocsScreen({ project, context, documentId, view }: DocsScreenPro
         noDocs
       )}
       <UndoDocument document={justDeleted} onClose={closeUndo} />
+    </>
+  )
+
+  if (!project) {
+    return (
+      <NotesShell workspace={workspace} actions={actions}>
+        {page}
+      </NotesShell>
+    )
+  }
+  return (
+    <ProjectShell workspace={workspace} project={project} actions={actions}>
+      {page}
     </ProjectShell>
   )
 }

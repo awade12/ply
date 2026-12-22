@@ -1,9 +1,18 @@
 // A person can belong to several workspaces, but each connection only reaches one.
 import type { JSONContent } from '@tiptap/core'
 import type { DocumentKind } from '@tracker/contract'
-import { type Database, eq, inArray, issue, type Transaction, team } from '@tracker/database'
+import {
+  type Database,
+  type document,
+  eq,
+  inArray,
+  issue,
+  type Transaction,
+  team,
+} from '@tracker/database'
 import { notFound, requireDocument } from '../../account/access.ts'
 import { createDocument } from '../../document/change-document.ts'
+import type { DocumentPlace } from '../../document/document-place.ts'
 import { saveDocument } from '../../document/save-document.ts'
 import type { Actor } from '../actor.ts'
 import { refuse } from '../place/find-by-name.ts'
@@ -30,9 +39,19 @@ async function nameIssues(reader: Database | Transaction, content: JSONContent) 
   return new Map(rows.map(({ id, code, number }) => [id, `${code}-${number}`]))
 }
 
+type DocRow = Pick<typeof document.$inferSelect, 'id' | 'title' | 'kind' | 'isPinned' | 'updatedAt'>
+
+export const summarizeDoc = ({ id, title, kind, isPinned, updatedAt }: DocRow) => ({
+  doc: id,
+  title,
+  kind,
+  isPinned,
+  updatedAt,
+})
+
 export async function requireOwnDoc(reader: Database | Transaction, actor: Actor, docId: string) {
   const found = await requireDocument(reader, docId, actor.id)
-  if (found.project.organizationId !== actor.organizationId) throw notFound()
+  if (found.document.organizationId !== actor.organizationId) throw notFound()
   return found
 }
 
@@ -47,7 +66,7 @@ export async function readDoc(reader: Database | Transaction, actor: Actor, docI
   return { document, project, names, text: writeMarkdown(named) }
 }
 
-type Before = { content: JSONContent; names: Map<string, string>; projectId: string }
+type Before = { content: JSONContent; names: Map<string, string>; projectId: string | null }
 
 async function buildContent(
   transaction: Transaction,
@@ -65,7 +84,7 @@ async function buildContent(
     const name = String(attrs?.issueId)
     if (known.has(name)) continue
     const found = await findIssue(transaction, organizationId, name)
-    if (found.projectId !== projectId) {
+    if (projectId && found.projectId !== projectId) {
       throw refuse(`${name} is not in this project, so write its name without the brackets`)
     }
     known.set(name, found.id)
@@ -82,12 +101,18 @@ async function buildContent(
   return requireValid(built)
 }
 
-type NewDoc = { projectId: string; title: string; kind: DocumentKind; text: string }
+type NewDoc = {
+  projectId: DocumentPlace['projectId']
+  title: string
+  kind: DocumentKind
+  text: string
+}
 
 export function startDoc(database: Database, actor: Actor, input: NewDoc) {
   const { projectId, title, kind, text } = input
+  const chosen = projectId ? { projectId } : { organizationId: actor.organizationId }
   return database.transaction(async (transaction) => {
-    const { id } = await createDocument(transaction, actor.id, projectId, { title, kind })
+    const { id } = await createDocument(transaction, actor.id, chosen, { title, kind })
     const before = { content: { type: 'doc' }, names: new Map<string, string>(), projectId }
     const content = await buildContent(transaction, actor, text, before)
     const { version } = await saveDocument(transaction, actor.id, id, {
@@ -108,8 +133,8 @@ export function editDoc(
   { version, title, text, addToEnd }: DocChange,
 ) {
   return database.transaction(async (transaction) => {
-    const { document, project, names, text: current } = await readDoc(transaction, actor, docId)
-    const before = { content: document.content, names, projectId: project.id }
+    const { document, names, text: current } = await readDoc(transaction, actor, docId)
+    const before = { content: document.content, names, projectId: document.projectId }
     const next = `${text ?? current}${addToEnd ? `\n\n${addToEnd}` : ''}`
     const isTextChanged = text !== undefined || addToEnd !== undefined
     const content = isTextChanged

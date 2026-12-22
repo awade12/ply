@@ -4,6 +4,7 @@ import { and, type Database, document, eq, type Transaction } from '@tracker/dat
 import { HTTPException } from 'hono/http-exception'
 import { requireDocument } from '../account/access.ts'
 import { announceChange } from '../live/record-event.ts'
+import { readEventPlace } from './document-place.ts'
 import { keepVersion } from './history/keep-version.ts'
 
 export function saveDocument(
@@ -13,7 +14,7 @@ export function saveDocument(
   { title, content, version }: SaveDocumentInput,
 ) {
   return database.transaction(async (transaction) => {
-    const { document: before, project } = await requireDocument(transaction, documentId, actorId)
+    const { document: before } = await requireDocument(transaction, documentId, actorId)
     const [saved] = await transaction
       .update(document)
       .set({ title, content, version: version + 1, editorId: actorId, updatedAt: new Date() })
@@ -22,8 +23,7 @@ export function saveDocument(
     if (!saved) throw new HTTPException(409, { message: 'Someone else changed this doc' })
 
     await keepVersion(transaction, before, { title, content, editorId: actorId })
-    const { organizationId, id: projectId } = project
-    await announceChange(transaction, { organizationId, projectId, kind: 'document-edited' })
+    await announceChange(transaction, { ...readEventPlace(before), kind: 'document-edited' })
     return saved
   })
 }

@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { documentQuery, type ProjectDocument, saveDocument } from '../../documents-query.ts'
+import { documentQuery, type OpenDocument, saveDocument } from '../../documents-query.ts'
 import { createDocumentSaver } from './document-saver.ts'
 
-export function useDocumentSaver(document: ProjectDocument) {
+export function useDocumentSaver(document: OpenDocument) {
   const client = useQueryClient()
   const { id } = document
   const [saver] = useState(() =>
@@ -13,7 +13,7 @@ export function useDocumentSaver(document: ProjectDocument) {
       onSaved: (saved) => {
         client.setQueryData(documentQuery(id).queryKey, (current) =>
           current && current.version <= saved.version
-            ? ({ ...current, ...saved } as ProjectDocument)
+            ? ({ ...current, ...saved } as OpenDocument)
             : current,
         )
         void client.invalidateQueries({ queryKey: ['documents'] })

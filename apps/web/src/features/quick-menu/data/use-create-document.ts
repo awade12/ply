@@ -5,12 +5,13 @@ import { useGoTo } from './use-go-to.ts'
 
 export function useCreateDocument(menu: Menu) {
   const goTo = useGoTo(menu)
+  const organizationId = menu.context.workspace.id
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ projectId, title }: { projectId: string; title: string }) =>
-      createDocument(projectId, { title }),
+    mutationFn: ({ projectId, title }: { projectId: string | null; title: string }) =>
+      createDocument({ organizationId, projectId }, { title }),
     onSuccess: async ({ id }, { projectId }) => {
-      await queryClient.invalidateQueries(documentsQuery(projectId))
+      await queryClient.invalidateQueries(documentsQuery({ organizationId, projectId }))
       await goTo.openDocument(projectId, id)
     },
   })

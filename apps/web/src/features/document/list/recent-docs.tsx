@@ -9,7 +9,9 @@ import { describeEditor, documentIcons } from './document-list.tsx'
 const maxDocs = 5
 
 export function RecentDocs({ project, workspace }: { project: Project; workspace: Workspace }) {
-  const { data: documents } = useSuspenseQuery(documentsQuery(project.id))
+  const { data: documents } = useSuspenseQuery(
+    documentsQuery({ organizationId: workspace.id, projectId: project.id }),
+  )
   const pinned = documents.filter(({ isPinned }) => isPinned)
   const shown = (pinned.length > 0 ? pinned : documents).slice(0, maxDocs)
   const params = { workspace: workspace.slug, project: project.id }

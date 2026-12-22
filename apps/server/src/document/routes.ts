@@ -2,11 +2,12 @@ import { zValidator } from '@hono/zod-validator'
 import { arrangeDocumentInput, createDocumentInput, saveDocumentInput } from '@tracker/contract'
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { requireDocument, requireProject } from '../account/access.ts'
+import { requireDocument } from '../account/access.ts'
 import { requireUser } from '../account/session.ts'
 import type { Services } from '../services.ts'
 import { arrangeDocument, createDocument, deleteDocument } from './change-document.ts'
 import { createDeletedRoutes } from './deleted/routes.ts'
+import { requirePlace } from './document-place.ts'
 import { createHistoryRoutes } from './history/routes.ts'
 import { createImageRoutes } from './image/routes.ts'
 import { listDocuments } from './list-documents.ts'
@@ -20,18 +21,32 @@ export function createDocumentRoutes(services: Services) {
   return new Hono()
     .use(requireUser(services))
     .get('/projects/:projectId/documents', projectPath, async (context) => {
-      const { projectId } = context.req.valid('param')
-      await requireProject(database, projectId, context.var.user.id)
-      return context.json(await listDocuments(database, projectId))
+      const place = await requirePlace(database, context.req.valid('param'), context.var.user.id)
+      return context.json(await listDocuments(database, place))
     })
+    .get('/workspaces/:organizationId/documents', async (context) => {
+      const chosen = { organizationId: context.req.param('organizationId') }
+      const place = await requirePlace(database, chosen, context.var.user.id)
+      return context.json(await listDocuments(database, place))
+    })
+    .post(
+      '/workspaces/:organizationId/documents',
+      zValidator('json', createDocumentInput),
+      async (context) => {
+        const chosen = { organizationId: context.req.param('organizationId') }
+        const input = context.req.valid('json')
+        const created = await createDocument(database, context.var.user.id, chosen, input)
+        return context.json(created, 201)
+      },
+    )
     .post(
       '/projects/:projectId/documents',
       projectPath,
       zValidator('json', createDocumentInput),
       async (context) => {
-        const { projectId } = context.req.valid('param')
+        const chosen = context.req.valid('param')
         const input = context.req.valid('json')
-        const created = await createDocument(database, context.var.user.id, projectId, input)
+        const created = await createDocument(database, context.var.user.id, chosen, input)
         return context.json(created, 201)
       },
     )

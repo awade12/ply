@@ -158,11 +158,12 @@ async function addWork(transaction: Transaction) {
     if (issueId && waitsOnId) await transaction.insert(issueWait).values({ issueId, waitsOnId })
   }
 
-  for (const { lines, ...fields } of documents) {
+  for (const { lines, project, ...fields } of documents) {
     const content = lines.map((text) => ({ type: 'paragraph', content: [{ type: 'text', text }] }))
     await transaction.insert(document).values({
       ...fields,
-      projectId: projectIds.pay,
+      organizationId,
+      projectId: project && projectIds[project],
       content: { type: 'doc', content },
       creatorId: 'imogen',
       editorId: 'imogen',

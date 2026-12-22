@@ -26,6 +26,7 @@ import { Route as SignedInWorkspaceTeamNumberRouteImport } from './routes/_signe
 import { Route as SignedInWorkspaceTeamCycleRouteImport } from './routes/_signed-in/$workspace/$team/cycle'
 import { Route as SignedInWorkspaceTeamRecapRouteImport } from './routes/_signed-in/$workspace/$team/recap'
 import { Route as SignedInWorkspaceTeamSortRouteImport } from './routes/_signed-in/$workspace/$team/sort'
+import { Route as SignedInWorkspaceNotesIndexRouteImport } from './routes/_signed-in/$workspace/notes/index'
 import { Route as SignedInWorkspaceProjectsIndexRouteImport } from './routes/_signed-in/$workspace/projects/index'
 import { Route as SignedInWorkspaceProjectsProjectRouteImport } from './routes/_signed-in/$workspace/projects/$project'
 import { Route as SignedInWorkspaceSettingsIndexRouteImport } from './routes/_signed-in/$workspace/settings/index'
@@ -132,6 +133,12 @@ const SignedInWorkspaceTeamSortRoute =
   SignedInWorkspaceTeamSortRouteImport.update({
     id: '/$team/sort',
     path: '/$team/sort',
+    getParentRoute: () => SignedInWorkspaceRoute,
+  } as any)
+const SignedInWorkspaceNotesIndexRoute =
+  SignedInWorkspaceNotesIndexRouteImport.update({
+    id: '/notes/',
+    path: '/notes/',
     getParentRoute: () => SignedInWorkspaceRoute,
   } as any)
 const SignedInWorkspaceProjectsIndexRoute =
@@ -256,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/settings/templates': typeof SignedInWorkspaceSettingsTemplatesRoute
   '/$workspace/settings/workspace': typeof SignedInWorkspaceSettingsWorkspaceRoute
   '/$workspace/$team/': typeof SignedInWorkspaceTeamIndexRoute
+  '/$workspace/notes/': typeof SignedInWorkspaceNotesIndexRoute
   '/$workspace/projects/': typeof SignedInWorkspaceProjectsIndexRoute
   '/$workspace/settings/': typeof SignedInWorkspaceSettingsIndexRoute
   '/$workspace/projects/$project/docs': typeof SignedInWorkspaceProjectsProjectDocsRoute
@@ -288,6 +296,7 @@ export interface FileRoutesByTo {
   '/$workspace/settings/templates': typeof SignedInWorkspaceSettingsTemplatesRoute
   '/$workspace/settings/workspace': typeof SignedInWorkspaceSettingsWorkspaceRoute
   '/$workspace/$team': typeof SignedInWorkspaceTeamIndexRoute
+  '/$workspace/notes': typeof SignedInWorkspaceNotesIndexRoute
   '/$workspace/projects': typeof SignedInWorkspaceProjectsIndexRoute
   '/$workspace/settings': typeof SignedInWorkspaceSettingsIndexRoute
   '/$workspace/projects/$project/docs': typeof SignedInWorkspaceProjectsProjectDocsRoute
@@ -324,6 +333,7 @@ export interface FileRoutesById {
   '/_signed-in/$workspace/settings/templates': typeof SignedInWorkspaceSettingsTemplatesRoute
   '/_signed-in/$workspace/settings/workspace': typeof SignedInWorkspaceSettingsWorkspaceRoute
   '/_signed-in/$workspace/$team/': typeof SignedInWorkspaceTeamIndexRoute
+  '/_signed-in/$workspace/notes/': typeof SignedInWorkspaceNotesIndexRoute
   '/_signed-in/$workspace/projects/': typeof SignedInWorkspaceProjectsIndexRoute
   '/_signed-in/$workspace/settings/': typeof SignedInWorkspaceSettingsIndexRoute
   '/_signed-in/$workspace/projects/$project/docs': typeof SignedInWorkspaceProjectsProjectDocsRoute
@@ -360,6 +370,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/templates'
     | '/$workspace/settings/workspace'
     | '/$workspace/$team/'
+    | '/$workspace/notes/'
     | '/$workspace/projects/'
     | '/$workspace/settings/'
     | '/$workspace/projects/$project/docs'
@@ -392,6 +403,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/templates'
     | '/$workspace/settings/workspace'
     | '/$workspace/$team'
+    | '/$workspace/notes'
     | '/$workspace/projects'
     | '/$workspace/settings'
     | '/$workspace/projects/$project/docs'
@@ -427,6 +439,7 @@ export interface FileRouteTypes {
     | '/_signed-in/$workspace/settings/templates'
     | '/_signed-in/$workspace/settings/workspace'
     | '/_signed-in/$workspace/$team/'
+    | '/_signed-in/$workspace/notes/'
     | '/_signed-in/$workspace/projects/'
     | '/_signed-in/$workspace/settings/'
     | '/_signed-in/$workspace/projects/$project/docs'
@@ -565,6 +578,13 @@ declare module '@tanstack/react-router' {
       path: '/$team/sort'
       fullPath: '/$workspace/$team/sort'
       preLoaderRoute: typeof SignedInWorkspaceTeamSortRouteImport
+      parentRoute: typeof SignedInWorkspaceRoute
+    }
+    '/_signed-in/$workspace/notes/': {
+      id: '/_signed-in/$workspace/notes/'
+      path: '/notes'
+      fullPath: '/$workspace/notes/'
+      preLoaderRoute: typeof SignedInWorkspaceNotesIndexRouteImport
       parentRoute: typeof SignedInWorkspaceRoute
     }
     '/_signed-in/$workspace/projects/': {
@@ -754,6 +774,7 @@ interface SignedInWorkspaceRouteChildren {
   SignedInWorkspaceTeamSortRoute: typeof SignedInWorkspaceTeamSortRoute
   SignedInWorkspaceProjectsProjectRoute: typeof SignedInWorkspaceProjectsProjectRouteWithChildren
   SignedInWorkspaceTeamIndexRoute: typeof SignedInWorkspaceTeamIndexRoute
+  SignedInWorkspaceNotesIndexRoute: typeof SignedInWorkspaceNotesIndexRoute
   SignedInWorkspaceProjectsIndexRoute: typeof SignedInWorkspaceProjectsIndexRoute
 }
 
@@ -767,6 +788,7 @@ const SignedInWorkspaceRouteChildren: SignedInWorkspaceRouteChildren = {
   SignedInWorkspaceProjectsProjectRoute:
     SignedInWorkspaceProjectsProjectRouteWithChildren,
   SignedInWorkspaceTeamIndexRoute: SignedInWorkspaceTeamIndexRoute,
+  SignedInWorkspaceNotesIndexRoute: SignedInWorkspaceNotesIndexRoute,
   SignedInWorkspaceProjectsIndexRoute: SignedInWorkspaceProjectsIndexRoute,
 }
 

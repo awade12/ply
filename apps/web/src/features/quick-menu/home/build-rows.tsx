@@ -44,7 +44,7 @@ export function buildProjectRow(project: Project, { goTo, words }: RowTools): Me
 
 type DocumentLike = {
   id: string
-  projectId: string
+  projectId: string | null
   title: string
   kind: keyof typeof documentIcons
   line?: string | null
@@ -56,12 +56,13 @@ export function buildDocumentRow(
   { goTo, words }: RowTools,
 ): MenuRow {
   const { id, projectId, title, kind, line } = document
+  const projectPlace = words ? project?.name : `Doc in ${project?.name}`
   return {
     id,
     mark: <Icon name={documentIcons[kind]} className="text-ink-soft" />,
     title: <MatchedText text={title || 'Untitled'} words={words} />,
     line: line && <MatchedText text={line} words={words} />,
-    end: words ? project?.name : `Doc in ${project?.name}`,
+    end: projectId ? projectPlace : 'Note',
     act: () => goTo.openDocument(projectId, id),
   }
 }

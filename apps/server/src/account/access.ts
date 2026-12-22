@@ -101,6 +101,10 @@ export async function requireTemplate(reader: Reader, templateId: string, userId
 export async function requireDocument(reader: Reader, documentId: string, userId: string) {
   const [found] = await reader.select().from(document).where(eq(document.id, documentId))
   if (!found || found.deletedAt) throw notFound()
+  if (!found.projectId) {
+    await requireMember(reader, found.organizationId, userId)
+    return { document: found, project: null }
+  }
   return { document: found, project: await requireProject(reader, found.projectId, userId) }
 }
 
@@ -110,6 +114,10 @@ export async function requireImage(reader: Reader, imageId: string, userId: stri
   if (found.projectId) {
     const { organizationId } = await requireProject(reader, found.projectId, userId)
     return { image: found, organizationId }
+  }
+  if (found.documentId) {
+    const { document: holder } = await requireDocument(reader, found.documentId, userId)
+    return { image: found, organizationId: holder.organizationId }
   }
   if (found.organizationId) {
     await requireMember(reader, found.organizationId, userId)

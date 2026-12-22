@@ -27,7 +27,7 @@ Apps that run on someone else's servers, like Claude on the web, can only reach 
 The app works as you, in the workspace you choose, and sees only what you see. History shows its name next to yours.
 
 - **Issues:** find, create, change, comment on, pass and delete them. Save one as a template and start from it.
-- **Notes:** read and write them as Markdown.
+- **Notes:** read and write them as Markdown, in a project or for the whole workspace.
 - **Plans:** projects, cycles and labels.
 - **Tidying up:** suggest answers for Sort, and write the summary in Recap.
 

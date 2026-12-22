@@ -60,9 +60,10 @@ export const document = pgTable(
   'document',
   {
     id: uuid().primaryKey().defaultRandom(),
-    projectId: uuid()
+    organizationId: text()
       .notNull()
-      .references(() => project.id, { onDelete: 'cascade' }),
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    projectId: uuid().references(() => project.id, { onDelete: 'cascade' }),
     title: text().default('').notNull(),
     content: jsonb().$type<Record<string, unknown>>().notNull(),
     kind: documentKind().default('note').notNull(),
@@ -75,7 +76,7 @@ export const document = pgTable(
     deletedAt: moment(),
     deleterId: personId(),
   },
-  (table) => [index().on(table.projectId)],
+  (table) => [index().on(table.projectId), index().on(table.organizationId)],
 )
 
 export const documentVersion = pgTable(
@@ -100,6 +101,7 @@ export const image = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     projectId: uuid().references(() => project.id, { onDelete: 'cascade' }),
     teamId: uuid().references(() => team.id, { onDelete: 'cascade' }),
+    documentId: uuid().references(() => document.id, { onDelete: 'cascade' }),
     organizationId: text()
       .unique()
       .references(() => organization.id, { onDelete: 'cascade' }),
@@ -113,9 +115,10 @@ export const image = pgTable(
   (table) => [
     index().on(table.projectId),
     index().on(table.teamId),
+    index().on(table.documentId),
     check(
       'image_one_place',
-      sql`num_nonnulls(${table.projectId}, ${table.teamId}, ${table.organizationId}) = 1`,
+      sql`num_nonnulls(${table.projectId}, ${table.teamId}, ${table.documentId}, ${table.organizationId}) = 1`,
     ),
   ],
 )

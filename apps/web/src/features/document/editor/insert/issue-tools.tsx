@@ -12,7 +12,7 @@ const maxIssueTitle = 200
 
 type IssueToolsProps = {
   editor: Editor
-  projectId: string
+  projectId: string | null
   context: IssueContext
   ref: Ref<IssueInsert>
 }

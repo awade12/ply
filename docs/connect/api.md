@@ -169,12 +169,16 @@ To mention someone, write `[@Theo](person:their-id)`. They're told right away.
 
 | Request                         | What it does                                                                   |
 | ------------------------------- | ------------------------------------------------------------------------------ |
+| `GET /docs`                     | Lists the notes that belong to the whole workspace, last changed first         |
+| `POST /docs`                    | Writes a new note that belongs to the whole workspace                          |
 | `GET /projects/{project}/docs`  | Lists a project’s docs without their text, last changed first                  |
 | `POST /projects/{project}/docs` | Writes a new doc                                                               |
 | `GET /docs/{doc}`               | Reads a doc with its text                                                      |
 | `PATCH /docs/{doc}`             | Changes a doc. Send the version you read, and a newer one is never overwritten |
 | `DELETE /docs/{doc}`            | Deletes a doc. It can be restored for 30 days                                  |
 | `POST /docs/{doc}/restore`      | Brings a deleted doc back                                                      |
+
+A note that belongs to the whole workspace has `null` as its `projectId`.
 
 ## Cycles
 

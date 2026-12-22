@@ -9,7 +9,11 @@ const maxKept = 6
 const placeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('issue'), teamId: z.string(), number: z.string() }),
   z.object({ kind: z.literal('project'), projectId: z.string() }),
-  z.object({ kind: z.literal('document'), projectId: z.string(), documentId: z.string() }),
+  z.object({
+    kind: z.literal('document'),
+    projectId: z.string().nullable(),
+    documentId: z.string(),
+  }),
 ])
 
 export type Place = z.infer<typeof placeSchema>
@@ -43,7 +47,7 @@ export function useCurrentPlace({ workspace }: IssueContext): Place | undefined 
   const { doc: documentId } = useSearch({ strict: false })
   const team = workspace.teams.find((candidate) => candidate.code === code)
   if (team && number) return { kind: 'issue', teamId: team.id, number }
-  if (projectId && documentId) return { kind: 'document', projectId, documentId }
+  if (documentId) return { kind: 'document', projectId: projectId ?? null, documentId }
   if (projectId) return { kind: 'project', projectId }
 }
 

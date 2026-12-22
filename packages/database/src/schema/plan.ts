@@ -1,5 +1,7 @@
+import type { PageIcon } from '@tracker/contract'
 import { sql } from 'drizzle-orm'
 import {
+  type AnyPgColumn,
   boolean,
   check,
   customType,
@@ -68,6 +70,11 @@ export const document = pgTable(
     content: jsonb().$type<Record<string, unknown>>().notNull(),
     kind: documentKind().default('note').notNull(),
     isPinned: boolean().default(false).notNull(),
+    parentId: uuid().references((): AnyPgColumn => document.id, { onDelete: 'set null' }),
+    position: integer().default(0).notNull(),
+    icon: text().$type<PageIcon>(),
+    hasCover: boolean().default(true).notNull(),
+    coverImageId: uuid().references((): AnyPgColumn => image.id, { onDelete: 'set null' }),
     version: integer().default(1).notNull(),
     creatorId: personId(),
     editorId: personId(),
@@ -76,7 +83,11 @@ export const document = pgTable(
     deletedAt: moment(),
     deleterId: personId(),
   },
-  (table) => [index().on(table.projectId), index().on(table.organizationId)],
+  (table) => [
+    index().on(table.projectId),
+    index().on(table.organizationId),
+    index().on(table.parentId),
+  ],
 )
 
 export const documentVersion = pgTable(

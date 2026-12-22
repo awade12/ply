@@ -21,10 +21,9 @@ import { HistoryScreen } from './history/history-screen.tsx'
 import { DocumentList } from './list/document-list.tsx'
 import { ListPanel } from './list/list-panel.tsx'
 import { useListToggle } from './list/use-list-toggle.ts'
-import { NotesShell } from './notes-shell.tsx'
 
 type DocsScreenProps = {
-  project?: Project
+  project: Project
   context: IssueContext
   documentId?: string
   view?: 'history' | 'deleted'
@@ -32,7 +31,7 @@ type DocsScreenProps = {
 
 export function DocsScreen({ project, context, documentId, view }: DocsScreenProps) {
   const { workspace } = context
-  const projectId = project?.id ?? null
+  const projectId = project.id
   const place = { organizationId: workspace.id, projectId }
   const { data: documents } = useSuspenseQuery(documentsQuery(place))
   const { data: deleted } = useSuspenseQuery(deletedDocumentsQuery(place))
@@ -56,7 +55,7 @@ export function DocsScreen({ project, context, documentId, view }: DocsScreenPro
   })
   const newDoc = (
     <Button look="main" disabled={create.isPending} onClick={() => create.mutate()}>
-      {project ? 'New doc' : 'New note'}
+      New doc
     </Button>
   )
 
@@ -76,7 +75,7 @@ export function DocsScreen({ project, context, documentId, view }: DocsScreenPro
     </Button>
   )
 
-  const noDocs = <EmptyDocs place={project ? 'project' : 'workspace'} />
+  const noDocs = <EmptyDocs place="project" />
 
   const actions = (
     <>
@@ -142,13 +141,6 @@ export function DocsScreen({ project, context, documentId, view }: DocsScreenPro
     </>
   )
 
-  if (!project) {
-    return (
-      <NotesShell workspace={workspace} actions={actions}>
-        {page}
-      </NotesShell>
-    )
-  }
   return (
     <ProjectShell workspace={workspace} project={project} actions={actions}>
       {page}

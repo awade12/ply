@@ -1,10 +1,10 @@
+import type { DocumentKind, PageIcon } from '@tracker/contract'
 import type { ReactNode } from 'react'
-import { Icon } from '../../../shared/ui/icon.tsx'
-import { documentIcons } from '../../document/list/document-list.tsx'
 import { describeHolder } from '../../issue/data/describe-holder.ts'
 import { findTeamOf } from '../../issue/data/issue-context.ts'
 import type { Issue } from '../../issue/data/issue-queries.ts'
 import { StatusMark } from '../../issue/marks/status-mark.tsx'
+import { PageMark } from '../../notes/look/page-mark.tsx'
 import { ProjectMark } from '../../project/project-tag.tsx'
 import type { Project } from '../../project/projects-query.ts'
 import type { useGoTo } from '../data/use-go-to.ts'
@@ -46,7 +46,8 @@ type DocumentLike = {
   id: string
   projectId: string | null
   title: string
-  kind: keyof typeof documentIcons
+  kind: DocumentKind
+  icon: PageIcon | null
   line?: string | null
 }
 
@@ -55,11 +56,11 @@ export function buildDocumentRow(
   project: Project | undefined,
   { goTo, words }: RowTools,
 ): MenuRow {
-  const { id, projectId, title, kind, line } = document
+  const { id, projectId, title, line } = document
   const projectPlace = words ? project?.name : `Doc in ${project?.name}`
   return {
     id,
-    mark: <Icon name={documentIcons[kind]} className="text-ink-soft" />,
+    mark: <PageMark page={document} />,
     title: <MatchedText text={title || 'Untitled'} words={words} />,
     line: line && <MatchedText text={line} words={words} />,
     end: projectId ? projectPlace : 'Note',

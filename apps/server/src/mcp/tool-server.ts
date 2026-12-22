@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/server'
 import type { Database } from '@tracker/database'
 import type { Actor } from './actor.ts'
 import { loadPlace } from './place/load-place.ts'
+import { addArrangeTools } from './tools/arrange-tools.ts'
 import { addDocTools } from './tools/doc-tools.ts'
 import { addCommentTools } from './tools/issue/comment-tools.ts'
 import { addIssueTools } from './tools/issue/issue-tools.ts'
@@ -62,5 +63,6 @@ export function createToolServer({ database, address, actor }: ToolServerOptions
   addPlanTools(kit)
   addRecapTools(kit)
   addDocTools(kit)
+  addArrangeTools(kit)
   return server
 }

@@ -2,15 +2,18 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { keepDeletedDays } from '@tracker/contract'
 import { AnimatePresence } from 'motion/react'
-import { Icon } from '../../../shared/ui/icon.tsx'
 import { DeletedRow } from '../../deleted/deleted-row.tsx'
 import type { IssueContext } from '../../issue/data/issue-context.ts'
+import { PageMark } from '../../notes/look/page-mark.tsx'
 import { type DeletedDocument, restoreDocument } from '../documents-query.ts'
-import { documentIcons } from '../list/document-list.tsx'
 
-type DeletedDocsProps = { documents: DeletedDocument[]; context: IssueContext }
+type DeletedDocsProps = {
+  documents: DeletedDocument[]
+  context: IssueContext
+  word?: 'doc' | 'note'
+}
 
-export function DeletedDocs({ documents, context }: DeletedDocsProps) {
+export function DeletedDocs({ documents, context, word = 'doc' }: DeletedDocsProps) {
   const client = useQueryClient()
   const navigate = useNavigate()
   const restore = useMutation({
@@ -23,9 +26,9 @@ export function DeletedDocs({ documents, context }: DeletedDocsProps) {
 
   return (
     <section className="mx-auto max-w-[720px] px-5 pt-11">
-      <h2 className="text-title font-semibold">Deleted docs</h2>
+      <h2 className="text-title font-semibold">Deleted {word}s</h2>
       <p className="mt-2 mb-5 font-normal text-ink-soft">
-        You can bring a doc back for {keepDeletedDays} days. After that it's gone for good.
+        You can bring a {word} back for {keepDeletedDays} days. After that it's gone for good.
       </p>
       {restore.error && (
         <p role="alert" className="mb-3 text-danger">
@@ -34,10 +37,10 @@ export function DeletedDocs({ documents, context }: DeletedDocsProps) {
       )}
       <ul>
         <AnimatePresence initial={false}>
-          {documents.map(({ id, title, kind, deletedAt, deleterId }) => (
+          {documents.map(({ id, title, kind, icon, deletedAt, deleterId }) => (
             <DeletedRow
               key={id}
-              mark={<Icon name={documentIcons[kind]} className="text-ink-muted" />}
+              mark={<PageMark page={{ icon, kind }} className="text-ink-muted" />}
               title={title || 'Untitled'}
               deletedAt={deletedAt}
               deleterId={deleterId}
@@ -49,7 +52,9 @@ export function DeletedDocs({ documents, context }: DeletedDocsProps) {
         </AnimatePresence>
       </ul>
       {documents.length === 0 && (
-        <p className="font-normal text-ink-muted">Nothing here. Docs you delete will show up.</p>
+        <p className="font-normal text-ink-muted">
+          Nothing here. {word === 'note' ? 'Notes' : 'Docs'} you delete will show up.
+        </p>
       )}
     </section>
   )

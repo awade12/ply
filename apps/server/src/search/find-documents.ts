@@ -1,9 +1,10 @@
 // The database finds docs by their joined-up text, then the first matching line is picked here.
+import type { SearchPlace } from '@tracker/contract'
 import { and, type Database, desc, document, eq, isNull, project, sql } from '@tracker/database'
 import { z } from 'zod'
 import { hasEveryWord } from './match-words.ts'
 
-const maxFound = 6
+const maxFound = { everywhere: 6, notes: 30 }
 const maxLineLength = 160
 const lettersBefore = 40
 
@@ -40,7 +41,12 @@ function findLine(content: unknown, words: string[]) {
   return best ? shortenLine(best.line, words) : null
 }
 
-export async function findDocuments(database: Database, organizationId: string, words: string[]) {
+export async function findDocuments(
+  database: Database,
+  organizationId: string,
+  words: string[],
+  place: SearchPlace = 'everywhere',
+) {
   const allText = sql`concat(${document.title}, ' ', ${bodyText})`
   const found = await database
     .select({
@@ -48,6 +54,7 @@ export async function findDocuments(database: Database, organizationId: string, 
       projectId: document.projectId,
       title: document.title,
       kind: document.kind,
+      icon: document.icon,
       content: document.content,
     })
     .from(document)
@@ -57,10 +64,11 @@ export async function findDocuments(database: Database, organizationId: string, 
         eq(document.organizationId, organizationId),
         isNull(document.deletedAt),
         isNull(project.deletedAt),
+        place === 'notes' ? isNull(document.projectId) : undefined,
         hasEveryWord(allText, words),
       ),
     )
     .orderBy(desc(hasEveryWord(sql`${document.title}`, words)), desc(document.updatedAt))
-    .limit(maxFound)
+    .limit(maxFound[place])
   return found.map(({ content, ...rest }) => ({ ...rest, line: findLine(content, words) }))
 }

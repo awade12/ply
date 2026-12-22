@@ -1,9 +1,9 @@
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
 import type { Editor } from '@tiptap/core'
 import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, useEditor } from '@tiptap/react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Button } from '../../../shared/ui/button.tsx'
 import {
   type InsertHandle,
@@ -17,11 +17,10 @@ import type { IssueContext } from '../../issue/data/issue-context.ts'
 import { documentQuery, type OpenDocument, uploadImage } from '../documents-query.ts'
 import { documentExtensions } from './blocks/extensions.ts'
 import { IssueBlockContext } from './blocks/issue-block.tsx'
+import { DocumentStatus } from './document-status.tsx'
 import { IssueTools } from './insert/issue-tools.tsx'
 import type { Draft } from './saving/document-saver.ts'
 import { useDocumentSaver } from './saving/use-document-saver.ts'
-
-const stateLabels = { saving: 'Saving…', failed: 'Not saved. Trying again…' }
 
 const readContent = (editor: Editor): Draft['content'] => ({
   ...editor.getJSON(),
@@ -32,15 +31,17 @@ type DocumentEditorProps = {
   documentId: string
   projectId: string | null
   context: IssueContext
-  actions: ReactNode
+  actions?: ReactNode
+  page?: { statusSlot: Element | null; above: ReactNode; below: ReactNode }
 }
 
 export function DocumentEditor(props: DocumentEditorProps) {
-  const { documentId, projectId, context, actions } = props
+  const { documentId, projectId, context, actions, page } = props
   const { data: document } = useSuspenseQuery(documentQuery(documentId))
   const { saver, state } = useDocumentSaver(document)
   const [title, setTitle] = useState(document.title)
   const titleNow = useRef(title)
+  const [isNew] = useState(document.version === 1 && document.title === '')
   const tools = useRef<InsertHandle>(null)
   const issueTools = useRef<IssueInsert>(null)
   const { addImages, isAdding, problem } = useImages((file) => uploadImage(documentId, file))
@@ -80,29 +81,30 @@ export function DocumentEditor(props: DocumentEditorProps) {
     saver.change({ title: text, content: readContent(editor) })
   }
 
+  const focusNew = useCallback(
+    (field: HTMLInputElement | null) => {
+      if (isNew) field?.focus()
+    },
+    [isNew],
+  )
+
   const loadLatest = () => client.fetchQuery(documentQuery(documentId))
 
+  const status = <DocumentStatus documentId={documentId} state={state} />
+
   return (
-    <article className="mx-auto max-w-[720px] px-5 pt-5">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-2">
-        {actions}
-        {(state === 'saving' || state === 'failed') && (
-          <span role="status" className="flex h-8 items-center font-normal text-ink-muted">
-            {stateLabels[state]}
-          </span>
-        )}
-        {state === 'saved' && (
-          <Link
-            to="."
-            search={{ doc: documentId, view: 'history' }}
-            title="See the history"
-            aria-label="Saved. See the history"
-            className="flex h-8 items-center rounded-[7px] px-2.5 font-normal text-ink-muted transition-colors hover:bg-selected hover:text-ink"
-          >
-            Saved
-          </Link>
-        )}
-      </div>
+    <article className={`mx-auto px-5 ${page ? 'max-w-[740px]' : 'max-w-[720px] pt-5'}`}>
+      {page ? (
+        <>
+          {page.statusSlot && createPortal(status, page.statusSlot)}
+          {page.above}
+        </>
+      ) : (
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-2">
+          {actions}
+          {status}
+        </div>
+      )}
       {isAdding && (
         <p role="status" className="mb-4 font-normal text-ink-soft">
           Adding your image…
@@ -126,6 +128,7 @@ export function DocumentEditor(props: DocumentEditorProps) {
         </div>
       )}
       <input
+        ref={focusNew}
         aria-label="Title"
         placeholder="Untitled"
         value={title}
@@ -136,8 +139,9 @@ export function DocumentEditor(props: DocumentEditorProps) {
           event.preventDefault()
           editor.commands.focus('start')
         }}
-        className="mb-5 w-full bg-transparent text-title font-semibold outline-none placeholder:text-ink-muted"
+        className={`w-full bg-transparent outline-none placeholder:text-ink-muted ${page ? 'text-[44px] leading-[52px] font-bold tracking-[-0.03em] @max-xl:text-[32px] @max-xl:leading-10' : 'mb-5 text-title font-semibold'}`}
       />
+      {page?.below}
       <IssueBlockContext value={{ projectId, context }}>
         <InsertTools
           ref={tools}

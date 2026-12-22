@@ -94,6 +94,10 @@ describe('public API', () => {
     expect((await call(`/docs/${doc.id}`, edit, 'PATCH')).body.error.code).toBe('conflict')
     expect((await call(`/docs/${doc.id}`, { text: 'Blind' }, 'PATCH')).status).toBe(400)
     expect((await call(docs)).body.data).toHaveLength(1)
+    const { body: note } = await call('/docs', { title: 'Ideas', text: 'Ride.' })
+    expect(note.hasCover).toBe(true)
+    const plain = await call(`/docs/${note.id}`, { hasCover: false }, 'PATCH')
+    expect(plain.body).toMatchObject({ hasCover: false, icon: note.icon })
     expect((await call(`/docs/${doc.id}`, undefined, 'DELETE')).status).toBe(204)
     expect((await call(`/docs/${doc.id}/restore`, undefined, 'POST')).body.id).toBe(doc.id)
 

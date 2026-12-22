@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
+import { findOpen } from '../notes/data/page-tree.ts'
 import {
   type DocsPlace,
   deletedDocumentsQuery,
@@ -21,6 +22,8 @@ export async function loadDocs(
     queryClient.ensureQueryData(documentsQuery(place)),
     queryClient.ensureQueryData(deletedDocumentsQuery(place)),
   ])
-  const opened = documents.find(({ id }) => id === doc) ?? documents[0]
+  const opened = place.projectId
+    ? (documents.find(({ id }) => id === doc) ?? documents[0])
+    : findOpen(documents, doc)
   if (opened && !view) await queryClient.ensureQueryData(documentQuery(opened.id))
 }

@@ -18,7 +18,14 @@ export function createSearchRoutes(services: Services) {
       async (context) => {
         const organizationId = context.req.param('organizationId')
         await requireMember(database, organizationId, context.var.user.id)
-        const words = splitWords(context.req.valid('query').words)
+        const { words: typed, place } = context.req.valid('query')
+        const words = splitWords(typed)
+        if (place === 'notes') {
+          return context.json({
+            issues: [],
+            documents: await findDocuments(database, organizationId, words, place),
+          })
+        }
         const [issues, documents] = await Promise.all([
           findIssues(database, organizationId, words),
           findDocuments(database, organizationId, words),

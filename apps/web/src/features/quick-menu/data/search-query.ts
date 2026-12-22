@@ -1,26 +1,34 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
+import type { SearchPlace } from '@tracker/contract'
 import { useEffect, useState } from 'react'
 import { api, readJson } from '../../../shared/api/client.ts'
 
 const settleMilliseconds = 90
 
-const loadResults = (organizationId: string, words: string) =>
+const loadResults = (organizationId: string, words: string, place: SearchPlace) =>
   readJson(
-    api.workspaces[':organizationId'].search.$get({ param: { organizationId }, query: { words } }),
+    api.workspaces[':organizationId'].search.$get({
+      param: { organizationId },
+      query: { words, place },
+    }),
   )
 
 export type FoundDocument = Awaited<ReturnType<typeof loadResults>>['documents'][number]
 
-const searchQuery = (organizationId: string, words: string) =>
+const searchQuery = (organizationId: string, words: string, place: SearchPlace) =>
   queryOptions({
-    queryKey: ['search', organizationId, words],
-    queryFn: () => loadResults(organizationId, words),
+    queryKey: ['search', organizationId, words, place],
+    queryFn: () => loadResults(organizationId, words, place),
     placeholderData: keepPreviousData,
     enabled: words !== '',
     staleTime: 0,
   })
 
-export function useSearch(organizationId: string, words: string) {
+export function useSearch(
+  organizationId: string,
+  words: string,
+  place: SearchPlace = 'everywhere',
+) {
   const [settled, setSettled] = useState(words)
   useEffect(() => {
     const timer = setTimeout(() => setSettled(words), settleMilliseconds)
@@ -28,7 +36,7 @@ export function useSearch(organizationId: string, words: string) {
   }, [words])
 
   const { data, error, isPending, isPlaceholderData } = useQuery(
-    searchQuery(organizationId, settled),
+    searchQuery(organizationId, settled, place),
   )
   const isBusy = words !== '' && !error && (settled !== words || isPending || isPlaceholderData)
   return { found: words ? data : undefined, error, isBusy }

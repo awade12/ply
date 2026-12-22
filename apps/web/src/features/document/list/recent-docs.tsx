@@ -1,10 +1,10 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Icon } from '../../../shared/ui/icon.tsx'
+import { PageMark } from '../../notes/look/page-mark.tsx'
 import type { Project } from '../../project/projects-query.ts'
 import type { Workspace } from '../../team/workspace-queries.ts'
 import { documentsQuery } from '../documents-query.ts'
-import { describeEditor, documentIcons } from './document-list.tsx'
+import { describeEditor } from './document-list.tsx'
 
 const maxDocs = 5
 
@@ -37,7 +37,7 @@ export function RecentDocs({ project, workspace }: { project: Project; workspace
               search={{ doc: document.id }}
               className="flex h-10 items-center gap-2.5 rounded-lg px-2.5 transition-colors hover:bg-selected"
             >
-              <Icon name={documentIcons[document.kind]} className="text-ink-soft" />
+              <PageMark page={document} />
               <span className="min-w-0 flex-1 truncate">{document.title || 'Untitled'}</span>
               <span className="font-normal text-ink-soft">
                 {describeEditor(document, workspace.people)}

@@ -1,3 +1,4 @@
+import { sidebarLayout } from '@tracker/contract'
 import {
   agent,
   and,
@@ -86,6 +87,7 @@ export async function listWorkspaces(database: Database, userId: string) {
 
   return workspaces.map((workspace) => ({
     ...workspace,
+    sidebar: sidebarLayout.parse(workspace.sidebar),
     teams: teams.filter(({ organizationId }) => organizationId === workspace.id),
     people: people.filter(({ organizationId }) => organizationId === workspace.id),
     labels: labels.filter(({ organizationId }) => organizationId === workspace.id),

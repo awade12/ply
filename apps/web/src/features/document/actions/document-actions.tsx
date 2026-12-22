@@ -9,7 +9,7 @@ import { MoveDocument, tightOnPhones } from './move-document.tsx'
 
 type DocumentActionsProps = {
   document: DocumentSummary
-  projectId: string | null
+  projectId: string
   workspace: Workspace
   onDeleted: () => void
 }

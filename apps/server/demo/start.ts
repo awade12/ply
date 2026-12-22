@@ -36,6 +36,7 @@ Object.assign(process.env, {
   WEB_FOLDER: '../web/dist',
   RESEND_API_KEY: '',
   SMTP_URL: '',
+  SIGN_UP_EMAILS: '',
   GITHUB_CLIENT_ID: '',
   GITHUB_CLIENT_SECRET: '',
 })

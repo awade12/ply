@@ -1,16 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { authClient } from '../../shared/api/auth-client.ts'
-import { api, readJson } from '../../shared/api/client.ts'
-import { Button } from '../../shared/ui/button.tsx'
-import { Icon } from '../../shared/ui/icon.tsx'
+import { authClient } from '../../../shared/api/auth-client.ts'
+import { Button } from '../../../shared/ui/button.tsx'
+import { Icon } from '../../../shared/ui/icon.tsx'
+import { signInOptionsQuery } from './sign-in-options.ts'
 
 type OtherWaysProps = { showPasskey: boolean; returnPath: string }
 
 export function OtherWays({ showPasskey, returnPath }: OtherWaysProps) {
-  const { data: options } = useQuery({
-    queryKey: ['sign-in-options'],
-    queryFn: () => readJson(api['sign-in-options'].$get()),
-  })
+  const { data: options } = useQuery(signInOptionsQuery)
   const passkey = useMutation({
     mutationFn: async () => {
       const result = await authClient.signIn.passkey()

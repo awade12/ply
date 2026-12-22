@@ -5,6 +5,19 @@ const optionalText = z
   .optional()
   .transform((value) => value || undefined)
 
+const emailList = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .toLowerCase()
+      .split(/[\s,]+/)
+      .filter(Boolean),
+  )
+  .refine((emails) => emails.every((each) => /^[^@]*@[^@]+$/.test(each)), {
+    error: 'List addresses, or company endings like @company.com, with commas between them',
+  })
+
 const environmentSchema = z
   .object({
     DATABASE_URL: z.url(),
@@ -16,6 +29,7 @@ const environmentSchema = z
     RESEND_API_KEY: optionalText,
     SMTP_URL: optionalText,
     MAIL_FROM: optionalText,
+    SIGN_UP_EMAILS: emailList,
     WEBHOOKS_CAN_REACH_PRIVATE: optionalText,
     GITHUB_CLIENT_ID: optionalText,
     GITHUB_CLIENT_SECRET: optionalText,

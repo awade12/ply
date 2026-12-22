@@ -1,6 +1,9 @@
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { signInOptionsQuery } from '../account/ways/sign-in-options.ts'
 
 export function EntryActions() {
+  const { data: options } = useQuery(signInOptionsQuery)
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-5.5 gap-y-3 text-base">
       <Link
@@ -11,10 +14,10 @@ export function EntryActions() {
         Host it yourself
       </Link>
       <Link
-        to="/sign-up"
+        to={options?.inviteOnly ? '/sign-in' : '/sign-up'}
         className="flex h-11 items-center font-normal underline-offset-4 hover:underline"
       >
-        Create an account
+        {options?.inviteOnly ? 'Sign in' : 'Create an account'}
       </Link>
     </div>
   )

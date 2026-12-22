@@ -5,6 +5,7 @@ import { compress } from 'hono/compress'
 import { HTTPException } from 'hono/http-exception'
 import { secureHeaders } from 'hono/secure-headers'
 import { z } from 'zod'
+import { isInviteOnly } from './account/can-sign-up.ts'
 import { createDeviceRoutes } from './account/device/routes.ts'
 import { createAgentRoutes } from './agent/routes.ts'
 import { createKeyRoutes } from './api-key/routes.ts'
@@ -42,7 +43,10 @@ function createApi(services: Services) {
       return context.json({ status: 'ok' })
     })
     .get('/sign-in-options', (context) =>
-      context.json({ github: Boolean(environment.GITHUB_CLIENT_ID) }),
+      context.json({
+        github: Boolean(environment.GITHUB_CLIENT_ID),
+        inviteOnly: isInviteOnly(environment),
+      }),
     )
     .post('/local-sign-in-link', zValidator('json', z.object({ email: z.email() })), (context) => {
       const { hostname } = new URL(context.req.url)

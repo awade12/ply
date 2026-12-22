@@ -47,7 +47,7 @@ nginx and Traefik work too. Passkeys and notifications only work over `https`.
 
 1. Create a Postgres 18 database and turn on scheduled backups.
 2. Create an application from this repository using the `Dockerfile`, with port 3000.
-3. Set `DATABASE_URL`, `APP_URL` and `AUTH_SECRET`.
+3. Set `DATABASE_URL`, `APP_URL` and `AUTH_SECRET`, and `SIGN_UP_EMAILS` if it isn't for everyone.
 4. Set the health check path to `/api/health`.
 
 ## Email
@@ -77,17 +77,28 @@ Create an OAuth app in GitHub, with `https://ply.your-domain.com/api/auth/callba
 | `PORT`                                     | The port Ply answers on. Normally 3000                                        |
 | `RESEND_API_KEY`, `SMTP_URL`, `MAIL_FROM`  | [Sending email](#email)                                                       |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | [Signing in with GitHub](#sign-in-with-github)                                |
+| `SIGN_UP_EMAILS`                           | [Who can join](#who-can-join) without an invite                               |
 | `WEBHOOKS_CAN_REACH_PRIVATE`               | Set it to `true` to let webhooks reach tools in your own network, like n8n    |
 
 After changing a setting, run `docker compose up -d` again.
 
 ## Who can join
 
-Anyone who can open your Ply can create an account and a workspace of their own. They can't see yours unless you invite them. If it should be only for your team, keep it on your own network or a VPN.
+Anyone who can open your Ply can create an account and a workspace of their own. They can't see yours unless you invite them.
+
+To keep it to your team, set `SIGN_UP_EMAILS`:
+
+```bash
+SIGN_UP_EMAILS=you@your-domain.com,@your-company.com
+```
+
+- Those people, and everyone at that company, can create an account.
+- Anyone else needs an invite. You send those in Settings, under Members.
+- People who already have an account can still sign in.
 
 ## If something is wrong
 
 - **It doesn't start.** `docker compose logs app` says which setting to check.
 - **The sign-in link opens the wrong address.** Set `APP_URL` to the address you really use, and ask for a new link.
-- **No email arrives.** Look in the log for the reason, and check that `MAIL_FROM` is on a domain you verified.
+- **No email arrives.** If you set `SIGN_UP_EMAILS`, the address has to be on it, invited, or have an account. Otherwise look in the log for the reason, and check that `MAIL_FROM` is on a domain you verified.
 - **Changes from others don't appear by themselves.** Something in front of Ply is holding back live updates. Turn off response buffering there.

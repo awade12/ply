@@ -1,11 +1,13 @@
+import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { type ReactNode, useState } from 'react'
 import { cascade, rise } from '../../shared/motion/transitions.ts'
 import { EntryPage } from '../../shared/page/entry-page.tsx'
 import { Button } from '../../shared/ui/button.tsx'
 import { EmailForm, type SentLink } from './email-form.tsx'
-import { OtherWays } from './other-ways.tsx'
 import { findReturnPath, type ReturnSearch } from './return/return-path.ts'
+import { OtherWays } from './ways/other-ways.tsx'
+import { signInOptionsQuery } from './ways/sign-in-options.ts'
 
 type AuthPageProps = {
   title: string
@@ -15,7 +17,7 @@ type AuthPageProps = {
   search: ReturnSearch
 }
 
-function describeSent({ email, link }: SentLink) {
+function describeSent({ email, link }: SentLink, isInviteOnly = false) {
   return link
     ? {
         title: 'Your link is ready',
@@ -23,14 +25,17 @@ function describeSent({ email, link }: SentLink) {
       }
     : {
         title: 'Check your email',
-        text: `We sent a sign-in link to ${email}. It works for 5 minutes.`,
+        text: isInviteOnly
+          ? `If ${email} has an account or an invite, a sign-in link is on its way. It works for 5 minutes.`
+          : `We sent a sign-in link to ${email}. It works for 5 minutes.`,
       }
 }
 
 export function AuthPage({ title, subtitle, mode, footer, search }: AuthPageProps) {
   const [sent, setSent] = useState<SentLink>()
+  const { data: options } = useQuery(signInOptionsQuery)
   const returnPath = findReturnPath(search)
-  const heading = sent ? describeSent(sent) : { title, text: subtitle }
+  const heading = sent ? describeSent(sent, options?.inviteOnly) : { title, text: subtitle }
   return (
     <EntryPage>
       <AnimatePresence mode="wait" initial>

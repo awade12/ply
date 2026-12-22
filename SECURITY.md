@@ -23,4 +23,4 @@ Fixes go into the newest version on `main`. [Updating](docs/start/update-and-bac
 - Put it behind `https`.
 - Keep `AUTH_SECRET` and `DATABASE_PASSWORD` private, and don't reuse them anywhere.
 - Leave `WEBHOOKS_CAN_REACH_PRIVATE` empty unless you need it. It lets anyone who can add a webhook send requests into your network.
-- Anyone who can open your Ply can create an account and a workspace of their own. They can't see yours. For a private Ply, keep it on your own network or a VPN.
+- Anyone who can open your Ply can create an account and a workspace of their own. They can't see yours. For a private Ply, set `SIGN_UP_EMAILS`.

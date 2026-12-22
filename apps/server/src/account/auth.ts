@@ -12,6 +12,7 @@ import { jwt, magicLink, organization } from 'better-auth/plugins'
 import { isAgent } from '../agent/agent-key.ts'
 import { connectionScopes, findMcpAddress } from '../connection/setup/mcp-address.ts'
 import type { Environment } from '../environment.ts'
+import { canSignIn, canSignUp, isInviteOnly } from './can-sign-up.ts'
 import type { SendEmail } from './email/send-email.ts'
 import type { LocalLinks } from './local-links.ts'
 
@@ -72,6 +73,16 @@ export function createAuth({ database, environment, localLinks, sendEmail }: Aut
     },
     database: drizzleAdapter(database, { provider: 'pg', schema }),
     databaseHooks: {
+      user: {
+        create: {
+          before: async ({ email, emailVerified }) => {
+            if (!isInviteOnly(environment)) return
+            if (!emailVerified || !(await canSignUp(database, environment, email))) {
+              throw new APIError('FORBIDDEN', { message: 'You need an invite to join' })
+            }
+          },
+        },
+      },
       session: {
         create: {
           before: async ({ userId }) => {
@@ -86,6 +97,7 @@ export function createAuth({ database, environment, localLinks, sendEmail }: Aut
     plugins: [
       magicLink({
         sendMagicLink: async ({ email, url }) => {
+          if (!(await canSignIn(database, environment, email))) return
           localLinks.save(email, url)
           await sendEmail({
             to: email,

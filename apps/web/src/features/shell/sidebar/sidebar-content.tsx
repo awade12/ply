@@ -15,6 +15,7 @@ import { ProjectGroup } from './group/project-group.tsx'
 import { TeamLinks } from './group/team-links.tsx'
 import { TeamSwitcher } from './group/team-switcher.tsx'
 import { useOpenTeam } from './group/use-open-team.ts'
+import { NotesLink } from './notes/notes-link.tsx'
 import { SidebarLink } from './sidebar-item.tsx'
 
 type SidebarContentProps = { workspace: Workspace; onLeave: () => void }
@@ -66,15 +67,7 @@ export function SidebarContent({ workspace, onLeave }: SidebarContentProps) {
         >
           All projects
         </SidebarLink>
-        <SidebarLink
-          mark={<Icon name="document" />}
-          to="/$workspace/notes"
-          params={params}
-          activeOptions={{ includeSearch: false }}
-          onClick={onLeave}
-        >
-          Notes
-        </SidebarLink>
+        <NotesLink workspace={workspace.slug} onLeave={onLeave} />
       </div>
       {team && (
         <>

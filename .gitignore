@@ -1,0 +1,14 @@
+node_modules
+dist
+.turbo
+.tanstack
+.data
+.env
+.env.*
+!.env.example
+*.dump
+*.log
+.DS_Store
+AGENTS.md
+CLAUDE.md
+.claude

@@ -1,0 +1,93 @@
+# Host it yourself
+
+Ply runs on your own server, with Postgres as its only database. Everything is free, and your work stays with you.
+
+## With Docker Compose
+
+You need a server with Docker. Get the code first:
+
+```bash
+git clone https://github.com/awade12/ply.git
+cd ply
+```
+
+Put these in a file called `.env`, next to `compose.yaml`:
+
+```bash
+APP_URL=https://ply.your-domain.com
+AUTH_SECRET=
+DATABASE_PASSWORD=
+```
+
+- `APP_URL` is the address people open. Ply uses it in sign-in links, so it has to match exactly.
+- `AUTH_SECRET` needs at least 32 random characters. `openssl rand -hex 32` makes one.
+- `DATABASE_PASSWORD` can be any long password. Use only letters and numbers, because it becomes part of an address. `openssl rand -hex 24` makes one.
+
+Then start it:
+
+```bash
+docker compose up -d
+```
+
+The first start takes a few minutes, because it builds the app. After that, Ply answers on port 3000.
+
+## Your own domain
+
+Point your domain at the server, and put something in front of Ply that adds `https`. [Caddy](https://caddyserver.com) does it with three lines:
+
+```
+ply.your-domain.com {
+  reverse_proxy localhost:3000
+}
+```
+
+nginx and Traefik work too. Passkeys and notifications only work over `https`.
+
+## With Coolify
+
+1. Create a Postgres 18 database and turn on scheduled backups.
+2. Create an application from this repository using the `Dockerfile`, with port 3000.
+3. Set `DATABASE_URL`, `APP_URL` and `AUTH_SECRET`.
+4. Set the health check path to `/api/health`.
+
+## Email
+
+People sign in with a link that arrives by email, so set up sending before you invite anyone in. Until then, sign-in links are only printed in the server's log. With Docker Compose, `docker compose logs app` shows them.
+
+| Setting          | What it is                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| `RESEND_API_KEY` | A key from [resend.com](https://resend.com). The easiest way to send email                      |
+| `SMTP_URL`       | Your own mail server instead, like `smtps://name:password@mail.example.com:465`                 |
+| `MAIL_FROM`      | Who emails come from, like `Ply <ply@example.com>`. With Resend, verify that domain there first |
+
+Ply emails sign-in links, invites and moves. If both are set, Resend is used.
+
+## Sign in with GitHub
+
+Create an OAuth app in GitHub, with `https://ply.your-domain.com/api/auth/callback/github` as its callback address. Then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Leave them empty to hide the button.
+
+## Every setting
+
+| Setting                                    | What it does                                                                  |
+| ------------------------------------------ | ----------------------------------------------------------------------------- |
+| `APP_URL`                                  | The address people open                                                       |
+| `AUTH_SECRET`                              | Protects sign-ins, connections and webhooks. Keep it the same between updates |
+| `DATABASE_PASSWORD`                        | The password of the database that Docker Compose starts                       |
+| `DATABASE_URL`                             | Your own Postgres, when you don't use Docker Compose                          |
+| `PORT`                                     | The port Ply answers on. Normally 3000                                        |
+| `RESEND_API_KEY`, `SMTP_URL`, `MAIL_FROM`  | [Sending email](#email)                                                       |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | [Signing in with GitHub](#sign-in-with-github)                                |
+| `WEBHOOKS_CAN_REACH_PRIVATE`               | Set it to `true` to let webhooks reach tools in your own network, like n8n    |
+
+After changing a setting, run `docker compose up -d` again.
+
+## Who can join
+
+Anyone who can open your Ply can create an account and a workspace of their own. They can't see yours unless you invite them. If it should be only for your team, keep it on your own network or a VPN.
+
+## If something is wrong
+
+- **It doesn't start.** `docker compose logs app` says which setting to check.
+- **The sign-in link opens the wrong address.** Set `APP_URL` to the address you really use, and ask for a new link.
+- **No email arrives.** Look in the log for the reason, and check that `MAIL_FROM` is on a domain you verified.
+- **Changes from others don't appear by themselves.** Something in front of Ply is holding back live updates. Turn off response buffering there.

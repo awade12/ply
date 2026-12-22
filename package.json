@@ -1,0 +1,26 @@
+{
+  "name": "tracker",
+  "private": true,
+  "license": "FSL-1.1-ALv2",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.10.1",
+  "scripts": {
+    "dev": "turbo run dev",
+    "demo": "pnpm --filter @tracker/web build && pnpm --filter @tracker/server demo",
+    "build": "turbo run build",
+    "check": "biome check . && node tools/check-structure.ts && turbo run typecheck test",
+    "fix": "biome check --write .",
+    "database:start": "sh tools/start-database.sh",
+    "database:migrate": "pnpm --filter @tracker/database migrate",
+    "database:generate": "pnpm --filter @tracker/database generate"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "turbo": "^2.11.17",
+    "typescript": "^7.1.2"
+  }
+}

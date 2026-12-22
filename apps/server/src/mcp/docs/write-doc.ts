@@ -1,0 +1,125 @@
+// A person can belong to several workspaces, but each connection only reaches one.
+import type { JSONContent } from '@tiptap/core'
+import type { DocumentKind } from '@tracker/contract'
+import { type Database, eq, inArray, issue, type Transaction, team } from '@tracker/database'
+import { notFound, requireDocument } from '../../account/access.ts'
+import { createDocument } from '../../document/change-document.ts'
+import { saveDocument } from '../../document/save-document.ts'
+import type { Actor } from '../actor.ts'
+import { refuse } from '../place/find-by-name.ts'
+import { findIssue } from '../place/find-issue.ts'
+import { changeBlocks, readMarkdown, requireValid, writeMarkdown } from './convert-doc.ts'
+
+function listBlocks(content: JSONContent, type: string) {
+  const found: JSONContent[] = []
+  changeBlocks(content, (block) => {
+    if (block.type === type) found.push(block)
+    return block
+  })
+  return found
+}
+
+async function nameIssues(reader: Database | Transaction, content: JSONContent) {
+  const ids = listBlocks(content, 'issueBlock').map(({ attrs }) => String(attrs?.issueId))
+  if (ids.length === 0) return new Map<string, string>()
+  const rows = await reader
+    .select({ id: issue.id, code: team.code, number: issue.number })
+    .from(issue)
+    .innerJoin(team, eq(team.id, issue.teamId))
+    .where(inArray(issue.id, ids))
+  return new Map(rows.map(({ id, code, number }) => [id, `${code}-${number}`]))
+}
+
+export async function requireOwnDoc(reader: Database | Transaction, actor: Actor, docId: string) {
+  const found = await requireDocument(reader, docId, actor.id)
+  if (found.project.organizationId !== actor.organizationId) throw notFound()
+  return found
+}
+
+export async function readDoc(reader: Database | Transaction, actor: Actor, docId: string) {
+  const { document, project } = await requireOwnDoc(reader, actor, docId)
+  const names = await nameIssues(reader, document.content)
+  const named = changeBlocks(document.content, (block) => {
+    if (block.type !== 'issueBlock') return block
+    const issueId = String(block.attrs?.issueId)
+    return { ...block, attrs: { issueId: names.get(issueId) ?? issueId } }
+  })
+  return { document, project, names, text: writeMarkdown(named) }
+}
+
+type Before = { content: JSONContent; names: Map<string, string>; projectId: string }
+
+async function buildContent(
+  transaction: Transaction,
+  { organizationId }: Actor,
+  text: string,
+  { content, names, projectId }: Before,
+) {
+  const parsed = readMarkdown(text)
+  const pictures = listBlocks(content, 'imageBlock')
+  const known = new Map([...names].map(([id, name]) => [name, id]))
+  for (const { attrs } of listBlocks(content, 'issueBlock')) {
+    known.set(String(attrs?.issueId), String(attrs?.issueId))
+  }
+  for (const { attrs } of listBlocks(parsed, 'issueBlock')) {
+    const name = String(attrs?.issueId)
+    if (known.has(name)) continue
+    const found = await findIssue(transaction, organizationId, name)
+    if (found.projectId !== projectId) {
+      throw refuse(`${name} is not in this project, so write its name without the brackets`)
+    }
+    known.set(name, found.id)
+  }
+  const built = changeBlocks(parsed, (block) => {
+    if (block.type === 'issueBlock') {
+      return { ...block, attrs: { issueId: known.get(String(block.attrs?.issueId)) } }
+    }
+    if (block.type !== 'imageBlock') return block
+    const kept = pictures.find(({ attrs }) => attrs?.imageId === block.attrs?.imageId)
+    if (!kept) throw refuse('You can keep or remove pictures, but not add new ones')
+    return { ...block, attrs: { ...kept.attrs, caption: block.attrs?.caption } }
+  })
+  return requireValid(built)
+}
+
+type NewDoc = { projectId: string; title: string; kind: DocumentKind; text: string }
+
+export function startDoc(database: Database, actor: Actor, input: NewDoc) {
+  const { projectId, title, kind, text } = input
+  return database.transaction(async (transaction) => {
+    const { id } = await createDocument(transaction, actor.id, projectId, { title, kind })
+    const before = { content: { type: 'doc' }, names: new Map<string, string>(), projectId }
+    const content = await buildContent(transaction, actor, text, before)
+    const { version } = await saveDocument(transaction, actor.id, id, {
+      title,
+      content,
+      version: 1,
+    })
+    return { doc: id, version }
+  })
+}
+
+type DocChange = { version: number; title?: string; text?: string; addToEnd?: string }
+
+export function editDoc(
+  database: Database,
+  actor: Actor,
+  docId: string,
+  { version, title, text, addToEnd }: DocChange,
+) {
+  return database.transaction(async (transaction) => {
+    const { document, project, names, text: current } = await readDoc(transaction, actor, docId)
+    const before = { content: document.content, names, projectId: project.id }
+    const next = `${text ?? current}${addToEnd ? `\n\n${addToEnd}` : ''}`
+    const isTextChanged = text !== undefined || addToEnd !== undefined
+    const content = isTextChanged
+      ? await buildContent(transaction, actor, next, before)
+      : { ...document.content, type: 'doc' as const }
+    const saved = await saveDocument(transaction, actor.id, docId, {
+      title: title ?? document.title,
+      content,
+      version,
+    })
+    return { doc: docId, version: saved.version }
+  })
+}

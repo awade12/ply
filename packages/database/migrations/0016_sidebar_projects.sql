@@ -1,0 +1,1 @@
+ALTER TABLE "member" ALTER COLUMN "sidebar" SET DEFAULT '{"order":[],"hidden":[]}'::jsonb;

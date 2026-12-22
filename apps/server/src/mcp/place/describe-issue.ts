@@ -1,0 +1,73 @@
+import { showMentions } from '@tracker/contract'
+import type { Database } from '@tracker/database'
+import { loadIssue } from '../../issue/read/load-issue.ts'
+import { findIssue } from './find-issue.ts'
+import type { Place } from './load-place.ts'
+
+type LoadedIssue = Awaited<ReturnType<typeof loadIssue>>
+type Issue = LoadedIssue['issue']
+
+const findName = (place: Place, id: unknown) =>
+  id ? (place.people.find((person) => person.id === id)?.name ?? 'Someone who left') : null
+
+export function nameIssue(place: Place, { teamId, number }: Pick<Issue, 'teamId' | 'number'>) {
+  const code = place.teams.find(({ id }) => id === teamId)?.code
+  return { name: `${code}-${number}`, link: `${place.home}/${code}/${number}` }
+}
+
+export function summarizeIssue(issue: Issue, place: Place) {
+  return {
+    issue: nameIssue(place, issue).name,
+    title: issue.title,
+    status: issue.status,
+    priority: issue.priority,
+    dueOn: issue.dueOn,
+    whoseMove: findName(place, issue.holderId),
+    passedBy: findName(place, issue.passerId),
+    whatToDoNext: issue.nextStep,
+    repeats: issue.repeat && {
+      every: issue.repeat.every,
+      nextOn: issue.repeat.nextOn,
+      daysEarly: issue.repeat.daysEarly,
+      goesTo: findName(place, issue.repeat.holderId),
+    },
+    waitingOn: issue.waitsOn
+      .filter(({ status }) => status !== 'done')
+      .map((blocker) => nameIssue(place, blocker).name),
+  }
+}
+
+function describeEvent(
+  { kind, actorId, detail, createdAt }: LoadedIssue['events'][number],
+  place: Place,
+) {
+  const { text, nextStep, from, to, fields, how, title } = detail
+  const isPass = kind === 'issue-passed'
+  return {
+    at: createdAt,
+    who: findName(place, actorId),
+    did: kind,
+    text: typeof text === 'string' ? showMentions(text) : nextStep || undefined,
+    from: isPass ? findName(place, from) : from,
+    to: isPass ? findName(place, to) : to,
+    fields,
+    because: kind === 'issue-freed' && title ? `${title} was ${how}` : undefined,
+  }
+}
+
+export async function describeIssue(database: Database, place: Place, name: string) {
+  const { teamId, number } = await findIssue(database, place.organizationId, name)
+  const { issue, parent, subIssues, waiters, events } = await loadIssue(database, teamId, number)
+  const project = place.projects.find(({ id }) => id === issue.projectId)
+  return {
+    ...summarizeIssue(issue, place),
+    link: nameIssue(place, issue).link,
+    description: issue.description,
+    labels: place.labels.filter(({ id }) => issue.labelIds.includes(id)).map((label) => label.name),
+    project: project ? { name: project.name, summary: project.summary } : null,
+    parent: parent && summarizeIssue(parent, place),
+    subIssues: subIssues.map((subIssue) => summarizeIssue(subIssue, place)),
+    holdsUp: waiters.map((waiter) => summarizeIssue(waiter, place)),
+    activity: events.map((event) => describeEvent(event, place)),
+  }
+}

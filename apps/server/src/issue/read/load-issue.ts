@@ -1,0 +1,56 @@
+// All reads share one snapshot, so the history always matches the issue.
+import {
+  and,
+  asc,
+  type Database,
+  eq,
+  event,
+  inArray,
+  issue,
+  issueWait,
+  ne,
+} from '@tracker/database'
+import { HTTPException } from 'hono/http-exception'
+import { isShown } from '../comment/deleted-comments.ts'
+import { selectIssues } from './select-issues.ts'
+
+export function loadIssue(database: Database, teamId: string, number: number) {
+  return database.transaction(
+    async (transaction) => {
+      const [found] = await selectIssues(
+        transaction,
+        and(eq(issue.teamId, teamId), eq(issue.number, number)),
+      )
+      if (!found) throw new HTTPException(404, { message: 'Not found' })
+
+      const [parent = null] = found.parentId
+        ? await selectIssues(transaction, eq(issue.id, found.parentId))
+        : []
+      const subIssues = await selectIssues(transaction, eq(issue.parentId, found.id)).orderBy(
+        asc(issue.number),
+      )
+      const heldUp = transaction
+        .select({ id: issueWait.issueId })
+        .from(issueWait)
+        .where(eq(issueWait.waitsOnId, found.id))
+      const waiters = await selectIssues(
+        transaction,
+        and(inArray(issue.id, heldUp), ne(issue.status, 'done')),
+      ).orderBy(asc(issue.number))
+      const events = await transaction
+        .select({
+          id: event.id,
+          kind: event.kind,
+          actorId: event.actorId,
+          through: event.through,
+          detail: event.detail,
+          createdAt: event.createdAt,
+        })
+        .from(event)
+        .where(and(eq(event.issueId, found.id), isShown))
+        .orderBy(asc(event.id))
+      return { issue: found, parent, subIssues, waiters, events }
+    },
+    { isolationLevel: 'repeatable read', accessMode: 'read only' },
+  )
+}

@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.turbo
+.data
+.env
+.env.*
+*.dump
+.git
+AGENTS.md
+CLAUDE.md
+.claude

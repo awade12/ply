@@ -1,0 +1,160 @@
+import type { IssuePriority, IssueStatus, ProjectColor } from '@tracker/contract'
+
+type SamplePerson = 'sana' | 'theo' | 'noor' | 'imogen'
+type SampleProject = 'pay' | 'docks'
+type SampleLabel = 'Bug' | 'Payments' | 'Maps' | 'Design'
+
+type SampleIssue = {
+  title: string
+  status: IssueStatus
+  priority: IssuePriority
+  holder?: SamplePerson
+  passer?: SamplePerson
+  nextStep?: string
+  daysHeld?: number
+  project?: SampleProject
+  isInCycle?: boolean
+  labels?: SampleLabel[]
+  dueInDays?: number
+  parentTitle?: string
+  waitsOnTitle?: string
+}
+
+export const demoEmail = 'sana@example.com'
+
+export const people: Record<SamplePerson, string> = {
+  sana: 'Sana Malik',
+  theo: 'Theo Brandt',
+  noor: 'Noor Haddad',
+  imogen: 'Imogen Clarke',
+}
+
+export const labels: { name: SampleLabel; color: ProjectColor }[] = [
+  { name: 'Bug', color: 'coral' },
+  { name: 'Payments', color: 'teal' },
+  { name: 'Maps', color: 'blue' },
+  { name: 'Design', color: 'violet' },
+]
+
+const depositTitle = 'Hold a deposit before the ride starts'
+
+export const issues: SampleIssue[] = [
+  { title: 'Let people group rides on one payment', status: 'backlog', priority: 'none' },
+  { title: 'Remember the last dock used', status: 'backlog', priority: 'low', project: 'docks' },
+  {
+    title: 'Riders charged twice after a dropped connection',
+    status: 'todo',
+    priority: 'urgent',
+    holder: 'sana',
+    passer: 'theo',
+    nextStep: 'You know payments best. Can you find where the second charge starts?',
+    daysHeld: 1,
+    labels: ['Bug', 'Payments'],
+    dueInDays: 0,
+    project: 'pay',
+    isInCycle: true,
+  },
+  {
+    title: 'Save more than one card',
+    status: 'todo',
+    priority: 'medium',
+    holder: 'theo',
+    waitsOnTitle: depositTitle,
+    project: 'pay',
+    isInCycle: true,
+  },
+  {
+    title: 'Warn when a dock is almost full',
+    status: 'todo',
+    priority: 'high',
+    holder: 'theo',
+    project: 'docks',
+  },
+  {
+    title: depositTitle,
+    labels: ['Payments'],
+    dueInDays: 8,
+    status: 'in-progress',
+    priority: 'high',
+    holder: 'sana',
+    daysHeld: 2,
+    project: 'pay',
+    isInCycle: true,
+  },
+  {
+    title: 'Map pin lands one street away from the dock',
+    labels: ['Bug', 'Maps'],
+    dueInDays: -3,
+    status: 'in-progress',
+    priority: 'medium',
+    holder: 'theo',
+    daysHeld: 3,
+    project: 'docks',
+    isInCycle: true,
+  },
+  {
+    title: 'Show the full cost on the unlock screen',
+    parentTitle: depositTitle,
+    labels: ['Design'],
+    dueInDays: 1,
+    status: 'in-review',
+    priority: 'medium',
+    holder: 'sana',
+    passer: 'noor',
+    nextStep: 'Is the total clear enough when a deposit is included?',
+    project: 'pay',
+    isInCycle: true,
+  },
+  {
+    title: 'Refund the deposit when a ride ends early',
+    parentTitle: depositTitle,
+    labels: ['Payments'],
+    status: 'in-review',
+    priority: 'high',
+    holder: 'imogen',
+    passer: 'sana',
+    nextStep: 'Please check the refund amount against the pricing plan.',
+    daysHeld: 7,
+    project: 'pay',
+    isInCycle: true,
+  },
+  {
+    title: 'Pay with a saved card',
+    parentTitle: depositTitle,
+    labels: ['Payments'],
+    status: 'done',
+    priority: 'high',
+    holder: 'sana',
+    project: 'pay',
+    isInCycle: true,
+  },
+  {
+    title: 'Send a receipt after every ride',
+    status: 'done',
+    priority: 'low',
+    holder: 'noor',
+    project: 'pay',
+    isInCycle: true,
+  },
+]
+
+export const documents = [
+  {
+    title: 'Pricing plan',
+    kind: 'decision',
+    isPinned: true,
+    lines: ['Unlocking costs €1, then €0.15 a minute.', 'The deposit is €20 and is never charged.'],
+  },
+  {
+    title: 'Call with the bank',
+    kind: 'note',
+    isPinned: false,
+    lines: ['Deposits can be held for up to seven days.', 'Show riders a message while they wait.'],
+  },
+  {
+    title: 'Charge riders only after the bike unlocks',
+    kind: 'decision',
+    isPinned: false,
+    lines: ['Nobody should pay for a bike that stays locked.'],
+  },
+] as const

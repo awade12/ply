@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Start",
+    "folder": "start",
+    "pages": ["welcome", "host-it-yourself", "update-and-back-up", "import-from-linear"]
+  },
+  {
+    "title": "Use Ply",
+    "folder": "use",
+    "pages": ["moves", "issues-and-boards", "cycles-sort-and-recap", "notes", "people"]
+  },
+  {
+    "title": "Connect",
+    "folder": "connect",
+    "pages": ["ai-apps", "api", "webhooks"]
+  },
+  {
+    "title": "Build",
+    "folder": "build",
+    "pages": ["run-it-locally", "how-ply-works"]
+  }
+]

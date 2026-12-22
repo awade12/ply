@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://github.com/awade12/ply/security/advisories/new
+    about: Report it privately, not in an issue.
+  - name: How to host or use Ply
+    url: https://github.com/awade12/ply/tree/main/docs
+    about: The docs may already have your answer.

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "dev": { "cache": false, "persistent": true },
+    "build": { "outputs": ["dist/**"] },
+    "typecheck": {},
+    "test": { "env": ["TEST_DATABASE_URL"], "cache": false }
+  }
+}

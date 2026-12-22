@@ -1,0 +1,31 @@
+name: Something is broken
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+      placeholder: |
+        1. Open an issue
+        2. Press …
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: The commit or date of your version, your browser, and how you host Ply.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Anything from `docker compose logs app`. Remove sign-in links and email addresses first.
+      render: text

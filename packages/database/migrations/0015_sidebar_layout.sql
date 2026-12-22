@@ -1,0 +1,1 @@
+ALTER TABLE "member" ADD COLUMN "sidebar" jsonb DEFAULT '{"order":[],"folded":[],"hidden":[]}'::jsonb NOT NULL;

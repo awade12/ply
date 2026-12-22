@@ -29,6 +29,7 @@ export function useLiveUpdates(organizationId: string) {
         ['documents'],
         ['document'],
         ['templates'],
+        ['latest-version'],
       )
     source.onmessage = ({ data }) => {
       const { kind } = liveEvent.parse(JSON.parse(data))

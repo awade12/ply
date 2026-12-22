@@ -21,6 +21,8 @@ git pull
 docker compose up -d --build
 ```
 
+The bottom of every page in Settings shows which version is running. Anyone who has Ply open is asked to refresh once the new one is up.
+
 Ply updates its own database when it starts. To go back to an older version, put back the backup you made before updating.
 
 ## Put a backup back

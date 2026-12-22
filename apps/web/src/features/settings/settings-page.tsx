@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { cascade, rise } from '../../shared/motion/transitions.ts'
+import { VersionLine } from '../version/version-line.tsx'
 
 type SettingsPageProps = {
   title: string
@@ -27,6 +28,9 @@ export function SettingsPage({ title, intro, error, children }: SettingsPageProp
         </p>
       )}
       <motion.div variants={rise}>{children}</motion.div>
+      <motion.footer variants={rise} className="mt-12">
+        <VersionLine />
+      </motion.footer>
     </motion.div>
   )
 }

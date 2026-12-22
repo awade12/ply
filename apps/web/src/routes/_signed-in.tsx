@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { readReturnSearch } from '../features/account/return/return-path.ts'
 import { sessionQuery } from '../features/account/session-query.ts'
 import { workspacesQuery } from '../features/team/workspace-queries.ts'
+import { UpdateMessage } from '../features/version/update-message.tsx'
 
 export const Route = createFileRoute('/_signed-in')({
   beforeLoad: async ({ context, location }) => {
@@ -14,5 +15,14 @@ export const Route = createFileRoute('/_signed-in')({
     const workspaces = await context.queryClient.fetchQuery(workspacesQuery)
     return { user: data.user, workspaces }
   },
-  component: Outlet,
+  component: SignedIn,
 })
+
+function SignedIn() {
+  return (
+    <>
+      <Outlet />
+      <UpdateMessage />
+    </>
+  )
+}

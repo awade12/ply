@@ -15,7 +15,7 @@ export const createDocumentInput = z.object({
 })
 
 export const arrangeDocumentInput = z
-  .object({ kind: z.enum(documentKinds), isPinned: z.boolean() })
+  .object({ kind: z.enum(documentKinds), isPinned: z.boolean(), projectId: z.uuid().nullable() })
   .partial()
 
 export const saveDocumentInput = z.object({

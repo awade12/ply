@@ -6,6 +6,7 @@ import { Icon } from '../../shared/ui/icon.tsx'
 import type { IssueContext } from '../issue/data/issue-context.ts'
 import { ProjectShell } from '../project/page/project-shell.tsx'
 import type { Project } from '../project/projects-query.ts'
+import { DocumentActions } from './actions/document-actions.tsx'
 import { DeletedDocs } from './deleted/deleted-docs.tsx'
 import { UndoDocument } from './deleted/undo-document.tsx'
 import {
@@ -17,7 +18,6 @@ import {
 import { DocumentEditor } from './editor/document-editor.tsx'
 import { EmptyDocs } from './empty-docs.tsx'
 import { HistoryScreen } from './history/history-screen.tsx'
-import { DocumentActions } from './list/document-actions.tsx'
 import { DocumentList } from './list/document-list.tsx'
 import { ListPanel } from './list/list-panel.tsx'
 import { useListToggle } from './list/use-list-toggle.ts'
@@ -125,6 +125,8 @@ export function DocsScreen({ project, context, documentId, view }: DocsScreenPro
                   actions={
                     <DocumentActions
                       document={selected}
+                      projectId={projectId}
+                      workspace={workspace}
                       onDeleted={() => setJustDeleted(selected)}
                     />
                   }

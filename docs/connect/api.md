@@ -178,7 +178,7 @@ To mention someone, write `[@Theo](person:their-id)`. They're told right away.
 | `DELETE /docs/{doc}`            | Deletes a doc. It can be restored for 30 days                                  |
 | `POST /docs/{doc}/restore`      | Brings a deleted doc back                                                      |
 
-A note that belongs to the whole workspace has `null` as its `projectId`.
+A note that belongs to the whole workspace has `null` as its `projectId`. To move a doc, send another `projectId` to `PATCH /docs/{doc}`, or `null` for the whole workspace.
 
 ## Cycles
 

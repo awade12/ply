@@ -19,11 +19,15 @@ Choose New note, or New doc in a project, and start typing. Everything saves as 
 | New issue      | An issue that starts in this note   |          |
 | Existing issue | An issue you already have           |          |
 
-Issues in a note stay up to date. They always show their status and whose move it is. A note for everyone can show any issue. A project's doc shows issues from that project.
+Issues in a note stay up to date. They always show their status and whose move it is. A note for everyone can show any issue. In a project, you can add issues from that project.
 
 ## Keep them tidy
 
 Pin the notes people need most. Hide the list when you want the whole page to write on.
+
+## Move a note
+
+Open the note and choose Move. Pick a project, or Notes to share it with everyone. Its pictures, issues and older versions come along, and links from search lead to the new place.
 
 ## Go back
 

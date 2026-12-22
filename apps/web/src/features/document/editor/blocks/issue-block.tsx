@@ -40,13 +40,13 @@ function IssueBlockView({ node, selected }: ReactNodeViewProps) {
 }
 
 function LinkedIssue({ issueId, projectId, context }: BlockContext & { issueId: string }) {
-  const issues = useLinkableIssues(projectId, context)
-  const missing = projectId
-    ? "This issue isn't in the project any more."
-    : 'This issue was deleted.'
-  const issue = issues?.find(({ id }) => id === issueId)
-  if (issue) return <IssueLine issue={issue} context={context} />
-  return <p className="px-3.5 py-2.5 text-ink-muted">{issues ? missing : 'Loading…'}</p>
+  const own = useLinkableIssues(projectId, context)
+  const inProject = own?.find(({ id }) => id === issueId)
+  if (inProject) return <IssueLine issue={inProject} context={context} />
+  if (own && projectId) return <LinkedIssue issueId={issueId} projectId={null} context={context} />
+  return (
+    <p className="px-3.5 py-2.5 text-ink-muted">{own ? 'This issue was deleted.' : 'Loading…'}</p>
+  )
 }
 
 function IssueLine({ issue, context }: { issue: Issue; context: IssueContext }) {

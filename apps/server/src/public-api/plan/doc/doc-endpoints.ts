@@ -34,6 +34,9 @@ export const docEndpoints = [
         version: z.number().int().positive(),
         kind: z.enum(documentKinds),
         isPinned: z.boolean(),
+        projectId: id
+          .nullable()
+          .describe('Moves the doc to a project, or to the whole workspace with null'),
       })
       .partial()
       .refine(

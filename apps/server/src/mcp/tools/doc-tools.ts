@@ -154,18 +154,27 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
   server.registerTool(
     'arrange_doc',
     {
-      title: 'Pin a doc or change its kind',
-      description: 'Pinned docs come first in their list.',
+      title: 'Pin or move a doc, or change its kind',
+      description:
+        'Pinned docs come first in their list. A doc can move to another project, or become a note for the whole workspace.',
       inputSchema: z.object({
         doc: docId,
         isPinned: z.boolean().optional(),
         kind: z.enum(documentKinds).optional(),
+        project: name
+          .nullable()
+          .optional()
+          .describe('The project to move it to, or null for the whole workspace'),
       }),
       annotations: { ...changes, idempotentHint: true },
     },
-    ({ doc, ...change }) =>
+    ({ doc, project, ...looks }) =>
       answer(async () => {
         await requireOwnDoc(database, actor, doc)
+        const projectId = project
+          ? findByName((await loadPlace()).projects, 'project', project).id
+          : project
+        const change = projectId === undefined ? looks : { ...looks, projectId }
         await arrangeDocument(database, actor.id, doc, change)
         return 'Saved.'
       }),

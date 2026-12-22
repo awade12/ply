@@ -1,7 +1,7 @@
 import { type CreateWebhookInput, webhookTopics } from '@tracker/contract'
 import { type FormEvent, type RefObject, useState } from 'react'
+import { CheckBox } from '../../../../shared/list/check-box.tsx'
 import { Button } from '../../../../shared/ui/button.tsx'
-import { Icon } from '../../../../shared/ui/icon.tsx'
 import { topicNames } from './topic-names.ts'
 
 type WebhookFormProps = {
@@ -43,25 +43,21 @@ export function WebhookForm(props: WebhookFormProps) {
       <fieldset className="mt-4">
         <legend className="sr-only">What to hear about</legend>
         {webhookTopics.map((topic) => (
-          <label key={topic} className="flex min-h-9 cursor-pointer items-center gap-3 py-1">
-            <input
-              type="checkbox"
-              checked={topics.includes(topic)}
-              onChange={({ target }) =>
-                setTopics(
-                  webhookTopics.filter((each) =>
-                    each === topic ? target.checked : topics.includes(each),
-                  ),
-                )
-              }
-              className="peer sr-only"
-            />
-            <span className="grid size-4 shrink-0 place-items-center rounded-[5px] border border-ink-muted text-panel peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
-              {topics.includes(topic) && <Icon name="check" className="size-3.5!" />}
-            </span>
+          <CheckBox
+            key={topic}
+            className="min-h-9 py-1"
+            isChecked={topics.includes(topic)}
+            onChange={(isChecked) =>
+              setTopics(
+                webhookTopics.filter((each) =>
+                  each === topic ? isChecked : topics.includes(each),
+                ),
+              )
+            }
+          >
             <span className="w-20 shrink-0">{topicNames[topic].name}</span>
             <span className="min-w-0 font-normal text-ink-muted">{topicNames[topic].about}</span>
-          </label>
+          </CheckBox>
         ))}
       </fieldset>
       {error && (

@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { CheckBox } from '../../../shared/list/check-box.tsx'
 import { useHighlight } from '../../../shared/list/use-highlight.ts'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { Button } from '../../../shared/ui/button.tsx'
-import { Icon } from '../../../shared/ui/icon.tsx'
 import { countDays, describeDays } from '../../issue/data/describe-holder.ts'
 import type { IssueContext } from '../../issue/data/issue-context.ts'
 import { listHolders, shortenName } from '../../person/describe-person.ts'
@@ -89,19 +89,10 @@ export function GiveChoices({ context, suggested, hasCycle, onGive, onBack }: Gi
         ))}
       </div>
       {hasCycle && (
-        <label className="mt-3 flex h-9 cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
-            checked={isInCycle}
-            onChange={() => setIsInCycle(!isInCycle)}
-            className="peer sr-only"
-          />
-          <span className="mx-0.5 grid size-4 place-items-center rounded-[5px] border border-ink-muted text-panel peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
-            {isInCycle && <Icon name="check" className="size-3.5!" />}
-          </span>
+        <CheckBox className="mt-3 ml-0.5 h-9" isChecked={isInCycle} onChange={setIsInCycle}>
           <span className="flex-1">Also put it in this cycle</span>
           <kbd className="hidden font-sans font-normal text-ink-muted @3xl:block">Space</kbd>
-        </label>
+        </CheckBox>
       )}
     </div>
   )

@@ -13,11 +13,12 @@ Not an admin there? Open any list of issues in Linear, press `⌘K` and export i
 
 1. In Ply, press `⌘K` and choose **Import from Linear**.
 2. Choose the file. Nothing is added yet.
-3. Check where each Linear team goes, then import.
+3. Pick the teams you want. Teams you leave out aren't added, and you can bring them in later from the same file.
+4. Check where each team, status and person goes, then bring them in.
 
 ## What to expect
 
-- Each Linear team becomes its own team in Ply.
+- Each Linear team you pick becomes its own team in Ply.
 - Issues keep their number when the team's code is the same.
 - Importing the same file again never adds an issue twice.
 - Nobody gets a notification about imported issues, and webhooks stay quiet.

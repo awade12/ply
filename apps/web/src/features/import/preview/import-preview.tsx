@@ -28,9 +28,9 @@ export function ImportPreview(props: ImportPreviewProps) {
   const { workspace } = context
   const { teams, people } = workspace
   const teamMatches = useTeamMatches(source, teams, startTeam)
-  const joining = teamMatches.linearTeams.filter((team) => teamMatches.readTeam(team) !== null)
-  const joiningCodes = new Set(joining.map(({ code }) => code))
-  const chosen = source.filter(({ teamCode }) => joiningCodes.has(teamCode))
+  const { pickedTeams } = teamMatches
+  const pickedCodes = new Set(pickedTeams.map(({ code }) => code))
+  const chosen = source.filter(({ teamCode }) => pickedCodes.has(teamCode))
   const matches = useMatches(chosen, workspace.id)
   const { readStatus, readPerson } = matches
   const plan = planImport(chosen, { readStatus, readPerson })
@@ -38,7 +38,7 @@ export function ImportPreview(props: ImportPreviewProps) {
   if (send.data) return <ImportResult results={send.data} workspace={workspace} />
 
   function bringIn() {
-    const destinations = joining.map((team) => {
+    const destinations = pickedTeams.map((team) => {
       const choice = teamMatches.readTeam(team)
       return {
         linearCode: team.code,
@@ -83,18 +83,20 @@ export function ImportPreview(props: ImportPreviewProps) {
         </Button>
       </div>
       <TeamRows matches={teamMatches} teams={teams} />
-      <MatchGroup title="Statuses">
-        {matches.statusNames.map(({ name, count }) => (
-          <MatchRow
-            key={name}
-            name={name || 'No status'}
-            count={count}
-            selected={readStatus(name)}
-            choices={issueChoices}
-            onChoose={(status) => matches.matchStatus(name, status)}
-          />
-        ))}
-      </MatchGroup>
+      {pickedTeams.length > 0 && (
+        <MatchGroup title="Statuses">
+          {matches.statusNames.map(({ name, count }) => (
+            <MatchRow
+              key={name}
+              name={name || 'No status'}
+              count={count}
+              selected={readStatus(name)}
+              choices={issueChoices}
+              onChoose={(status) => matches.matchStatus(name, status)}
+            />
+          ))}
+        </MatchGroup>
+      )}
       {matches.personNames.length > 0 && (
         <MatchGroup title="People" hint="Whoever it was assigned to gets the move.">
           {matches.personNames.map(({ name, count }) => (
@@ -110,7 +112,9 @@ export function ImportPreview(props: ImportPreviewProps) {
         </MatchGroup>
       )}
       <div>
-        <p className="mb-4 font-normal text-ink-muted">{notes.join(' ')}</p>
+        <p className="mb-4 font-normal text-ink-muted">
+          {pickedTeams.length > 0 ? notes.join(' ') : 'Pick at least one team.'}
+        </p>
         {send.error && (
           <p role="alert" className="mb-3 text-danger">
             {send.error.message} What already arrived won’t be added twice.

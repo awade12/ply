@@ -10,14 +10,27 @@ Ply stays small on purpose. A good change makes it clearer whose move it is, or 
 
 ## Make a change
 
-1. [Run Ply on your computer](docs/build/run-it-locally.md).
+1. [Run Ply on your computer](docs/build/run-it-locally.md), and make a branch from `main`. Name it after the change, like `feature/export-issues`, `fix/slow-search` or `docs/backups`.
 2. Read [How Ply works](docs/build/how-ply-works.md) to find your way around, and follow the style of the code next to yours.
 3. Make the change, with a test when it changes what Ply does.
 4. If people will notice it, update its page in [docs](docs). The app shows those same pages as its help.
-5. Run `pnpm fix`, then `pnpm check`. Both must pass.
-6. Open a pull request that says what changed and why. Add a picture if it changes how something looks.
+5. Add a line to the [changelog](#the-changelog).
+6. Run `pnpm fix`, then `pnpm check`. Both must pass.
+7. Open a pull request that says what changed and why. Add a picture if it changes how something looks.
 
 Keep each pull request to one thing.
+
+Nobody pushes to `main` directly, us included. A pull request is merged as one commit once its check passes.
+
+### The changelog
+
+Each version has a file in [changelog](changelog), like `1.1.md`. Add your line to the one that says "Not released yet". If there isn't one, start the next version.
+
+- Put it under **New**, **Better**, **Fixed** or **Behind the scenes**.
+- Say what's different for the person using Ply, in plain words.
+- If they have to do something when they update, say so under **Before you update**, at the top.
+
+On release, "Not released yet" becomes the date, like `Released 2026-01-31`. After that the file only changes to correct a mistake.
 
 ### Changes that need extra care
 

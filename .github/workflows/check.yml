@@ -24,6 +24,15 @@ jobs:
       TEST_DATABASE_URL: postgres://tracker:tracker@localhost:5439/tracker_test
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Look for a changelog entry
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- changelog; then
+            echo "::error::Add a line about this change to the newest file in changelog"
+            exit 1
+          fi
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:

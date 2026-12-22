@@ -14,7 +14,7 @@ Do it every day, and keep a copy somewhere other than the server. Keep your `.en
 
 ## Update
 
-Back up first. Then get the new version and start it:
+Read [what changed](https://github.com/awade12/ply/tree/main/changelog) and back up first. Then get the new version and start it:
 
 ```bash
 git pull

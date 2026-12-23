@@ -77,7 +77,7 @@ Use `code` in your script. `message` is for people and can change.
 | 403    | `not_allowed`       | Your role in the workspace doesn't allow this               |
 | 404    | `not_found`         | It doesn't exist, or your key can't reach it                |
 | 409    | `conflict`          | Something else got there first, like a newer doc version    |
-| 413    | `too_large`         | A request can be up to 1 MB                                 |
+| 413    | `too_large`         | A request can be up to 1 MB, and a file up to 100 MB        |
 | 422    | `not_possible`      | It's valid, but can't be done, like a person who isn't here |
 | 429    | `too_many_requests` | Wait as long as `Retry-After` says                          |
 | 500    | `server_error`      | Something broke in Ply                                      |
@@ -155,6 +155,24 @@ To keep a copy up to date, ask for `updatedSince` with the time of your last che
 | `POST /comments/{comment}/restore` | Brings back a comment you deleted                              |
 
 To mention someone, write `[@Theo](person:their-id)`. They're told right away.
+
+## Files
+
+| Request                      | What it does                                                |
+| ---------------------------- | ----------------------------------------------------------- |
+| `GET /issues/{issue}/files`  | Lists the files on an issue, oldest first                   |
+| `POST /issues/{issue}/files` | Adds a file. Send the file itself, and its name as `?name=` |
+| `GET /files/{file}`          | Downloads a file                                            |
+| `DELETE /files/{file}`       | Removes a file from its issue                               |
+
+```bash
+curl "https://ply.example.com/api/v1/issues/APP-21/files?name=report.pdf" \
+  -H "Authorization: Bearer $PLY_KEY" \
+  -H "Content-Type: application/pdf" \
+  --data-binary @report.pdf
+```
+
+Whoever hosts Ply can choose another size limit than 100 MB. A download can start partway with a `Range` header.
 
 ## Projects
 

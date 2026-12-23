@@ -8,6 +8,7 @@ import {
   eq,
   image,
   issue,
+  issueFile,
   issueTemplate,
   label,
   member,
@@ -60,6 +61,12 @@ export async function requireIssue(reader: Reader, issueId: string, userId: stri
   const [found] = await reader.select().from(issue).where(eq(issue.id, issueId))
   if (!found || found.deletedAt) throw notFound()
   return { issue: found, team: await requireTeam(reader, found.teamId, userId) }
+}
+
+export async function requireFile(reader: Reader, fileId: string, userId: string) {
+  const [found] = await reader.select().from(issueFile).where(eq(issueFile.id, fileId))
+  if (!found?.issueId || !found.storedAt || found.deletedAt) throw notFound()
+  return { file: found, ...(await requireIssue(reader, found.issueId, userId)) }
 }
 
 export async function requireCycle(reader: Reader, cycleId: string, userId: string) {

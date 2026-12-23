@@ -1,14 +1,17 @@
 # Updates and backups
 
-Everything in Ply lives in its Postgres database, pictures included. Back that up and you have it all.
+Ply keeps two things: its Postgres database, with your work and the pictures in it, and the files people added to issues. Back up both.
 
 ## Back up
 
-With Docker Compose, this saves everything in one file:
+With Docker Compose, this saves each in one file:
 
 ```bash
 docker compose exec -T database pg_dump -U tracker -Fc tracker > ply.dump
+docker compose exec -T storage tar -C /data -cf - . > ply-files.tar
 ```
+
+In that order, every file the database knows is in the second one.
 
 Do it every day, and keep a copy somewhere other than the server. Keep your `.env` file safe too.
 
@@ -27,11 +30,13 @@ Ply updates its own database when it starts. To go back to an older version, put
 
 ## Put a backup back
 
-This replaces everything in Ply with what's in the file:
+This replaces everything in Ply with what's in the files:
 
 ```bash
 docker compose stop app
 docker compose exec -T database pg_restore -U tracker -d tracker --clean --if-exists < ply.dump
+docker compose exec -T storage tar -C /data -xf - < ply-files.tar
+docker compose restart storage
 docker compose start app
 ```
 
@@ -39,7 +44,7 @@ docker compose start app
 
 1. Back up on the old server.
 2. Set up Ply on the new one with the same `.env` file.
-3. Put the backup back there.
+3. Put both backups back there.
 
 If the address changes, change `APP_URL` too. People then need to add their passkeys again.
 

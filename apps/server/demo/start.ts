@@ -25,10 +25,23 @@ async function prepareDatabase(mainUrl: string, isFresh: boolean) {
   return demoUrl.href
 }
 
-const { DATABASE_URL, AUTH_SECRET } = process.env
+const { DATABASE_URL, AUTH_SECRET, STORAGE_URL } = process.env
 if (!DATABASE_URL) throw new Error('Set DATABASE_URL in .env first')
 
+const localStorage = 'http://127.0.0.1:9020'
+const hasLocalStorage =
+  !STORAGE_URL &&
+  (await fetch(`${localStorage}/health`)
+    .then(({ ok }) => ok)
+    .catch(() => false))
+
 Object.assign(process.env, {
+  ...(hasLocalStorage && {
+    STORAGE_URL: localStorage,
+    STORAGE_ACCESS_KEY: 'ply-dev',
+    STORAGE_SECRET_KEY: 'ply-dev-secret',
+  }),
+  STORAGE_BUCKET: 'ply-demo',
   DATABASE_URL: await prepareDatabase(DATABASE_URL, process.argv.includes('--fresh')),
   AUTH_SECRET: AUTH_SECRET || randomBytes(32).toString('hex'),
   APP_URL: address,
@@ -41,4 +54,5 @@ Object.assign(process.env, {
   GITHUB_CLIENT_SECRET: '',
 })
 await import('../src/main.ts')
+if (!STORAGE_URL && !hasLocalStorage) console.log('To try files too, run pnpm storage:start first')
 console.log(`Open ${address} and sign in as ${demoEmail}`)

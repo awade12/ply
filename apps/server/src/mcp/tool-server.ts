@@ -1,10 +1,12 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import type { Database } from '@tracker/database'
+import type { Storage } from '../file/storage.ts'
 import type { Actor } from './actor.ts'
 import { loadPlace } from './place/load-place.ts'
 import { addArrangeTools } from './tools/doc/arrange-tools.ts'
 import { addBoardTools } from './tools/doc/board-tools.ts'
 import { addDocTools } from './tools/doc/doc-tools.ts'
+import { addFileTools } from './tools/file-tools.ts'
 import { addCommentTools } from './tools/issue/comment-tools.ts'
 import { addIssueTools } from './tools/issue/issue-tools.ts'
 import { addSortTools } from './tools/issue/sort-tools.ts'
@@ -12,7 +14,12 @@ import { addTemplateTools } from './tools/issue/template-tools.ts'
 import { addPlanTools } from './tools/plan-tools.ts'
 import { addRecapTools } from './tools/recap-tools.ts'
 
-type ToolServerOptions = { database: Database; address: string; actor: Actor }
+export type ToolServerOptions = {
+  database: Database
+  storage: Storage | null
+  address: string
+  actor: Actor
+}
 
 const introduction =
   'This is Ply, an issue tracker where people and agents take turns. Every issue shows whose move it is.'
@@ -46,7 +53,7 @@ Call read_workspace to learn the teams, templates, cycles, projects, labels and 
 const describeWork = ({ agent, name }: Actor) =>
   [introduction, agent ? forAgent : forPerson(name), advice].join('\n\n')
 
-export function createToolServer({ database, address, actor }: ToolServerOptions) {
+export function createToolServer({ database, storage, address, actor }: ToolServerOptions) {
   const server = new McpServer(
     { name: 'ply', version: '1.0.0' },
     { instructions: describeWork(actor) },
@@ -54,11 +61,13 @@ export function createToolServer({ database, address, actor }: ToolServerOptions
   const kit = {
     server,
     database,
+    storage,
     actor,
     loadPlace: () => loadPlace(database, actor.organizationId, address),
   }
   addIssueTools(kit)
   addCommentTools(kit)
+  addFileTools(kit)
   addSortTools(kit)
   addTemplateTools(kit)
   addPlanTools(kit)

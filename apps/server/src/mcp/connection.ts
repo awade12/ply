@@ -31,7 +31,7 @@ async function markSeen(database: Database, { id, organizationId, lastSeenAt }: 
   })
 }
 
-export function createMcpRoute({ auth, database, environment }: Services) {
+export function createMcpRoute({ auth, database, environment, storage }: Services) {
   const address = findMcpAddress(environment)
   const details = new URL('/.well-known/oauth-protected-resource/api/mcp', address)
   const signInAgain = {
@@ -40,7 +40,7 @@ export function createMcpRoute({ auth, database, environment }: Services) {
 
   const runTools = (request: Request, actor: Actor) =>
     createMcpHandler(() =>
-      createToolServer({ database, address: environment.APP_URL, actor }),
+      createToolServer({ database, storage, address: environment.APP_URL, actor }),
     ).fetch(request)
 
   const answerPerson = requireMcpAuth(

@@ -13,6 +13,7 @@
     "build": "turbo run build",
     "check": "biome check . && node tools/check-structure.ts && node tools/check-changelog.ts && turbo run typecheck test",
     "fix": "biome check --write .",
+    "storage:start": "sh tools/start-storage.sh",
     "database:start": "sh tools/start-database.sh",
     "database:migrate": "pnpm --filter @tracker/database migrate",
     "database:generate": "pnpm --filter @tracker/database generate"

@@ -11,7 +11,12 @@ const databaseUrl =
 export const testSecret = 'only-for-tests-'.repeat(3)
 const appUrl = 'http://localhost:5173'
 
-export async function startTestApp({ canEmail = false, signUpEmails = '', claudeUrl = '' } = {}) {
+export async function startTestApp({
+  canEmail = false,
+  signUpEmails = '',
+  claudeUrl = '',
+  storageUrl = '',
+} = {}) {
   await migrateDatabase(databaseUrl)
   const emails = new Map<string, string>()
   const pushes: { device: Device; message: PushMessage }[] = []
@@ -22,6 +27,10 @@ export async function startTestApp({ canEmail = false, signUpEmails = '', claude
     AUTH_SECRET: testSecret,
     SIGN_UP_EMAILS: signUpEmails,
     CLAUDE_API_URL: claudeUrl,
+    STORAGE_URL: storageUrl,
+    STORAGE_ACCESS_KEY: 'test',
+    STORAGE_SECRET_KEY: 'only-for-tests',
+    MAX_FILE_MB: '1',
     SMTP_URL: canEmail ? 'smtp://unused' : '',
   })
   const services = await createServices(

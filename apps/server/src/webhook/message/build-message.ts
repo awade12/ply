@@ -29,6 +29,7 @@ function listChanged({ kind, detail }: Event) {
   if (kind === 'status-changed') return ['status']
   if (kind === 'issue-passed') return ['holderId', 'nextStep']
   if (kind === 'issue-freed') return ['waitsOnIds']
+  if (kind.startsWith('file-')) return ['files']
   const fields = Array.isArray(detail.fields) ? detail.fields.map(String) : []
   return fields.map((field) => fieldNames.get(field) ?? field)
 }

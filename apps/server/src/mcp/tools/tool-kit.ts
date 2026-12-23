@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server'
 import type { Database } from '@tracker/database'
 import { HTTPException } from 'hono/http-exception'
 import { z } from 'zod'
+import type { Storage } from '../../file/storage.ts'
 import type { Actor } from '../actor.ts'
 import type { Place } from '../place/load-place.ts'
 
@@ -9,6 +10,7 @@ export type ToolKit = {
   server: McpServer
   database: Database
   actor: Actor
+  storage: Storage | null
   loadPlace: () => Promise<Place>
 }
 
@@ -30,7 +32,10 @@ export const issueName = z
   .regex(/^\s*[a-z][a-z0-9]{1,4}-\d{1,9}\s*$/i, 'Use a name like APP-12')
   .describe('The name of the issue, like APP-12')
 
-type Picture = { type: 'image'; data: string; mimeType: string }
+type Shown =
+  | { type: 'text'; text: string }
+  | { type: 'image'; data: string; mimeType: string }
+  | { type: 'resource'; resource: { uri: string; mimeType: string; blob: string } }
 
 export function answer(work: () => Promise<unknown>) {
   return answerWith(async () => {
@@ -40,7 +45,7 @@ export function answer(work: () => Promise<unknown>) {
   })
 }
 
-export async function answerWith(work: () => Promise<Picture | { type: 'text'; text: string }>) {
+export async function answerWith(work: () => Promise<Shown>) {
   try {
     return { content: [await work()] }
   } catch (error) {

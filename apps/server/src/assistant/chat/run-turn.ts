@@ -156,10 +156,10 @@ async function answerInput(work: Work, input: TakeTurnInput) {
 
 export async function runTurn(turn: Turn) {
   const { services, person, input, signal, send } = turn
-  const { database, environment } = services
+  const { database, environment, storage } = services
   const actor = { ...person, id: person.userId, agent: null }
   await requireAccess(services, person)
-  const tools = await openTools({ database, address: environment.APP_URL, actor })
+  const tools = await openTools({ database, storage, address: environment.APP_URL, actor })
   try {
     const { id } = await openChat(turn, tools)
     const release = await claimChat(database, id)

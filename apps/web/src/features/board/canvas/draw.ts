@@ -2,14 +2,18 @@
 import {
   CaptureUpdateAction,
   convertToExcalidrawElements,
+  mutateElement,
   newElementWith,
 } from '@excalidraw/excalidraw'
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
+import type { Fill } from '../look/read-style.ts'
+import { isShape } from '../tools/tools.ts'
 import { type BoardColor, readColor } from './board-colors.ts'
 import { isNote } from './read-look.ts'
 
 const noteSize = 160
+const strengths = { solid: '38', sketch: '99' }
 const isMac = /mac|iphone|ipad/i.test(navigator.platform)
 
 export function pressKey(holder: HTMLElement | null, key: string, withCommand = false) {
@@ -58,6 +62,33 @@ export function addNote(
   })
 }
 
+export const readFillColor = (color: string, fill: Fill) =>
+  fill === 'none' ? 'transparent' : `${color.slice(0, 7)}${strengths[fill]}`
+
+export function fillPicked(api: ExcalidrawImperativeAPI, fill: Fill) {
+  const { selectedElementIds } = api.getAppState()
+  api.updateScene({
+    elements: api.getSceneElementsIncludingDeleted().map((element) => {
+      const isWanted = selectedElementIds[element.id] && isShape(element.type) && !isNote(element)
+      if (!isWanted) return element
+      const backgroundColor = readFillColor(element.strokeColor, fill)
+      const fillStyle = fill === 'sketch' ? 'hachure' : 'solid'
+      return newElementWith(element, { backgroundColor, fillStyle })
+    }),
+    captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+  })
+}
+
+export function routeCorners(api: ExcalidrawImperativeAPI) {
+  const { selectedElementIds } = api.getAppState()
+  for (const arrow of api.getSceneElements()) {
+    if (arrow.type !== 'arrow' || !('elbowed' in arrow) || !arrow.elbowed) continue
+    const [first, last] = [arrow.points[0], arrow.points.at(-1)]
+    if (selectedElementIds[arrow.id] && first && last)
+      mutateElement(arrow, { points: [first, last] })
+  }
+}
+
 export function paintPicked(api: ExcalidrawImperativeAPI, color: BoardColor) {
   const { selectedElementIds } = api.getAppState()
   const elements = api.getSceneElementsIncludingDeleted()
@@ -71,7 +102,12 @@ export function paintPicked(api: ExcalidrawImperativeAPI, color: BoardColor) {
       if (!isPicked(element)) return element
       if (isNote(element)) return newElementWith(element, { backgroundColor: paint })
       const isOnNote = element.type === 'text' && notes.has(element.containerId ?? '')
-      return isOnNote ? element : newElementWith(element, { strokeColor: paint })
+      if (isOnNote) return element
+      const backgroundColor =
+        element.backgroundColor === 'transparent'
+          ? 'transparent'
+          : `${paint.slice(0, 7)}${element.backgroundColor.slice(7)}`
+      return newElementWith(element, { strokeColor: paint, backgroundColor })
     }),
     captureUpdate: CaptureUpdateAction.IMMEDIATELY,
   })

@@ -57,6 +57,15 @@ export function followArrows(shapes: Shapes, id: string) {
   }
 }
 
+function moveInside(shapes: Shapes, frame: Shape, next: Shape) {
+  const inside = [...shapes.values()].filter(({ frameId }) => frameId === frame.id)
+  for (const one of inside) {
+    const place = { x: one.x + next.x - frame.x, y: one.y + next.y - frame.y }
+    shapes.set(one.id, touch({ ...one, ...place }))
+  }
+  for (const one of inside) if (one.type !== 'arrow') followArrows(shapes, one.id)
+}
+
 export function changeThing(shapes: Shapes, { id, text, color, ...place }: ThingChange) {
   const before = requireThing(shapes, id)
   const isPlaced = Object.values(place).some((value) => value !== undefined)
@@ -83,6 +92,7 @@ export function changeThing(shapes: Shapes, { id, text, color, ...place }: Thing
     if (text === '') throw refuse('Remove a text instead of emptying it')
     shapes.set(id, touch(text === undefined ? next : writeText(next, text)))
   } else saveWithLabel(shapes, next, text)
+  if (before.type === 'frame' && isPlaced) moveInside(shapes, before, next)
   if (isPlaced || text !== undefined) followArrows(shapes, id)
 }
 
@@ -94,9 +104,11 @@ export function removeThing(shapes: Shapes, id: string) {
   }
   for (const other of gone) shapes.delete(other)
   for (const one of shapes.values()) {
-    const kept = one.boundElements?.filter((bound) => !gone.has(bound.id))
-    if (kept && kept.length !== one.boundElements?.length) {
-      shapes.set(one.id, touch({ ...one, boundElements: kept }))
+    const boundElements = one.boundElements?.filter((bound) => !gone.has(bound.id))
+    const frameId = gone.has(one.frameId ?? '') ? null : one.frameId
+    const isCut = boundElements?.length !== one.boundElements?.length
+    if (isCut || frameId !== one.frameId) {
+      shapes.set(one.id, touch({ ...one, boundElements, frameId }))
     }
   }
 }

@@ -13,6 +13,8 @@ export const toolIcons = {
     'M6 13L2.8 9.8A1 1 0 0 1 2.8 8.4L8.4 2.8A1 1 0 0 1 9.8 2.8L13.2 6.2A1 1 0 0 1 13.2 7.6L7.8 13H13M5.5 5.7L10.3 10.5',
   rectangle:
     'M4 3.5H12A1 1 0 0 1 13 4.5V11.5A1 1 0 0 1 12 12.5H4A1 1 0 0 1 3 11.5V4.5A1 1 0 0 1 4 3.5Z',
+  frame: 'M5 2.5V13.5M11 2.5V13.5M2.5 5H13.5M2.5 11H13.5',
+  line: 'M3 13L13 3',
   ellipse: 'M8 2.75A5.25 5.25 0 1 0 8 13.25A5.25 5.25 0 0 0 8 2.75Z',
   diamond: 'M8 2.25L13.75 8L8 13.75L2.25 8Z',
   undo: 'M6 3.5L3 6.5L6 9.5M3 6.5H9.5A3.25 3.25 0 0 1 9.5 13H6.5',
@@ -24,13 +26,35 @@ export const shapes = [
   { tool: 'diamond', name: 'Diamond' },
 ] as const
 
+const frame = { tool: 'frame', name: 'Frame, to keep things together' } as const
+
+const connectors = [
+  { tool: 'arrow', name: 'Arrow' },
+  { tool: 'line', name: 'Line' },
+] as const
+
 export type ShapeTool = (typeof shapes)[number]['tool']
 
 export type Tool =
-  'selection' | 'hand' | 'note' | ShapeTool | 'arrow' | 'freedraw' | 'text' | 'image' | 'eraser'
+  | 'selection'
+  | 'hand'
+  | 'note'
+  | ShapeTool
+  | 'frame'
+  | 'arrow'
+  | 'line'
+  | 'freedraw'
+  | 'text'
+  | 'image'
+  | 'eraser'
 
 export const isShape = (tool: string): tool is ShapeTool =>
   shapes.some((shape) => shape.tool === tool)
+
+export function listVariants(tool: string) {
+  if (isShape(tool) || tool === 'frame') return [...shapes, frame]
+  return connectors.some((one) => one.tool === tool) ? connectors : []
+}
 
 type ToolChoice = {
   tool: Tool

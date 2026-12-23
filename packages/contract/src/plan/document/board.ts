@@ -23,7 +23,12 @@ export const boardContent = z
   .object({
     type: z.literal('board'),
     elements: z.array(
-      z.looseObject({ id: z.string(), type: z.enum(boardShapes), text: z.string().optional() }),
+      z.looseObject({
+        id: z.string(),
+        type: z.enum(boardShapes),
+        text: z.string().optional(),
+        name: z.string().nullish(),
+      }),
     ),
   })
   .refine((content) => JSON.stringify(content).length <= maxBoardLength, 'This board is too full')
@@ -34,5 +39,7 @@ export const emptyBoard: BoardContent = { type: 'board', elements: [] }
 
 export const listBoardWords = (content: unknown) => {
   const { data } = boardContent.safeParse(content)
-  return (data?.elements ?? []).flatMap(({ text }) => (text?.trim() ? [text.trim()] : []))
+  return (data?.elements ?? []).flatMap(({ text, name }) =>
+    [text, name].flatMap((words) => words?.trim() || []),
+  )
 }

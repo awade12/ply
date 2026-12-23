@@ -15,6 +15,8 @@ export const shape = z.looseObject({
   text: z.string().optional(),
   originalText: z.string().optional(),
   containerId: z.string().nullish(),
+  frameId: z.string().nullish(),
+  name: z.string().nullish(),
   strokeColor: z.string().optional(),
   backgroundColor: z.string().optional(),
   customData: z.looseObject({ isNote: z.boolean().optional() }).nullish().catch(null),

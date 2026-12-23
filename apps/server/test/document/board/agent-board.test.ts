@@ -112,4 +112,34 @@ describe('connected apps on boards', () => {
     const refused = await call('draw_on_board', { doc, version: drawn.version + 1, add })
     expect(refused).toMatchObject({ isError: true, text: expect.stringContaining('turn') })
   })
+
+  it('see frames, move what is inside with them, and leave it when one goes away', async () => {
+    const { ask, read, cookie } = await startBoards()
+    const { doc } = await ask('create_board', { title: 'Frames' })
+    const size = { width: 100, height: 50 }
+    const elements = [
+      { id: 'f', type: 'frame', name: 'Sign up', x: 0, y: 0, width: 400, height: 300 },
+      { id: 'a', type: 'rectangle', frameId: 'f', x: 20, y: 30, ...size },
+      { id: 'b', type: 'rectangle', x: 900, y: 30, ...size },
+    ]
+    const { version } = await read(doc)
+    const body = { title: 'Frames', content: { type: 'board', elements }, version }
+    const saved = await app.send(`/api/documents/${doc}`, body, cookie, 'PUT')
+    expect(saved.status).toBe(200)
+    const place = async (id: string) => {
+      const { things } = await read(doc)
+      return things.find((one: Thing) => one.id === id)
+    }
+    expect((await read(doc)).find('Sign up')).toMatchObject({ id: 'f', kind: 'frame' })
+    expect(await place('a')).toMatchObject({ inside: 'f' })
+
+    const change = [{ id: 'f', x: 100, y: 500 }]
+    const moved = await ask('draw_on_board', { doc, version: version + 1, change })
+    expect(await place('a')).toMatchObject({ x: 120, y: 530 })
+    expect(await place('b')).toMatchObject({ x: 900, y: 30 })
+
+    await ask('draw_on_board', { doc, version: moved.version, remove: ['f'] })
+    expect(await place('f')).toBeUndefined()
+    expect((await place('a')).inside).toBeUndefined()
+  })
 })

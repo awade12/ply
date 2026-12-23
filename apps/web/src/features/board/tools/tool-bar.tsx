@@ -1,5 +1,5 @@
 import { ToolButton } from './tool-button.tsx'
-import { isShape, type Tool, toolChoices } from './tools.ts'
+import { listVariants, type Tool, toolChoices } from './tools.ts'
 
 type ToolBarProps = { tool: string; onChoose: (tool: Tool) => void; onUndo: () => void }
 
@@ -16,7 +16,9 @@ export function ToolBar({ tool, onChoose, onUndo }: ToolBarProps) {
           icon={choice.icon}
           name={choice.name}
           shortcut={choice.key}
-          aria-pressed={choice.icon === 'shape' ? isShape(tool) : tool === choice.tool}
+          aria-pressed={
+            tool === choice.tool || listVariants(tool).some((one) => one.tool === choice.tool)
+          }
           onClick={() => onChoose(choice.tool)}
           className={choice.isOnPhone ? '' : '@max-xl:hidden'}
         />

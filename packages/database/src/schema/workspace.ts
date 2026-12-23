@@ -43,6 +43,8 @@ export const member = pgTable(
     userId: userId(),
     role: text().default('member').notNull(),
     sidebar: jsonb().$type<SavedSidebar>().default({ order: [], hidden: [] }).notNull(),
+    assistantAsksFirst: boolean().default(false).notNull(),
+    assistantModel: text(),
     createdAt: moment().notNull(),
   },
   (table) => [unique().on(table.organizationId, table.userId), index().on(table.userId)],

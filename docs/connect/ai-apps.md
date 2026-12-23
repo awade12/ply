@@ -2,6 +2,8 @@
 
 Connect Claude, or any app that supports MCP, and it can work in Ply for you. There is no key to copy.
 
+To ask for things inside Ply itself, use the [Ply agent](ply-agent.md).
+
 ## Claude Code
 
 Run this in a terminal:

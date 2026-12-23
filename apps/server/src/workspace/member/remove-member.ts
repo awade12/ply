@@ -3,6 +3,8 @@ import {
   agent,
   and,
   apiKey,
+  assistantChat,
+  assistantKey,
   type Database,
   eq,
   invitation,
@@ -48,6 +50,11 @@ async function closeAccess(transaction: Transaction, { actorId, organizationId, 
   await transaction
     .delete(apiKey)
     .where(and(eq(apiKey.userId, userId), eq(apiKey.organizationId, organizationId)))
+  for (const table of [assistantKey, assistantChat]) {
+    await transaction
+      .delete(table)
+      .where(and(eq(table.userId, userId), eq(table.organizationId, organizationId)))
+  }
   for (const { id } of await listConnections(transaction, userId, organizationId)) {
     await disconnectApp(transaction, userId, id)
   }

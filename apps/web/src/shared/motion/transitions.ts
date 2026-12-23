@@ -10,6 +10,11 @@ export const cascade: Variants = {
   shown: { transition: { staggerChildren: 0.05, delayChildren: 0.04 } },
 }
 
+export const slideIn: Variants = {
+  hidden: { opacity: 0, x: 28 },
+  shown: { opacity: 1, x: 0, transition: gentle },
+}
+
 export const rise: Variants = {
   hidden: { opacity: 0, y: 10, filter: 'blur(4px)' },
   shown: { opacity: 1, y: 0, filter: 'blur(0px)', transition: gentle },

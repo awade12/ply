@@ -1,5 +1,6 @@
 export * from './account/connection.ts'
 export * from './account/sign-in.ts'
+export * from './connect/assistant.ts'
 export * from './connect/webhook.ts'
 export * from './issue.ts'
 export * from './notification.ts'

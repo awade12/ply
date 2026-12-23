@@ -41,6 +41,7 @@ import { Route as SignedInWorkspaceProjectsProjectIndexRouteImport } from './rou
 import { Route as SignedInWorkspaceProjectsProjectDocsRouteImport } from './routes/_signed-in/$workspace/projects/$project/docs'
 import { Route as SignedInWorkspaceProjectsProjectIssuesRouteImport } from './routes/_signed-in/$workspace/projects/$project/issues'
 import { Route as SignedInWorkspaceSettingsImportIndexRouteImport } from './routes/_signed-in/$workspace/settings/import/index'
+import { Route as SignedInWorkspaceSettingsPlyAgentIndexRouteImport } from './routes/_signed-in/$workspace/settings/ply-agent/index'
 import { Route as SignedInWorkspaceSettingsTeamsIndexRouteImport } from './routes/_signed-in/$workspace/settings/teams/index'
 import { Route as SignedInWorkspaceSettingsTeamsTeamRouteImport } from './routes/_signed-in/$workspace/settings/teams/$team'
 
@@ -225,6 +226,12 @@ const SignedInWorkspaceSettingsImportIndexRoute =
     path: '/import/',
     getParentRoute: () => SignedInWorkspaceSettingsRoute,
   } as any)
+const SignedInWorkspaceSettingsPlyAgentIndexRoute =
+  SignedInWorkspaceSettingsPlyAgentIndexRouteImport.update({
+    id: '/ply-agent/',
+    path: '/ply-agent/',
+    getParentRoute: () => SignedInWorkspaceSettingsRoute,
+  } as any)
 const SignedInWorkspaceSettingsTeamsIndexRoute =
   SignedInWorkspaceSettingsTeamsIndexRouteImport.update({
     id: '/teams/',
@@ -271,6 +278,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/settings/teams/$team': typeof SignedInWorkspaceSettingsTeamsTeamRoute
   '/$workspace/projects/$project/': typeof SignedInWorkspaceProjectsProjectIndexRoute
   '/$workspace/settings/import/': typeof SignedInWorkspaceSettingsImportIndexRoute
+  '/$workspace/settings/ply-agent/': typeof SignedInWorkspaceSettingsPlyAgentIndexRoute
   '/$workspace/settings/teams/': typeof SignedInWorkspaceSettingsTeamsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -304,6 +312,7 @@ export interface FileRoutesByTo {
   '/$workspace/settings/teams/$team': typeof SignedInWorkspaceSettingsTeamsTeamRoute
   '/$workspace/projects/$project': typeof SignedInWorkspaceProjectsProjectIndexRoute
   '/$workspace/settings/import': typeof SignedInWorkspaceSettingsImportIndexRoute
+  '/$workspace/settings/ply-agent': typeof SignedInWorkspaceSettingsPlyAgentIndexRoute
   '/$workspace/settings/teams': typeof SignedInWorkspaceSettingsTeamsIndexRoute
 }
 export interface FileRoutesById {
@@ -341,6 +350,7 @@ export interface FileRoutesById {
   '/_signed-in/$workspace/settings/teams/$team': typeof SignedInWorkspaceSettingsTeamsTeamRoute
   '/_signed-in/$workspace/projects/$project/': typeof SignedInWorkspaceProjectsProjectIndexRoute
   '/_signed-in/$workspace/settings/import/': typeof SignedInWorkspaceSettingsImportIndexRoute
+  '/_signed-in/$workspace/settings/ply-agent/': typeof SignedInWorkspaceSettingsPlyAgentIndexRoute
   '/_signed-in/$workspace/settings/teams/': typeof SignedInWorkspaceSettingsTeamsIndexRoute
 }
 export interface FileRouteTypes {
@@ -378,6 +388,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/teams/$team'
     | '/$workspace/projects/$project/'
     | '/$workspace/settings/import/'
+    | '/$workspace/settings/ply-agent/'
     | '/$workspace/settings/teams/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -411,6 +422,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/teams/$team'
     | '/$workspace/projects/$project'
     | '/$workspace/settings/import'
+    | '/$workspace/settings/ply-agent'
     | '/$workspace/settings/teams'
   id:
     | '__root__'
@@ -447,6 +459,7 @@ export interface FileRouteTypes {
     | '/_signed-in/$workspace/settings/teams/$team'
     | '/_signed-in/$workspace/projects/$project/'
     | '/_signed-in/$workspace/settings/import/'
+    | '/_signed-in/$workspace/settings/ply-agent/'
     | '/_signed-in/$workspace/settings/teams/'
   fileRoutesById: FileRoutesById
 }
@@ -685,6 +698,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInWorkspaceSettingsImportIndexRouteImport
       parentRoute: typeof SignedInWorkspaceSettingsRoute
     }
+    '/_signed-in/$workspace/settings/ply-agent/': {
+      id: '/_signed-in/$workspace/settings/ply-agent/'
+      path: '/ply-agent'
+      fullPath: '/$workspace/settings/ply-agent/'
+      preLoaderRoute: typeof SignedInWorkspaceSettingsPlyAgentIndexRouteImport
+      parentRoute: typeof SignedInWorkspaceSettingsRoute
+    }
     '/_signed-in/$workspace/settings/teams/': {
       id: '/_signed-in/$workspace/settings/teams/'
       path: '/teams'
@@ -713,6 +733,7 @@ interface SignedInWorkspaceSettingsRouteChildren {
   SignedInWorkspaceSettingsIndexRoute: typeof SignedInWorkspaceSettingsIndexRoute
   SignedInWorkspaceSettingsTeamsTeamRoute: typeof SignedInWorkspaceSettingsTeamsTeamRoute
   SignedInWorkspaceSettingsImportIndexRoute: typeof SignedInWorkspaceSettingsImportIndexRoute
+  SignedInWorkspaceSettingsPlyAgentIndexRoute: typeof SignedInWorkspaceSettingsPlyAgentIndexRoute
   SignedInWorkspaceSettingsTeamsIndexRoute: typeof SignedInWorkspaceSettingsTeamsIndexRoute
 }
 
@@ -735,6 +756,8 @@ const SignedInWorkspaceSettingsRouteChildren: SignedInWorkspaceSettingsRouteChil
       SignedInWorkspaceSettingsTeamsTeamRoute,
     SignedInWorkspaceSettingsImportIndexRoute:
       SignedInWorkspaceSettingsImportIndexRoute,
+    SignedInWorkspaceSettingsPlyAgentIndexRoute:
+      SignedInWorkspaceSettingsPlyAgentIndexRoute,
     SignedInWorkspaceSettingsTeamsIndexRoute:
       SignedInWorkspaceSettingsTeamsIndexRoute,
   }

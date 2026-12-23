@@ -20,6 +20,7 @@ One person holds an issue at a time. When you've done your part, pass it on with
 - [Host it yourself](host-it-yourself.md): run Ply on your own server with Docker or Coolify.
 - [Updates and backups](update-and-back-up.md): keep your Ply current and safe.
 - [Import from Linear](import-from-linear.md): bring your export. Each team stays its own team.
+- [Ask the Ply agent](../connect/ply-agent.md): have it find, write and change things without leaving the page.
 - [Connect Claude](../connect/ai-apps.md): let it pass issues, write notes and plan cycles for you.
 - [Use the API](../connect/api.md): make a key and build your own scripts and tools.
 - [Work on Ply itself](../build/run-it-locally.md): run the code and change it.

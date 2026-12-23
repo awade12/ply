@@ -48,7 +48,7 @@ export function describeApi(address: string) {
   const json = (schema: Schema) => ({ 'application/json': { schema } })
 
   function describeAnswer({ status, answer, sendsFile }: Endpoint) {
-    if (sendsFile) return { [status]: { description: 'The file', content: { 'image/*': {} } } }
+    if (sendsFile) return { [status]: { description: 'The file', content: { [sendsFile]: {} } } }
     if (!answer) return { [status]: { description: 'Done' } }
     return { [status]: { description: 'Done', content: json(describeShape(answer, 'output')) } }
   }
@@ -56,7 +56,7 @@ export function describeApi(address: string) {
   const problem = { description: 'A problem', content: json(describeShape(problemShape, 'output')) }
   const paths: Record<string, Schema> = {}
   for (const endpoint of endpoints) {
-    const { method, path, name, about, group, params, query, body } = endpoint
+    const { method, path, name, about, group, params, query, body, takesFile } = endpoint
     paths[path] = {
       ...paths[path],
       [method]: {
@@ -66,6 +66,13 @@ export function describeApi(address: string) {
         parameters: [...describeParameters(params, 'path'), ...describeParameters(query, 'query')],
         ...(body && {
           requestBody: { required: true, content: json(describeShape(body, 'input')) },
+        }),
+        ...(takesFile && {
+          requestBody: {
+            required: true,
+            description: 'The file itself',
+            content: { '*/*': {} },
+          },
         }),
         responses: { ...describeAnswer(endpoint), default: problem },
       },

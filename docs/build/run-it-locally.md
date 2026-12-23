@@ -36,6 +36,8 @@ pnpm demo
 
 This opens a second copy at `http://127.0.0.1:3200`, with a made-up team and its own database. Sign in as `sana@example.com`. Add `--fresh` to put the sample work back.
 
+To try files on issues too, run `pnpm storage:start` first. It needs Docker, and starts a private [RustFS](https://rustfs.com) on port 9020. For `pnpm dev`, fill in the `STORAGE_` settings in `.env` as it says there.
+
 ## Commands
 
 | Command                  | What it does                                        |
@@ -45,6 +47,7 @@ This opens a second copy at `http://127.0.0.1:3200`, with a made-up team and its
 | `pnpm check`             | Runs every check: style, structure, types and tests |
 | `pnpm fix`               | Fixes formatting                                    |
 | `pnpm build`             | Builds the app for a server                         |
+| `pnpm storage:start`     | Starts a place for files on issues, in Docker       |
 | `pnpm database:generate` | Makes a migration after you change a table          |
 
 The tests need the database from `pnpm database:start`, and use a separate one inside it.

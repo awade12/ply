@@ -61,7 +61,7 @@ export function addIssueTools({ server, database, actor, loadPlace }: ToolKit) {
     {
       title: 'Read an issue',
       description:
-        'Everything about one issue: description, whose move, sub-issues and activity. Use read_image to look at its pictures.',
+        'Everything about one issue: description, whose move, sub-issues, files and activity. Use read_image to look at the pictures in its text, and read_file to open its files.',
       inputSchema: z.object({ issue: issueName }),
       annotations: reads,
     },

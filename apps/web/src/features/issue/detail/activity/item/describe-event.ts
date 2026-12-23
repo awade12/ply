@@ -62,6 +62,12 @@ export function describeEvent(event: IssueEvent, people: Person[]): Description 
       return { action: 'deleted this' }
     case 'issue-restored':
       return { action: 'brought this back' }
+    case 'file-added':
+      return { action: `added ${readText(detail.name)}` }
+    case 'file-removed':
+      return { action: `removed ${readText(detail.name)}` }
+    case 'file-restored':
+      return { action: `brought back ${readText(detail.name)}` }
     case 'commented':
       return { action: '', note: readText(detail.text) }
     default:

@@ -177,6 +177,22 @@ export const issueRepeat = pgTable(
   (table) => [index().on(table.appearsAt), index().on(table.ownerId), index().on(table.holderId)],
 )
 
+export const issueFile = pgTable(
+  'issue_file',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    issueId: uuid().references(() => issue.id, { onDelete: 'set null' }),
+    name: text().notNull(),
+    type: text().notNull(),
+    size: bigint({ mode: 'number' }).notNull(),
+    uploaderId: text().references(() => user.id, { onDelete: 'set null' }),
+    createdAt: moment().defaultNow().notNull(),
+    storedAt: moment(),
+    deletedAt: moment(),
+  },
+  (table) => [index().on(table.issueId)],
+)
+
 export const issueSuggestion = pgTable('issue_suggestion', {
   issueId: uuid()
     .primaryKey()

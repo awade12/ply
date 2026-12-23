@@ -1,3 +1,4 @@
+import { fileEndpoints } from './file/file-endpoints.ts'
 import { commentEndpoints } from './issue/comment-endpoints.ts'
 import { issueEndpoints } from './issue/issue-endpoints.ts'
 import { cycleEndpoints } from './plan/cycle-endpoints.ts'
@@ -14,6 +15,7 @@ export const endpoints = [
   ...searchEndpoints,
   ...issueEndpoints,
   ...commentEndpoints,
+  ...fileEndpoints,
   ...projectEndpoints,
   ...docListEndpoints,
   ...docEndpoints,

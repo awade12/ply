@@ -41,7 +41,7 @@ function describeEvent(
   { kind, actorId, detail, createdAt }: LoadedIssue['events'][number],
   place: Place,
 ) {
-  const { text, nextStep, from, to, fields, how, title } = detail
+  const { text, nextStep, from, to, fields, how, title, name } = detail
   const isPass = kind === 'issue-passed'
   return {
     at: createdAt,
@@ -51,13 +51,18 @@ function describeEvent(
     from: isPass ? findName(place, from) : from,
     to: isPass ? findName(place, to) : to,
     fields,
+    file: name,
     because: kind === 'issue-freed' && title ? `${title} was ${how}` : undefined,
   }
 }
 
 export async function describeIssue(database: Database, place: Place, name: string) {
   const { teamId, number } = await findIssue(database, place.organizationId, name)
-  const { issue, parent, subIssues, waiters, events } = await loadIssue(database, teamId, number)
+  const { issue, parent, subIssues, waiters, events, files } = await loadIssue(
+    database,
+    teamId,
+    number,
+  )
   const project = place.projects.find(({ id }) => id === issue.projectId)
   return {
     ...summarizeIssue(issue, place),
@@ -72,6 +77,7 @@ export async function describeIssue(database: Database, place: Place, name: stri
     parent: parent && summarizeIssue(parent, place),
     subIssues: subIssues.map((subIssue) => summarizeIssue(subIssue, place)),
     holdsUp: waiters.map((waiter) => summarizeIssue(waiter, place)),
+    files: files.map(({ id, name, type, size }) => ({ file: id, name, type, bytes: size })),
     activity: events.map((event) => describeEvent(event, place)),
   }
 }

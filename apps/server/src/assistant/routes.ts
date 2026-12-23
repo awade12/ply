@@ -47,12 +47,12 @@ function describeError(error: unknown) {
   return explained ?? 'Something went wrong. Try again.'
 }
 
-async function readChat({ database, environment }: Services, person: Person) {
+async function readChat({ database, environment, storage }: Services, person: Person) {
   const chat = await loadChat(database, person)
   if (!chat) return emptyChat
   const { organizationId, userId } = person
   const actor = { id: userId, name: person.name, organizationId, agent: null }
-  const tools = await openTools({ database, address: environment.APP_URL, actor })
+  const tools = await openTools({ database, storage, address: environment.APP_URL, actor })
   const { asksFirst } = await readChoices(database, person)
   const { messages } = chat
   return describeChat({ database, organizationId, messages, tools, asksFirst }).finally(tools.close)

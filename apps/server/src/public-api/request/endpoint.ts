@@ -1,6 +1,7 @@
 // One definition checks what comes in, keeps the answer in its promised shape, and writes the reference.
 import type { Database } from '@tracker/database'
 import type { z } from 'zod'
+import type { Storage } from '../../file/storage.ts'
 import type { Actor } from '../../mcp/actor.ts'
 import { InputProblem, type Problem } from './answer-errors.ts'
 
@@ -10,7 +11,12 @@ export type Place = {
   actor: Pick<Actor, 'organizationId'>
 }
 
-export type Caller = Place & { actor: Actor }
+export type Caller = Place & {
+  actor: Actor
+  storage: Storage | null
+  maxMegabytes: number
+  request: Request
+}
 
 type Parts = { params: unknown; query: unknown; body: unknown }
 
@@ -20,7 +26,8 @@ type Facts = {
   name: string
   about: string
   group: string
-  sendsFile?: true
+  sendsFile?: 'image/*' | '*/*'
+  takesFile?: true
 }
 
 type Shapes<Params, Query, Body, Answer> = {

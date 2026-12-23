@@ -28,6 +28,8 @@ A new one comes even if the last one isn't done. To stop, choose **Stop repeatin
 
 Descriptions and comments can have lists, checklists, links and pictures. Type `/` to add something, or paste a screenshot.
 
+Add any other file to the issue itself: a PDF, a video, a spreadsheet. Choose Add files, or drop them anywhere on the issue. Pictures and videos open right there, PDFs open in a new tab, and everything can be downloaded. Remove one by accident and Undo brings it back. Files can be up to 100 MB, unless the person who hosts your Ply chose another limit.
+
 ## Split it up
 
 Add sub-issues when a piece of work has parts. Each part has its own holder, so several people can move at once. Sub-issues go one level deep.

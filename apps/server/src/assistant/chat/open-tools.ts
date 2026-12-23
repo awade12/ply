@@ -1,9 +1,7 @@
 // The Ply agent uses the same tools as apps that connect through MCP, without leaving the server.
 import type { BetaTool, BetaToolResultBlockParam } from '@anthropic-ai/sdk/resources/beta'
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
-import type { Database } from '@tracker/database'
-import type { Actor } from '../../mcp/actor.ts'
-import { createToolServer } from '../../mcp/tool-server.ts'
+import { createToolServer, type ToolServerOptions } from '../../mcp/tool-server.ts'
 
 type ToolCall = { id: string; name: string; input: unknown }
 
@@ -14,7 +12,7 @@ const findImageType = (type: string) => readableImages.find((known) => known ===
 const readInput = (input: unknown): Record<string, unknown> =>
   typeof input === 'object' && input !== null ? { ...input } : {}
 
-export async function openTools(options: { database: Database; address: string; actor: Actor }) {
+export async function openTools(options: ToolServerOptions) {
   const [here, there] = InMemoryTransport.createLinkedPair()
   const server = createToolServer(options)
   const client = new Client({ name: 'ply-agent', version: '1.0.0' })
@@ -32,6 +30,11 @@ export async function openTools(options: { database: Database; address: string; 
       const { content, isError } = await client.callTool({ name, arguments: readInput(input) })
       const blocks = content.map((block) => {
         if (block.type === 'text') return { type: 'text' as const, text: block.text }
+        if (block.type === 'resource' && 'blob' in block.resource) {
+          const { blob: data } = block.resource
+          const source = { type: 'base64' as const, media_type: 'application/pdf' as const, data }
+          return { type: 'document' as const, source }
+        }
         const mediaType = block.type === 'image' && findImageType(block.mimeType)
         if (!mediaType)
           return { type: 'text' as const, text: 'This kind of picture can’t be read.' }

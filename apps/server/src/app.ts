@@ -15,6 +15,7 @@ import { createConnectionRoutes } from './connection/routes.ts'
 import { createCycleRoutes } from './cycle/routes.ts'
 import { createDeletedWorkRoutes } from './deleted/routes.ts'
 import { createDocumentRoutes } from './document/routes.ts'
+import { createFileRoutes } from './file/routes.ts'
 import { createImportRoutes } from './import/routes.ts'
 import { createIssueRoutes } from './issue/routes.ts'
 import { createLabelRoutes } from './label/routes.ts'
@@ -69,6 +70,7 @@ function createApi(services: Services) {
     .route('/', createTeamRoutes(services))
     .route('/', createWorkspaceRoutes(services))
     .route('/', createIssueRoutes(services))
+    .route('/', createFileRoutes(services))
     .route('/', createSortRoutes(services))
     .route('/', createRecapRoutes(services))
     .route('/', createImportRoutes(services))

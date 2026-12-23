@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { type RefObject, useEffect, useRef } from 'react'
+import { useDrop } from '../../shared/file/use-drop.ts'
 import { quick, slideIn } from '../../shared/motion/transitions.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { Icon } from '../../shared/ui/icon.tsx'
@@ -11,7 +12,6 @@ import { ChatList } from './chat/entries/chat-list.tsx'
 import { QuestionList } from './chat/question-list.tsx'
 import type { Chat } from './chat/use-chat.ts'
 import { Composer } from './write/composer.tsx'
-import { useDrop } from './write/files/use-drop.ts'
 
 type AskPanelProps = {
   context: IssueContext

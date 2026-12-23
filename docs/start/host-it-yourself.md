@@ -1,6 +1,6 @@
 # Host it yourself
 
-Ply runs on your own server, with Postgres as its only database. Everything is free, and your work stays with you.
+Ply runs on your own server, with Postgres as its database and RustFS for files. Everything is free, and your work stays with you.
 
 ## With Docker Compose
 
@@ -49,6 +49,7 @@ nginx and Traefik work too. Passkeys and notifications only work over `https`.
 2. Create an application from this repository using the `Dockerfile`, with port 3000.
 3. Set `DATABASE_URL`, `APP_URL` and `AUTH_SECRET`, and `SIGN_UP_EMAILS` if it isn't for everyone.
 4. Set the health check path to `/api/health`.
+5. To add files to issues, set up [storage](#files) too.
 
 ## Email
 
@@ -61,6 +62,25 @@ People sign in with a link that arrives by email, so set up sending before you i
 | `MAIL_FROM`      | Who emails come from, like `Ply <ply@example.com>`. With Resend, verify that domain there first |
 
 Ply emails sign-in links, invites and moves. If both are set, Resend is used.
+
+## Files
+
+Files that people add to issues are kept in storage next to the database. Docker Compose starts [RustFS](https://rustfs.com) for that by itself, and there's nothing to set up. It has no address of its own: every file goes through Ply, which checks who is asking.
+
+Without Docker Compose, run RustFS or use any other storage that speaks S3, and tell Ply where it is:
+
+| Setting              | What it is                                                           |
+| -------------------- | -------------------------------------------------------------------- |
+| `STORAGE_URL`        | Its address, like `http://storage:9000`. Leave it empty for no files |
+| `STORAGE_ACCESS_KEY` | The name of the key                                                  |
+| `STORAGE_SECRET_KEY` | The key's secret                                                     |
+| `STORAGE_BUCKET`     | Where in the storage files go. Normally `ply`, and made when missing |
+| `STORAGE_REGION`     | Only if your storage asks for one. Normally `us-east-1`              |
+| `MAX_FILE_MB`        | The largest file someone can add, in megabytes. Normally 100         |
+
+In Coolify, add the image `rustfs/rustfs:1.1.0` with a volume at `/data`, on the same network as Ply and without a domain. Set its `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY` to the same values you give Ply.
+
+If you raise `MAX_FILE_MB`, check what stands in front of Ply as well. nginx allows 1 MB until you change `client_max_body_size`, and Cloudflare's free plan stops at 100 MB.
 
 ## Sign in with GitHub
 
@@ -77,6 +97,7 @@ Create an OAuth app in GitHub, with `https://ply.your-domain.com/api/auth/callba
 | `PORT`                                     | The port Ply answers on. Normally 3000                                     |
 | `RESEND_API_KEY`, `SMTP_URL`, `MAIL_FROM`  | [Sending email](#email)                                                    |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | [Signing in with GitHub](#sign-in-with-github)                             |
+| `STORAGE_URL` and the rest                 | [Where files are kept](#files)                                             |
 | `SIGN_UP_EMAILS`                           | [Who can join](#who-can-join) without an invite                            |
 | `WEBHOOKS_CAN_REACH_PRIVATE`               | Set it to `true` to let webhooks reach tools in your own network, like n8n |
 | `CLAUDE_API_URL`                           | Where the Ply agent reaches Claude, if you use a gateway of your own       |

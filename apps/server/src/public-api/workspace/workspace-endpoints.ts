@@ -116,7 +116,7 @@ export const workspaceEndpoints = [
     about: 'Downloads a picture. In Markdown its address is /api/images/ and its id',
     group,
     params: z.object({ image: id }),
-    sendsFile: true,
+    sendsFile: 'image/*',
     run: async ({ params, database, actor }) => {
       const { image } = await requireImage(database, params.image, actor.id)
       return new Response(image.bytes, { headers: { 'content-type': image.type } })

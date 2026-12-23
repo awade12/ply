@@ -1,4 +1,4 @@
-import { type PageIcon, pageIcons } from '@tracker/contract'
+import { boardIcon, type PageIcon, pageIcons } from '@tracker/contract'
 import { and, document, eq, isNull, sql, type Transaction } from '@tracker/database'
 
 export async function pickIcon(
@@ -17,5 +17,7 @@ export async function pickIcon(
     )
     .groupBy(document.icon)
   const countOf = (icon: PageIcon) => used.find((each) => each.icon === icon)?.count ?? 0
-  return pageIcons.reduce((best, icon) => (countOf(icon) < countOf(best) ? icon : best))
+  return pageIcons
+    .filter((icon) => icon !== boardIcon)
+    .reduce((best, icon) => (countOf(icon) < countOf(best) ? icon : best))
 }

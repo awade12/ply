@@ -1,4 +1,5 @@
 // One Postgres LISTEN per server, shared by every open browser.
+// A closed page can say goodbye twice, and must not take the page opened after it along.
 import { type LiveEvent, liveEvent } from '@tracker/contract'
 import type { Connection } from '@tracker/database'
 
@@ -26,7 +27,8 @@ export async function createEventFeed(connection: Connection) {
       listeners.set(organizationId, group.add(listener))
       return () => {
         group.delete(listener)
-        if (group.size === 0) listeners.delete(organizationId)
+        const isLast = group.size === 0 && listeners.get(organizationId) === group
+        if (isLast) listeners.delete(organizationId)
       }
     },
   }

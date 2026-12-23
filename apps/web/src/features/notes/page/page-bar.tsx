@@ -13,9 +13,11 @@ type PageBarProps = {
   pages: Pages
   workspace: Workspace
   onStatusSlot: (slot: Element | null) => void
+  onTitleSlot: (slot: Element | null) => void
 }
 
-export function PageBar({ page, pages, workspace, onStatusSlot }: PageBarProps) {
+export function PageBar(props: PageBarProps) {
+  const { page, pages, workspace, onStatusSlot, onTitleSlot } = props
   const layout = useLayout(workspace)
   if (!page) return <h1 className="flex-1">Notes</h1>
   const isFavorite = layout.favorites.includes(page.id)
@@ -36,7 +38,11 @@ export function PageBar({ page, pages, workspace, onStatusSlot }: PageBarProps) 
             <Icon name="next" className="size-3 text-ink-muted @max-xl:hidden" />
           </Fragment>
         ))}
-        <h1 className="truncate">{page.title || 'Untitled'}</h1>
+        {page.isBoard ? (
+          <div ref={onTitleSlot} className="flex min-w-0 flex-1" />
+        ) : (
+          <h1 className="truncate">{page.title || 'Untitled'}</h1>
+        )}
       </div>
       <div ref={onStatusSlot} className="[&_*]:text-ink-soft" />
       <Button

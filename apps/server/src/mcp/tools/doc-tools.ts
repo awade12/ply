@@ -76,18 +76,29 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
     'read_doc',
     {
       title: 'Read a doc',
-      description: 'The text of a doc as Markdown, and the version you need to change it.',
+      description:
+        'The text of a doc as Markdown, and the version you need to change it. A board gives the words on it, and people draw on it in Ply.',
       inputSchema: z.object({ doc: docId }),
       annotations: reads,
     },
     ({ doc }) =>
       answer(async () => {
         const { document, project, text: found } = await readDoc(database, actor, doc)
-        const { version, kind, isPinned, updatedAt, parentId, icon: chosen, hasCover } = document
+        const {
+          version,
+          kind,
+          isBoard,
+          isPinned,
+          updatedAt,
+          parentId,
+          icon: chosen,
+          hasCover,
+        } = document
         const facts = {
           title: document.title,
           project: project?.name ?? null,
           kind,
+          isBoard: isBoard || undefined,
           isPinned,
           updatedAt,
           inside: parentId,

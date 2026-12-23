@@ -47,6 +47,10 @@ export function PageMenu({ page, pages, layout, onUnfold }: PageMenuProps) {
           <Icon name="plus" />
           New page inside
         </Menu.Item>
+        <Menu.Item className={menuRow} onClick={() => pages.create(id, true)}>
+          <Icon name="plus" />
+          New board inside
+        </Menu.Item>
         <Menu.Item className={menuRow} onClick={() => layout.toggleFavorite(id)}>
           <Icon name="star" />
           {isFavorite ? 'Remove from favorites' : 'Add to favorites'}

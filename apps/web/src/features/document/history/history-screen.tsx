@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { motion } from 'motion/react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { describeExactMoment } from '../../../shared/date/days.ts'
 import { gentle } from '../../../shared/motion/transitions.ts'
 import { Button } from '../../../shared/ui/button.tsx'
@@ -10,6 +10,8 @@ import type { IssueContext } from '../../issue/data/issue-context.ts'
 import { documentQuery, restoreVersion, versionQuery, versionsQuery } from '../documents-query.ts'
 import { VersionList } from './version-list.tsx'
 import { VersionText } from './version-text.tsx'
+
+const BoardPicture = lazy(() => import('../../board/pictures/board-picture.tsx'))
 
 type HistoryScreenProps = { documentId: string; projectId: string | null; context: IssueContext }
 
@@ -34,6 +36,7 @@ export function HistoryScreen({ documentId, projectId, context }: HistoryScreenP
     },
   })
   const editor = people.find(({ id }) => id === shown?.version.editorId)
+  const isBoard = shown?.version.content.type === 'board'
   const problem = error ?? restore.error
 
   return (
@@ -45,15 +48,21 @@ export function HistoryScreen({ documentId, projectId, context }: HistoryScreenP
             <p className="mt-2 mb-6 font-normal text-ink-muted">
               {describeExactMoment(shown.version.savedAt)}, changed by{' '}
               {editor?.name ?? 'someone who left'}
-              {shown.previous && '. Green was added, red was removed.'}
+              {shown.previous && !isBoard && '. Green was added, red was removed.'}
             </p>
-            <VersionText
-              key={shown.version.id + shown.version.savedAt}
-              content={shown.version.content}
-              previous={shown.previous?.content ?? null}
-              projectId={projectId}
-              context={context}
-            />
+            {isBoard ? (
+              <Suspense>
+                <BoardPicture content={shown.version.content} />
+              </Suspense>
+            ) : (
+              <VersionText
+                key={shown.version.id + shown.version.savedAt}
+                content={shown.version.content}
+                previous={shown.previous?.content ?? null}
+                projectId={projectId}
+                context={context}
+              />
+            )}
           </article>
         )}
         {versions?.length === 0 && (

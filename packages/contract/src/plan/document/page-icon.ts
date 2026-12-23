@@ -1,3 +1,4 @@
+// Boards start with shapes, and notes only get it when someone picks it.
 // New notes take the first icon that is used least, so neighbours in this list look different on purpose.
 export const pageIcons = [
   'flag',
@@ -24,6 +25,9 @@ export const pageIcons = [
   'chart',
   'cloud',
   'rocket',
+  'shapes',
 ] as const
 
 export type PageIcon = (typeof pageIcons)[number]
+
+export const boardIcon: PageIcon = 'shapes'

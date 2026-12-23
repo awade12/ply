@@ -184,6 +184,8 @@ A note that belongs to the whole workspace has `null` as its `projectId`. To mov
 
 A workspace note can be inside another one: its `parentId` is the note around it, or `null` at the top level. To place a note, send `parentId`, `beforeId` or both to `PATCH /docs/{doc}`. `beforeId` is the note it should come before, and `null` puts it last. `icon` is the name of its icon, like `flag` or `book`, or `null`. New notes get one when you don't send it. Send `hasCover` to show or hide the cover above the title. Docs in a project are one list, so their `parentId` is always `null`.
 
+A note with `isBoard` set to `true` is a board that people draw on. Its `text` is the words on it. You can change its title and place, but not its text, and it can't move into a project.
+
 ## Cycles
 
 | Request                       | What it does                                                         |

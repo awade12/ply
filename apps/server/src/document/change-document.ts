@@ -1,9 +1,15 @@
 // Deleting a page deletes the pages inside it at the same moment, which is how restoring finds them again.
-import type { ArrangeDocumentInput, createDocumentInput } from '@tracker/contract'
+import {
+  type ArrangeDocumentInput,
+  boardIcon,
+  type createDocumentInput,
+  emptyBoard,
+} from '@tracker/contract'
 import { type Database, document, eq, inArray, type Transaction } from '@tracker/database'
 import type { z } from 'zod'
 import { requireDocument } from '../account/access.ts'
 import { announceChange, recordEvent } from '../live/record-event.ts'
+import { refuseBoards } from './board/refuse-boards.ts'
 import { type ChosenPlace, readEventPlace, requirePlace } from './document-place.ts'
 import { movePage, requireCover } from './tree/move-page.ts'
 import { pickIcon } from './tree/pick-icon.ts'
@@ -23,18 +29,19 @@ export function createDocument(
     const { organizationId } = place
     const isPage = !place.projectId
     if (!isPage && parentId) throw refusePages()
+    if (!isPage && input.isBoard) throw refuseBoards()
     if (isPage) await lockTree(transaction, organizationId)
-    const icon =
-      chosenIcon === undefined && isPage
-        ? await pickIcon(transaction, organizationId)
-        : (chosenIcon ?? null)
+    const firstIcon = input.isBoard
+      ? boardIcon
+      : isPage && (await pickIcon(transaction, organizationId))
+    const icon = chosenIcon === undefined ? firstIcon || null : chosenIcon
     const [created] = await transaction
       .insert(document)
       .values({
         ...input,
         ...place,
         icon,
-        content: emptyContent,
+        content: input.isBoard ? emptyBoard : emptyContent,
         creatorId: actorId,
         editorId: actorId,
       })

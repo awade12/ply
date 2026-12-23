@@ -69,6 +69,7 @@ export const document = pgTable(
     title: text().default('').notNull(),
     content: jsonb().$type<Record<string, unknown>>().notNull(),
     kind: documentKind().default('note').notNull(),
+    isBoard: boolean().default(false).notNull(),
     isPinned: boolean().default(false).notNull(),
     parentId: uuid().references((): AnyPgColumn => document.id, { onDelete: 'set null' }),
     position: integer().default(0).notNull(),
@@ -89,6 +90,17 @@ export const document = pgTable(
     index().on(table.parentId),
   ],
 )
+
+export const boardTurn = pgTable('board_turn', {
+  documentId: uuid()
+    .primaryKey()
+    .references(() => document.id, { onDelete: 'cascade' }),
+  holderId: text()
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  endsAt: moment().notNull(),
+  askerId: personId(),
+})
 
 export const documentVersion = pgTable(
   'document_version',

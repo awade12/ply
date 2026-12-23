@@ -36,6 +36,7 @@ const lights: Record<PageIcon, Light> = {
   chart: forest,
   cloud: petal,
   rocket: petal,
+  shapes: lagoon,
 }
 
 type PageLook = Pick<DocumentSummary, 'icon' | 'hasCover' | 'coverImageId'>

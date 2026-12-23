@@ -40,6 +40,12 @@ const star =
   'M10 2.5L12.4 7.4L17.8 8.1L13.9 11.9L14.8 17.3L10 14.7L5.2 17.3L6.1 11.9L2.2 8.1L7.6 7.4Z'
 
 export const iconArt: Record<PageIcon, ReactNode> = {
+  shapes: (
+    <>
+      <Block box={[2.5, 3, 9, 9]} round={1.8} paint="sun" />
+      <Dot at={[13.2, 12.8]} r={4.8} paint="blue" />
+    </>
+  ),
   flag: (
     <>
       <Shape d="M5 3H17L14 7.5L17 12H5Z" paint="rose" soft={1} />

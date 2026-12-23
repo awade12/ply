@@ -1,0 +1,27 @@
+import { ToolButton } from './tool-button.tsx'
+import { isShape, type Tool, toolChoices } from './tools.ts'
+
+type ToolBarProps = { tool: string; onChoose: (tool: Tool) => void; onUndo: () => void }
+
+export function ToolBar({ tool, onChoose, onUndo }: ToolBarProps) {
+  return (
+    <div
+      role="toolbar"
+      aria-label="Drawing tools"
+      className="flex items-center gap-1 rounded-2xl bg-selected p-1.5 shadow-2xl shadow-black/40"
+    >
+      {toolChoices.map((choice) => (
+        <ToolButton
+          key={choice.tool}
+          icon={choice.icon}
+          name={choice.name}
+          shortcut={choice.key}
+          aria-pressed={choice.icon === 'shape' ? isShape(tool) : tool === choice.tool}
+          onClick={() => onChoose(choice.tool)}
+          className={choice.isOnPhone ? '' : '@max-xl:hidden'}
+        />
+      ))}
+      <ToolButton icon="undo" name="Undo" onClick={onUndo} className="@xl:hidden" />
+    </div>
+  )
+}

@@ -28,7 +28,7 @@ In chess, one player's turn is called a ply.
 - **Issues and boards.** Labels, due dates, sub-issues, saved views, templates and issues that come back by themselves.
 - **Cycles, Sort and Recap.** Plan a stretch of work, go through what nobody has yet, and look back on the week. Turn off what a team doesn't need.
 - **Roadmap.** Choose which issues people should know about. The page keeps itself up to date, and you can make it public.
-- **Notes.** Write plans and meeting notes next to the work they belong to.
+- **Notes.** Write plans and meeting notes next to the work they belong to, or draw on a board together.
 - **Claude and other AI apps.** They connect over MCP and work as you. An agent can also hold issues of its own.
 - **API and webhooks.** Build your own scripts, and let other tools know when something changes.
 - **Bring your work.** Import from Linear, with each team kept separate.

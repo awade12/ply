@@ -3,68 +3,43 @@
 import '../canvas/board-files.ts'
 import { Excalidraw, FONT_FAMILY } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
-import type { AppState, ExcalidrawProps } from '@excalidraw/excalidraw/types'
+import type { ExcalidrawProps } from '@excalidraw/excalidraw/types'
 import { isImageType, maxImageBytes } from '@tracker/contract'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { quick } from '../../../shared/motion/transitions.ts'
+import { Icon } from '../../../shared/ui/icon.tsx'
 import { type OpenDocument, uploadImage } from '../../document/documents-query.ts'
 import { DocumentStatus } from '../../document/editor/document-status.tsx'
 import type { IssueContext } from '../../issue/data/issue-context.ts'
 import type { BoardSlots } from '../board-screen.tsx'
-import { type BoardColor, readColor } from '../canvas/board-colors.ts'
-import { addNote, paintPicked, pressKey } from '../canvas/draw.ts'
-import { isSameLook, type Look, readLook } from '../canvas/read-look.ts'
+import { readColor } from '../canvas/board-colors.ts'
+import { pressKey } from '../canvas/draw.ts'
+import { LookWindow } from '../look/look-window.tsx'
+import { BoardMenu, type MenuPlace } from '../menu/board-menu.tsx'
+import { savePicture } from '../menu/save-picture.ts'
 import { ChoiceBar } from '../tools/choice-bar.tsx'
 import { ToolBar } from '../tools/tool-bar.tsx'
 import { ToolButton } from '../tools/tool-button.tsx'
-import type { Tool } from '../tools/tools.ts'
+import { useTools } from '../tools/use-tools.ts'
 import { TurnBar } from '../turn/turn-bar.tsx'
 import './board.css'
 import { BoardTitle } from './board-title.tsx'
+import { closed, hasOwnWindow, uiOptions } from './own-windows.ts'
 import { readElements, useBoard } from './use-board.ts'
-
-const uiOptions: ExcalidrawProps['UIOptions'] = {
-  canvasActions: {
-    changeViewBackgroundColor: false,
-    clearCanvas: false,
-    export: false,
-    loadScene: false,
-    saveToActiveFile: false,
-    toggleTheme: false,
-    saveAsImage: false,
-  },
-}
-const closed = {
-  contextMenu: null,
-  openDialog: null,
-  openMenu: null,
-  openPopup: null,
-  openSidebar: null,
-  errorMessage: null,
-  showHyperlinkPopup: false as const,
-}
-const hasOwnWindow = (state: AppState) =>
-  Boolean(
-    state.contextMenu ||
-      state.openDialog ||
-      state.openMenu ||
-      state.openPopup ||
-      state.openSidebar ||
-      state.errorMessage ||
-      state.showHyperlinkPopup,
-  )
 
 type BoardSpaceProps = { board: OpenDocument; context: IssueContext; slots: BoardSlots }
 
 export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
   const { userId, workspace } = context
   const holder = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLElement>(null)
   const { api, title, state, turn, problem, setProblem, ...drawing } = useBoard(board, userId)
-  const [look, setLook] = useState<Look>({ tool: 'selection', picked: 'none', zoom: 100 })
-  const [noteColor, setNoteColor] = useState<BoardColor>('note-sun')
-  const [penColor, setPenColor] = useState<BoardColor>('ink')
+  const tools = useTools(api, holder)
+  const { look, act } = tools
+  const [menuPlace, setMenuPlace] = useState<MenuPlace>()
+  const [isLookOpen, setIsLookOpen] = useState(false)
   const [isNew] = useState(board.version === 1 && board.title === '')
   const [start] = useState(() => ({
     elements: readElements(board),
@@ -74,38 +49,19 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
       currentItemStrokeColor: readColor('ink'),
     },
   }))
-  const isForNotes = look.tool === 'note' || look.picked === 'note'
-
   function handleChange(
     ...[elements, appState]: Parameters<NonNullable<ExcalidrawProps['onChange']>>
   ) {
     if (appState.errorMessage) setProblem(String(appState.errorMessage))
-    if (hasOwnWindow(appState)) api?.updateScene({ appState: closed })
-    const next = readLook(elements, appState)
-    setLook((current) => (isSameLook(current, next) ? current : next))
-    const ink = readColor(next.picked === 'note' ? 'selected' : penColor)
-    const width = next.tool === 'freedraw' ? 1 : 2
-    if (appState.currentItemStrokeColor !== ink || appState.currentItemStrokeWidth !== width) {
-      api?.updateScene({
-        appState: { currentItemStrokeColor: ink, currentItemStrokeWidth: width },
-      })
+    if (appState.contextMenu) {
+      const { left, top } = appState.contextMenu
+      const { x, y } = holder.current?.getBoundingClientRect() ?? { x: 0, y: 0 }
+      const spot = new DOMRect(x + left, y + top)
+      setMenuPlace({ getBoundingClientRect: () => spot })
     }
+    if (hasOwnWindow(appState)) api?.updateScene({ appState: closed })
+    tools.follow(elements, appState)
     drawing.change(elements)
-  }
-
-  function chooseTool(tool: Tool) {
-    if (tool === 'note') api?.setActiveTool({ type: 'custom', customType: 'note' })
-    else if (tool === 'image') api?.setActiveTool({ type: 'image', insertOnCanvasDirectly: true })
-    else api?.setActiveTool({ type: tool })
-    if (tool !== 'image') holder.current?.querySelector<HTMLElement>('.excalidraw')?.focus()
-  }
-
-  function chooseColor(color: BoardColor) {
-    if (isForNotes) setNoteColor(color)
-    else setPenColor(color)
-    if (!api) return
-    if (!isForNotes) api.updateScene({ appState: { currentItemStrokeColor: readColor(color) } })
-    if (look.picked !== 'none') paintPicked(api, color)
   }
 
   async function keepPicture(file: File) {
@@ -120,15 +76,23 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
       role="application"
       aria-label="Board"
       className="board relative h-full"
+      onPointerDownCapture={({ target }) => {
+        if (target instanceof HTMLCanvasElement) setIsLookOpen(false)
+      }}
       onKeyDownCapture={(event) => {
+        if (event.key === 'Escape' && isLookOpen) {
+          event.stopPropagation()
+          return setIsLookOpen(false)
+        }
         const isTyping =
           event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
         const hasCommand = event.metaKey || event.ctrlKey || event.altKey
         if (event.key !== 'n' || isTyping || hasCommand || turn.isWatching) return
         event.stopPropagation()
-        chooseTool('note')
+        tools.chooseTool('note')
       }}
       onKeyDown={(event) => {
+        if (!(event.target instanceof Node && event.currentTarget.contains(event.target))) return
         const isForPly = (event.metaKey || event.ctrlKey) && /^[kb]$/i.test(event.key)
         if (!isForPly) event.stopPropagation()
       }}
@@ -140,7 +104,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
             isLocked={turn.isWatching}
             isNew={isNew}
             onChange={drawing.rename}
-            onDone={() => chooseTool('selection')}
+            onDone={() => tools.chooseTool('selection')}
           />,
           slots.title,
         )}
@@ -154,6 +118,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
         viewModeEnabled={turn.isWatching}
         zenModeEnabled={false}
         gridModeEnabled={false}
+        objectsSnapModeEnabled
         validateEmbeddable={false}
         aiEnabled={false}
         autoFocus={!isNew}
@@ -161,11 +126,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
         generateIdForFile={keepPicture}
         onChange={handleChange}
         onPointerUp={(tool, { origin }) => {
-          if (!api || tool.type !== 'custom') return
-          setTimeout(() => {
-            addNote(api, origin, noteColor)
-            requestAnimationFrame(() => pressKey(holder.current, 'Enter'))
-          })
+          if (tool.type === 'custom') setTimeout(() => tools.placeNote(origin))
         }}
       />
       {!turn.isWatching && (
@@ -181,12 +142,36 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
       )}
       <button
         type="button"
-        title="Show everything"
-        onClick={() => drawing.showEverything()}
+        aria-label={`Board menu, zoom ${look?.zoom ?? 100}%`}
+        title="Board menu"
+        onClick={(event) => {
+          api?.updateScene({ appState: { selectedElementIds: {}, selectedGroupIds: {} } })
+          setMenuPlace(event.currentTarget)
+        }}
         className="absolute right-3 bottom-6 z-10 flex h-10 items-center rounded-[11px] px-2.5 font-normal text-ink-soft tabular-nums transition-colors hover:text-ink @max-xl:hidden"
       >
-        {look.zoom}%
+        {look?.zoom ?? 100}%
       </button>
+      {look && (
+        <BoardMenu
+          place={menuPlace}
+          nextField={canvas}
+          look={look}
+          isWatching={turn.isWatching}
+          onClose={() => {
+            canvas.current = holder.current?.querySelector<HTMLElement>('.excalidraw') ?? null
+            setMenuPlace(undefined)
+          }}
+          onAction={act}
+          onShowEverything={() => drawing.showEverything()}
+          onSavePicture={() => {
+            if (api)
+              savePicture(api, title).catch(() =>
+                setProblem('The picture wasn’t saved. Try again.'),
+              )
+          }}
+        />
+      )}
       <div className="pointer-events-none absolute inset-x-3 bottom-5 z-10 flex flex-col items-center gap-2 *:pointer-events-auto">
         {problem && (
           <p role="alert" className="rounded-xl bg-selected px-4 py-2.5 text-danger">
@@ -199,19 +184,40 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
               <TurnBar turn={turn} people={workspace.people} userId={userId} />
             </motion.div>
           ) : null}
-          {!turn.isWatching && (
+          {!turn.isWatching && look && (
             <motion.div key="tools" {...arriving} className="flex flex-col items-center gap-2">
               <ChoiceBar
-                tool={look.tool}
-                picked={look.picked}
-                color={isForNotes ? noteColor : penColor}
-                onTool={chooseTool}
-                onColor={chooseColor}
+                look={look}
+                color={tools.color}
+                onTool={tools.chooseTool}
+                onColor={tools.chooseColor}
                 onDelete={() => pressKey(holder.current, 'Delete')}
-              />
+              >
+                {look.style.parts.length > 0 && (
+                  <LookWindow
+                    style={look.style}
+                    isOpen={isLookOpen}
+                    onOpen={setIsLookOpen}
+                    onFill={tools.chooseFill}
+                    onWidth={tools.chooseWidth}
+                    onAction={act}
+                  />
+                )}
+                {look.picked !== 'none' && (
+                  <button
+                    type="button"
+                    aria-label="More"
+                    title="More"
+                    onClick={(event) => setMenuPlace(event.currentTarget)}
+                    className="grid size-8 place-items-center rounded-[9px] text-ink-soft transition-colors hover:bg-ink/8 hover:text-ink @max-xl:size-10"
+                  >
+                    <Icon name="more" />
+                  </button>
+                )}
+              </ChoiceBar>
               <ToolBar
                 tool={look.tool}
-                onChoose={chooseTool}
+                onChoose={tools.chooseTool}
                 onUndo={() => pressKey(holder.current, 'z', true)}
               />
             </motion.div>

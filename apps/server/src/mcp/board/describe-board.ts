@@ -53,8 +53,9 @@ export function describeBoard({ elements }: BoardContent) {
     things: things.map((one) => ({
       id: one.id,
       kind: readKind(one),
-      text: labels.get(one.id) ?? one.originalText ?? one.text,
+      text: labels.get(one.id) ?? one.originalText ?? one.text ?? one.name ?? undefined,
       color: readColor(one),
+      inside: one.frameId ?? undefined,
       from: one.startBinding?.elementId,
       to: one.endBinding?.elementId,
       image: one.fileId ?? undefined,

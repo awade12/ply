@@ -14,5 +14,5 @@ export const penColors = [
 
 export type BoardColor = (typeof noteColors | typeof penColors)[number]['color']
 
-export const readColor = (color: BoardColor | 'selected') =>
+export const readColor = (color: BoardColor | 'selected' | 'canvas') =>
   getComputedStyle(document.documentElement).getPropertyValue(`--color-${color}`).trim()

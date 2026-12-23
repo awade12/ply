@@ -44,19 +44,33 @@ New pages get an icon. Choose the large icon above the title to pick another. Th
 
 Choose `+` at the top of the sidebar, then Board. A board is a page you draw on, and it sits between your other pages. It saves as you go.
 
-| Tool        | What it does                                          | Key |
-| ----------- | ----------------------------------------------------- | --- |
-| Select      | Picks things, to move, resize, recolor or delete      | `V` |
-| Move around | Drags the whole board                                 | `H` |
-| Sticky note | Puts a note where you click, ready to write on        | `N` |
-| Shape       | Draws a box, circle or diamond. `Enter` writes inside | `R` |
-| Arrow       | Connects things, and stays connected when they move   | `A` |
-| Draw        | Draws by hand                                         | `P` |
-| Text        | Writes anywhere                                       | `T` |
-| Picture     | Adds a picture. You can also paste one                | `9` |
-| Rub out     | Removes what you drag over                            | `E` |
+| Tool        | What it does                                                            | Key |
+| ----------- | ----------------------------------------------------------------------- | --- |
+| Select      | Picks things, to move, resize, recolor or delete                        | `V` |
+| Move around | Drags the whole board                                                   | `H` |
+| Sticky note | Puts a note where you click, ready to write on                          | `N` |
+| Shape       | Draws a box, circle, diamond or frame. `Enter` writes inside            | `R` |
+| Arrow       | Connects things, and stays connected when they move. Lines are here too | `A` |
+| Draw        | Draws by hand                                                           | `P` |
+| Text        | Writes anywhere                                                         | `T` |
+| Picture     | Adds a picture. You can also paste one                                  | `9` |
+| Rub out     | Removes what you drag over                                              | `E` |
 
-Choose the percentage in the corner to see the whole board. On a phone you can move around, add sticky notes and draw, and pinch to zoom.
+A frame keeps things together. What's inside moves with it, and double-clicking its name changes it. Press `F` to draw one.
+
+Choose the sliders next to the colors to change how something looks: how it's filled, dashed or dotted lines, how thick they are, straight, curved or cornered arrows, and the size and font of words. It changes what you picked, or what you draw next.
+
+Right-click something, or choose `…` next to the colors, to do more with it:
+
+- Group things, line them up or spread them out evenly.
+- Move them in front of or behind other things, or flip them.
+- Lock them in place, so they don't move by accident. Right-click again to unlock.
+- Crop a picture.
+- Save them as a picture, to share outside Ply.
+
+Things snap into line with each other as you drag them. Hold `⌘` or `Ctrl` to move them freely.
+
+Choose the percentage in the corner to see the whole board or save it as a picture. On a phone you can move around, add sticky notes and draw, and pinch to zoom.
 
 One person draws at a time. It becomes your turn when you change something, and everyone else sees your changes as they're saved. When it's someone else's turn, choose Ask for a turn, and they can pass it on. A turn ends by itself after a minute without changes.
 

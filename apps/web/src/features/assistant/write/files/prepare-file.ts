@@ -1,7 +1,9 @@
 // Big pictures are made smaller before they're sent, and kinds Claude can't see become ones it can.
-// A drawing in SVG stays as it is, because Claude reads it as text.
+// A drawing in SVG stays as it is, because Claude reads it as text. Pictures nobody here can open go as files.
 import type { ChatFile } from '@tracker/contract'
 import { readDataUrl } from '../../../../shared/file/read-data-url.ts'
+import { drawStills, isVideo } from './see/draw-stills.ts'
+import { isPicture, openPicture } from './see/open-picture.ts'
 
 export type ChosenFile = ChatFile & { id: string; preview?: string }
 
@@ -9,7 +11,7 @@ const longestSide = 2000
 const largestPicture = 5 * 1024 * 1024
 const knownTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
 
-const canBeSeen = (type: string) => type.startsWith('image/') && type !== 'image/svg+xml'
+const longestName = 180
 
 async function drawPicture(bitmap: ImageBitmap, type: string) {
   const scale = Math.min(1, longestSide / Math.max(bitmap.width, bitmap.height))
@@ -27,30 +29,34 @@ async function drawPicture(bitmap: ImageBitmap, type: string) {
 }
 
 async function preparePicture(file: File) {
-  const bitmap = await createImageBitmap(file).catch(() => undefined)
-  if (!bitmap) throw new Error(`${file.name} can’t be opened`)
+  const bitmap = await openPicture(file)
+  if (!bitmap) return undefined
   const isFine =
     knownTypes.includes(file.type) &&
     file.size <= largestPicture &&
     Math.max(bitmap.width, bitmap.height) <= longestSide
   const picture = isFine ? file : await drawPicture(bitmap, file.type)
   bitmap.close()
-  if (!picture) throw new Error(`${file.name} can’t be opened`)
-  return picture
+  return picture ?? undefined
+}
+
+async function prepareVideo(file: File) {
+  const stills = await drawStills(file)
+  if (!stills) throw new Error(`${file.name} can’t be opened here. Try it as an MP4`)
+  return stills
 }
 
 export async function prepareFile(file: File): Promise<ChosenFile> {
   if (file.size === 0) throw new Error(`${file.name} is empty`)
-  const isPicture = canBeSeen(file.type)
-  const address = await readDataUrl(isPicture ? await preparePicture(file) : file).catch(
-    (error) => {
-      throw error instanceof Error ? error : new Error(`${file.name} can’t be opened`)
-    },
-  )
+  const stills = isVideo(file) ? await prepareVideo(file) : undefined
+  const picture = stills?.picture ?? (isPicture(file) ? await preparePicture(file) : undefined)
+  const address = await readDataUrl(picture ?? file).catch(() => {
+    throw new Error(`${file.name} can’t be opened`)
+  })
   return {
     id: crypto.randomUUID(),
-    name: file.name,
+    name: stills ? `${file.name.slice(0, longestName)} (${stills.about})` : file.name,
     data: address.slice(address.indexOf(',') + 1),
-    preview: isPicture ? address : undefined,
+    preview: picture ? address : undefined,
   }
 }

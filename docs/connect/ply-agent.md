@@ -46,17 +46,21 @@ Choose the paperclip, paste, or drop files on the chat, and say what you want do
 - "Turn the bugs in this spreadsheet into issues."
 - "What's wrong in this screenshot?"
 - "Sum up this PDF in a note."
+- "Write an issue for the bug in this screen recording."
 
 You can add up to 10 files at a time, 30 MB together.
 
-| Files                                            | How Claude reads them                    |
-| ------------------------------------------------ | ---------------------------------------- |
-| Pictures                                         | It looks at them                         |
-| PDF                                              | It reads the text and looks at the pages |
-| Text, Markdown, CSV and code                     | It reads them                            |
-| Word, Excel, PowerPoint, ZIP and everything else | It opens them with code at Anthropic     |
+| Files                                                    | How Claude reads them                    |
+| -------------------------------------------------------- | ---------------------------------------- |
+| Pictures, also HEIC photos from an iPhone and TIFF scans | It looks at them                         |
+| Video: MP4, MOV and WebM                                 | It looks at nine stills with their times |
+| PDF                                                      | It reads the text and looks at the pages |
+| Text, Markdown, CSV and code                             | It reads them                            |
+| Word, Excel, PowerPoint, ZIP and everything else         | It opens them with code at Anthropic     |
 
-Big pictures are made smaller first. A PDF can't have a password. Long text, over 200 KB, is opened with code too. Claude can't listen to sound or watch video.
+Big pictures are made smaller first. A PDF can't have a password. Long text, over 200 KB, is opened with code too. Of a TIFF with several pages, Claude sees the first.
+
+A video stays on your computer and can be any size. Only the stills are sent. Whether it opens depends on your browser, and an MP4 works almost everywhere. Claude can't listen to sound.
 
 ## What it can do
 

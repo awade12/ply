@@ -12,7 +12,7 @@
   {
     "title": "Connect",
     "folder": "connect",
-    "pages": ["ai-apps", "api", "webhooks"]
+    "pages": ["ply-agent", "ai-apps", "api", "webhooks"]
   },
   {
     "title": "Build",

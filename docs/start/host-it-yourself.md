@@ -68,17 +68,18 @@ Create an OAuth app in GitHub, with `https://ply.your-domain.com/api/auth/callba
 
 ## Every setting
 
-| Setting                                    | What it does                                                                  |
-| ------------------------------------------ | ----------------------------------------------------------------------------- |
-| `APP_URL`                                  | The address people open                                                       |
-| `AUTH_SECRET`                              | Protects sign-ins, connections and webhooks. Keep it the same between updates |
-| `DATABASE_PASSWORD`                        | The password of the database that Docker Compose starts                       |
-| `DATABASE_URL`                             | Your own Postgres, when you don't use Docker Compose                          |
-| `PORT`                                     | The port Ply answers on. Normally 3000                                        |
-| `RESEND_API_KEY`, `SMTP_URL`, `MAIL_FROM`  | [Sending email](#email)                                                       |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | [Signing in with GitHub](#sign-in-with-github)                                |
-| `SIGN_UP_EMAILS`                           | [Who can join](#who-can-join) without an invite                               |
-| `WEBHOOKS_CAN_REACH_PRIVATE`               | Set it to `true` to let webhooks reach tools in your own network, like n8n    |
+| Setting                                    | What it does                                                               |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| `APP_URL`                                  | The address people open                                                    |
+| `AUTH_SECRET`                              | Protects sign-ins, webhooks and AI keys. Keep it the same between updates  |
+| `DATABASE_PASSWORD`                        | The password of the database that Docker Compose starts                    |
+| `DATABASE_URL`                             | Your own Postgres, when you don't use Docker Compose                       |
+| `PORT`                                     | The port Ply answers on. Normally 3000                                     |
+| `RESEND_API_KEY`, `SMTP_URL`, `MAIL_FROM`  | [Sending email](#email)                                                    |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | [Signing in with GitHub](#sign-in-with-github)                             |
+| `SIGN_UP_EMAILS`                           | [Who can join](#who-can-join) without an invite                            |
+| `WEBHOOKS_CAN_REACH_PRIVATE`               | Set it to `true` to let webhooks reach tools in your own network, like n8n |
+| `CLAUDE_API_URL`                           | Where the Ply agent reaches Claude, if you use a gateway of your own       |
 
 After changing a setting, run `docker compose up -d` again.
 

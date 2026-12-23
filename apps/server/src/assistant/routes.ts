@@ -1,0 +1,123 @@
+// The browser can't be trusted with the chat, so it only sends what the person typed or answered.
+// nginx holds responses back unless it's told not to, which would keep an answer from appearing bit by bit.
+import { zValidator } from '@hono/zod-validator'
+import {
+  type AssistantChat,
+  connectAssistantInput,
+  type TurnNews,
+  takeTurnInput,
+  updateAssistantInput,
+} from '@tracker/contract'
+import { Hono } from 'hono'
+import { createMiddleware } from 'hono/factory'
+import { HTTPException } from 'hono/http-exception'
+import { streamSSE } from 'hono/streaming'
+import { requireMember } from '../account/access.ts'
+import { requireUser, type SignedIn } from '../account/session.ts'
+import { keyInUse } from '../api-key/key-in-use.ts'
+import { appName } from '../live/record-event.ts'
+import type { Services } from '../services.ts'
+import { loadChat, removeChat } from './chat/chat-store.ts'
+import { openTools } from './chat/open-tools.ts'
+import { type Person, runTurn } from './chat/run-turn.ts'
+import { describeChat } from './describe/describe-chat.ts'
+import { removeAssistantKey, saveAssistantKey } from './key/assistant-key.ts'
+import {
+  changeAssistantSettings,
+  readAssistantSettings,
+  readChoices,
+} from './key/assistant-settings.ts'
+import { checkKey, explainProblem } from './key/claude.ts'
+
+const aliveMilliseconds = 20_000
+const emptyChat: AssistantChat = { entries: [], questions: [], isUnfinished: false }
+
+function describeError(error: unknown) {
+  if (error instanceof HTTPException) return error.message
+  const explained = explainProblem(error)
+  if (!explained) console.error(error)
+  return explained ?? 'Something went wrong. Try again.'
+}
+
+async function readChat({ database, environment }: Services, person: Person) {
+  const chat = await loadChat(database, person)
+  if (!chat) return emptyChat
+  const { organizationId, userId } = person
+  const actor = { id: userId, name: person.name, organizationId, agent: null }
+  const tools = await openTools({ database, address: environment.APP_URL, actor })
+  const { asksFirst } = await readChoices(database, person)
+  const { messages } = chat
+  return describeChat({ database, organizationId, messages, tools, asksFirst }).finally(tools.close)
+}
+
+export function createAssistantRoutes(services: Services) {
+  const { database } = services
+  const signedIn = requireUser(services)
+  const asMember = createMiddleware<{ Variables: SignedIn['Variables'] & { person: Person } }>(
+    async (context, next) => {
+      const organizationId = context.req.param('organizationId') ?? ''
+      const { id: userId, name } = context.var.user
+      await requireMember(database, organizationId, userId)
+      context.set('person', { userId, name, organizationId })
+      await next()
+    },
+  )
+  const path = '/workspaces/:organizationId/assistant'
+
+  return new Hono()
+    .get(path, signedIn, asMember, async (context) =>
+      context.json(await readAssistantSettings(services, context.var.person)),
+    )
+    .patch(path, signedIn, asMember, zValidator('json', updateAssistantInput), async (context) => {
+      await changeAssistantSettings(database, context.var.person, context.req.valid('json'))
+      return context.json(await readAssistantSettings(services, context.var.person))
+    })
+    .put(
+      `${path}/key`,
+      signedIn,
+      asMember,
+      zValidator('json', connectAssistantInput),
+      async (context) => {
+        const { key } = context.req.valid('json')
+        await checkKey({ apiKey: key, baseURL: services.environment.CLAUDE_API_URL })
+        await saveAssistantKey(services, context.var.person, key)
+        return context.json(await readAssistantSettings(services, context.var.person))
+      },
+    )
+    .delete(`${path}/key`, signedIn, asMember, async (context) => {
+      await removeAssistantKey(database, context.var.person)
+      return context.json(await readAssistantSettings(services, context.var.person))
+    })
+    .get(`${path}/chat`, signedIn, asMember, async (context) =>
+      context.json(await readChat(services, context.var.person)),
+    )
+    .delete(`${path}/chat`, signedIn, asMember, async (context) => {
+      await removeChat(database, context.var.person)
+      return context.json(emptyChat)
+    })
+    .post(`${path}/chat`, signedIn, asMember, zValidator('json', takeTurnInput), (context) => {
+      const { person } = context.var
+      const input = context.req.valid('json')
+      context.header('X-Accel-Buffering', 'no')
+      return streamSSE(context, async (stream) => {
+        const stopped = new AbortController()
+        const send = (news: TurnNews) => stream.writeSSE({ data: JSON.stringify(news) })
+        const alive = setInterval(
+          () => void stream.writeSSE({ event: 'heartbeat', data: '' }),
+          aliveMilliseconds,
+        )
+        stream.onAbort(() => stopped.abort())
+        try {
+          await keyInUse.run({ organizationId: person.organizationId }, () =>
+            appName.run('Ply agent', () =>
+              runTurn({ services, person, input, signal: stopped.signal, send }),
+            ),
+          )
+        } catch (error) {
+          if (!stopped.signal.aborted) await send({ error: describeError(error) })
+        } finally {
+          clearInterval(alive)
+        }
+      })
+    })
+}

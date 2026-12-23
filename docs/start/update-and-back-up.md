@@ -45,4 +45,4 @@ If the address changes, change `APP_URL` too. People then need to add their pass
 
 ## If you change AUTH_SECRET
 
-Nothing you wrote is lost, but everyone has to sign in again. Connected apps have to connect again, notifications need turning on again, and every webhook gets a new secret.
+Nothing you wrote is lost, but everyone has to sign in again. Connected apps have to connect again, notifications need turning on again, every webhook gets a new secret, and keys for the Ply agent have to be pasted again.

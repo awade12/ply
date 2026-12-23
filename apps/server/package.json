@@ -14,19 +14,20 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.6.0",
     "@types/nodemailer": "^8.0.2",
     "@types/web-push": "^3.6.4",
     "auth": "^1.7.31",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
     "@better-auth/cimd": "^1.7.31",
     "@better-auth/mcp": "^1.7.31",
     "@better-auth/oauth-provider": "^1.7.31",
     "@better-auth/passkey": "^1.7.31",
     "@hono/node-server": "^2.1.13",
     "@hono/zod-validator": "^0.9.1",
+    "@modelcontextprotocol/client": "^2.6.0",
     "@modelcontextprotocol/server": "2.6.0",
     "@tiptap/core": "^3.35.3",
     "@tiptap/extension-list": "^3.35.3",

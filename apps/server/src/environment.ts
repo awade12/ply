@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+const claudeAddress = 'https://api.anthropic.com'
+
 const optionalText = z
   .string()
   .optional()
@@ -31,6 +33,7 @@ const environmentSchema = z
     MAIL_FROM: optionalText,
     SIGN_UP_EMAILS: emailList,
     WEBHOOKS_CAN_REACH_PRIVATE: optionalText,
+    CLAUDE_API_URL: z.preprocess((value) => value || undefined, z.url().default(claudeAddress)),
     GITHUB_CLIENT_ID: optionalText,
     GITHUB_CLIENT_SECRET: optionalText,
   })

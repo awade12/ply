@@ -9,6 +9,7 @@ import { isInviteOnly } from './account/can-sign-up.ts'
 import { createDeviceRoutes } from './account/device/routes.ts'
 import { createAgentRoutes } from './agent/routes.ts'
 import { createKeyRoutes } from './api-key/routes.ts'
+import { createAssistantRoutes } from './assistant/routes.ts'
 import { alwaysAsk } from './connection/allow-app.ts'
 import { createConnectionRoutes } from './connection/routes.ts'
 import { createCycleRoutes } from './cycle/routes.ts'
@@ -61,6 +62,7 @@ function createApi(services: Services) {
     .route('/', createMemberRoutes(services))
     .route('/', createConnectionRoutes(services))
     .route('/', createKeyRoutes(services))
+    .route('/', createAssistantRoutes(services))
     .route('/', createWebhookRoutes(services))
     .route('/', createTeamRoutes(services))
     .route('/', createWorkspaceRoutes(services))

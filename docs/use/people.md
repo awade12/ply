@@ -18,7 +18,7 @@ An invite works for 7 days, once, and only for the email it was sent to. Until s
 
 ## When someone leaves
 
-Remove them in Settings, under Members. Their open issues go back to nobody, with their next step kept, so they show up as work to pick up. Their API keys and connected apps stop working, and so do the agents they added.
+Remove them in Settings, under Members. Their open issues go back to nobody, with their next step kept, so they show up as work to pick up. Their API keys and connected apps stop working, and so do the agents they added. A key they shared for the Ply agent is deleted.
 
 Webhooks belong to the workspace, so any they made keep running. Check those in Settings, under Connections.
 

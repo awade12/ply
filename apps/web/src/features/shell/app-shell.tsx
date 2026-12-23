@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { unfold } from '../../shared/motion/transitions.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { Icon } from '../../shared/ui/icon.tsx'
+import { AskButton } from '../assistant/ask-button.tsx'
 import { SearchButton } from '../quick-menu/search-button.tsx'
 import type { Workspace } from '../team/workspace-queries.ts'
 import { DockedSidebar } from './sidebar/docked-sidebar.tsx'
@@ -63,6 +64,7 @@ export function AppShell(props: AppShellProps) {
           <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2">{header}</div>
           <div className="flex h-12 shrink-0 items-center">
             <SearchButton />
+            <AskButton />
           </div>
         </header>
         <AnimatePresence initial={false}>

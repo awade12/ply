@@ -7,6 +7,7 @@ const pages = [
   { to: '/$workspace/settings', label: 'Profile', isExact: true },
   { to: '/$workspace/settings/workspace', label: 'Workspace' },
   { to: '/$workspace/settings/members', label: 'Members' },
+  { to: '/$workspace/settings/ply-agent', label: 'Ply agent' },
   { to: '/$workspace/settings/connections', label: 'Connections' },
   { to: '/$workspace/settings/teams', label: 'Teams' },
   { to: '/$workspace/settings/labels', label: 'Labels' },
@@ -55,7 +56,7 @@ export function SettingsTabs({ workspace }: { workspace: string }) {
     <nav
       ref={tabs}
       aria-label="Settings"
-      className="flex gap-5 overflow-x-auto @4xl:hidden @max-3xl:-mr-12 @max-3xl:mb-1 @max-3xl:-ml-7 @max-3xl:basis-[calc(100%+4.75rem)] @max-3xl:gap-3.5 @max-3xl:mask-r-from-85% @max-3xl:pr-10"
+      className="flex gap-5 overflow-x-auto whitespace-nowrap @4xl:hidden @max-3xl:-mr-12 @max-3xl:mb-1 @max-3xl:-ml-7 @max-3xl:basis-[calc(100%+4.75rem)] @max-3xl:gap-3.5 @max-3xl:mask-r-from-85% @max-3xl:pr-10"
     >
       {pages.map(({ to, label, ...page }) => (
         <TabLink

@@ -4,7 +4,7 @@ import type { Services } from '../services.ts'
 
 type SignedInUser = { id: string; name: string; email: string }
 
-type SignedIn = { Variables: { user: SignedInUser } }
+export type SignedIn = { Variables: { user: SignedInUser } }
 
 export function requireUser({ auth }: Pick<Services, 'auth'>) {
   return createMiddleware<SignedIn>(async (context, next) => {

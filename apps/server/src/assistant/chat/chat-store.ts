@@ -8,6 +8,7 @@ import {
   assistantMessage,
   type Database,
   eq,
+  gte,
   isNull,
   lt,
   or,
@@ -60,6 +61,22 @@ export async function addMessage(database: Database, chat: OpenChat, message: Be
     .insert(assistantMessage)
     .values({ chatId: chat.id, position: chat.messages.length, content: message })
   chat.messages.push(message)
+}
+
+export async function undoMessages(database: Database, chat: OpenChat, start: number) {
+  await database
+    .delete(assistantMessage)
+    .where(and(eq(assistantMessage.chatId, chat.id), gte(assistantMessage.position, start)))
+  chat.messages.splice(start)
+}
+
+export async function keepContainer(database: Database, chat: OpenChat, container?: string) {
+  if (chat.setup.container === container) return
+  chat.setup = { ...chat.setup, container }
+  await database
+    .update(assistantChat)
+    .set({ setup: chat.setup })
+    .where(eq(assistantChat.id, chat.id))
 }
 
 export async function claimChat(database: Database, chatId: string) {

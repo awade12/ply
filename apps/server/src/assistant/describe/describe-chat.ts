@@ -3,6 +3,7 @@ import type { BetaMessageParam, BetaToolResultBlockParam } from '@anthropic-ai/s
 import type { AssistantChat, ChatEntry, ChatStep } from '@tracker/contract'
 import type { Database } from '@tracker/database'
 import type { OpenTools } from '../chat/open-tools.ts'
+import { readFileNames } from '../files/file-list.ts'
 import { findDocTitles } from './find-titles.ts'
 import {
   type Call,
@@ -68,14 +69,21 @@ export async function describeChat(chat: Described): Promise<AssistantChat> {
       ),
   )
   const entries = messages.flatMap((message, position): ChatEntry[] => {
+    if (message.role === 'system') return []
     if (message.role === 'user') {
-      const text = readBlocks(message).findLast((block) => block.type === 'text')
-      return text ? [{ kind: 'ask', id: `${position}`, text: text.text }] : []
+      const blocks = readBlocks(message)
+      const text = blocks.findLast((block) => block.type === 'text')
+      if (!text) return []
+      return [{ kind: 'ask', id: `${position}`, text: text.text, files: readFileNames(blocks) }]
     }
     return readBlocks(message).flatMap((block, index): ChatEntry[] => {
       if (block.type === 'text') {
         const text = block.text.trim()
         return text ? [{ kind: 'reply', id: `${position}-${index}`, text }] : []
+      }
+      if (block.type === 'server_tool_use') {
+        const step = { kind: 'step' as const, id: block.id, tool: 'open_files', about: null }
+        return [{ ...step, state: 'done', issue: null }]
       }
       const result = block.type === 'tool_use' && results.get(block.id)
       return result ? [describeStep(block, result, docTitles)] : []
@@ -89,6 +97,7 @@ export async function describeChat(chat: Described): Promise<AssistantChat> {
       writeQuestion({ call, title: tools.readTitle(call.name), database, organizationId }),
     ),
   )
-  const isUnanswered = messages.at(-1)?.role === 'user' || waiting.length > 0
+  const isUnanswered =
+    ['user', 'system'].includes(messages.at(-1)?.role ?? '') || waiting.length > 0
   return { entries, questions, isUnfinished: isUnanswered && questions.length === 0 }
 }

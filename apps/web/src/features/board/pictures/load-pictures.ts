@@ -2,14 +2,7 @@
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { BinaryFileData, BinaryFiles, DataURL } from '@excalidraw/excalidraw/types'
 import { isImageType } from '@tracker/contract'
-
-const readDataUrl = (blob: Blob) =>
-  new Promise<DataURL>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as DataURL)
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(blob)
-  })
+import { readDataUrl } from '../../../shared/file/read-data-url.ts'
 
 export async function loadPictures(elements: readonly ExcalidrawElement[], known: BinaryFiles) {
   const wanted = elements.flatMap((element) =>
@@ -23,7 +16,12 @@ export async function loadPictures(elements: readonly ExcalidrawElement[], known
       if (!response.ok) return undefined
       const blob = await response.blob()
       if (!isImageType(blob.type)) return undefined
-      return { id, dataURL: await readDataUrl(blob), mimeType: blob.type, created: Date.now() }
+      return {
+        id,
+        dataURL: (await readDataUrl(blob)) as DataURL,
+        mimeType: blob.type,
+        created: Date.now(),
+      }
     }),
   )
   return loaded.filter((file) => file !== undefined)

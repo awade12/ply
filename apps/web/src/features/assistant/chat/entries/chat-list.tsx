@@ -2,14 +2,17 @@
 import { Link } from '@tanstack/react-router'
 import type { AssistantChat, ChatEntry, ChatStep } from '@tracker/contract'
 import { AnimatePresence, motion, type Variants } from 'motion/react'
-import { PlyMark } from '../../../shared/brand/ply-mark.tsx'
-import { cascade, gentle, rise } from '../../../shared/motion/transitions.ts'
-import { MarkdownText } from '../../../shared/writing/markdown/markdown-text.tsx'
-import { StatusMark } from '../../issue/marks/status-mark.tsx'
+import { PlyMark } from '../../../../shared/brand/ply-mark.tsx'
+import { cascade, gentle, rise } from '../../../../shared/motion/transitions.ts'
+import { MarkdownText } from '../../../../shared/writing/markdown/markdown-text.tsx'
+import { StatusMark } from '../../../issue/marks/status-mark.tsx'
+import type { Chat } from '../use-chat.ts'
+import { Asked } from './asked.tsx'
 import { describeSteps } from './describe-steps.ts'
 
 type Group =
-  | { kind: 'ask' | 'reply'; key: string; text: string }
+  | { kind: 'ask'; key: string; text: string; files: string[] }
+  | { kind: 'reply'; key: string; text: string }
   | { kind: 'steps'; key: string; steps: ChatStep[] }
 
 const riseLate: Variants = {
@@ -19,26 +22,18 @@ const riseLate: Variants = {
 
 const leave = { opacity: 0, transition: { duration: 0.14 } }
 
-function groupEntries(entries: ChatEntry[], asked: string | undefined, writing: string) {
+function groupEntries(entries: ChatEntry[], asked: Chat['asked'], writing: string) {
   const groups: Group[] = []
   for (const entry of entries) {
     const last = groups.at(-1)
     const key = `${groups.length}`
-    if (entry.kind !== 'step') groups.push({ kind: entry.kind, key, text: entry.text })
+    if (entry.kind !== 'step') groups.push({ ...entry, key })
     else if (last?.kind === 'steps') last.steps.push(entry)
     else groups.push({ kind: 'steps', key, steps: [entry] })
   }
-  if (asked) groups.push({ kind: 'ask', key: `${groups.length}`, text: asked })
+  if (asked) groups.push({ kind: 'ask', key: `${groups.length}`, ...asked })
   if (writing) groups.push({ kind: 'reply', key: `${groups.length}`, text: writing })
   return groups
-}
-
-function Asked({ text }: { text: string }) {
-  return (
-    <p className="ml-auto w-fit max-w-[85%] rounded-2xl bg-selected px-3.5 py-2 text-sm leading-5.5 font-normal wrap-anywhere whitespace-pre-wrap">
-      {text}
-    </p>
-  )
 }
 
 const Reply = ({ text }: { text: string }) => (
@@ -99,7 +94,7 @@ function Steps({ steps, workspace }: { steps: ChatStep[]; workspace: string }) {
 type ChatListProps = {
   chat: AssistantChat
   workspace: string
-  asked?: string
+  asked: Chat['asked']
   writing: string
   isWorking: boolean
 }
@@ -116,7 +111,7 @@ export function ChatList({ chat, workspace, asked, writing, isWorking }: ChatLis
             animate="shown"
             exit={leave}
           >
-            {group.kind === 'ask' && <Asked text={group.text} />}
+            {group.kind === 'ask' && <Asked text={group.text} files={group.files} />}
             {group.kind === 'reply' && <Reply text={group.text} />}
             {group.kind === 'steps' && <Steps steps={group.steps} workspace={workspace} />}
           </motion.div>

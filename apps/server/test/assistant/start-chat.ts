@@ -1,4 +1,4 @@
-import type { AssistantChat, TurnNews, TurnRequest } from '@tracker/contract'
+import type { AssistantChat, ChatFile, TurnNews, TurnRequest } from '@tracker/contract'
 import { startWork } from '../agent/connect-agent.ts'
 import type { TestApp } from '../support.ts'
 import { goodKey } from './start-claude.ts'
@@ -25,8 +25,8 @@ export async function startAssistant(app: TestApp) {
   }
   const connected = await change('PUT', '/key', { key: goodKey })
   if (connected.status !== 200) throw new Error(JSON.stringify(connected.body))
-  const ask = (text: string, page?: string) =>
-    takeTurn(app, work.cookie, path, { kind: 'ask', text, page })
+  const ask = (text: string, page?: string, files?: ChatFile[]) =>
+    takeTurn(app, work.cookie, path, { kind: 'ask', text, page, files })
   const answer = (answers: Record<string, boolean>) =>
     takeTurn(app, work.cookie, path, { kind: 'answer', answers })
   return { ...work, path, change, ask, answer }

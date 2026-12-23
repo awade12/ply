@@ -1,16 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { type RefObject, useEffect, useRef } from 'react'
-import { slideIn } from '../../shared/motion/transitions.ts'
+import { quick, slideIn } from '../../shared/motion/transitions.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { Icon } from '../../shared/ui/icon.tsx'
 import type { IssueContext } from '../issue/data/issue-context.ts'
 import { assistantQuery, chatQuery } from './assistant-queries.ts'
-import { ChatList } from './chat/chat-list.tsx'
+import { ChatList } from './chat/entries/chat-list.tsx'
 import { QuestionList } from './chat/question-list.tsx'
 import type { Chat } from './chat/use-chat.ts'
 import { Composer } from './write/composer.tsx'
+import { useDrop } from './write/files/use-drop.ts'
 
 type AskPanelProps = {
   context: IssueContext
@@ -26,6 +27,10 @@ export function AskPanel({ context, chat, field, onClose }: AskPanelProps) {
   const { data: settings, error } = useQuery(assistantQuery(workspace.id))
   const { data: saved } = useQuery(chatQuery(workspace.id))
   const { asked, writing, problem, isWorking, takeTurn, startOver } = chat
+  const drop = useDrop(Boolean(settings?.isReady), (files) => {
+    void chat.files.add(files)
+    field.current?.focus()
+  })
   const list = useRef<HTMLDivElement>(null)
   const isFollowing = useRef(true)
   const isEmpty = saved?.entries.length === 0 && !asked
@@ -36,7 +41,7 @@ export function AskPanel({ context, chat, field, onClose }: AskPanelProps) {
   }, [saved, asked, writing, problem, isWorking])
 
   return (
-    <>
+    <div className="relative flex min-h-0 flex-1 flex-col" {...drop.handlers}>
       <motion.header
         variants={slideIn}
         className="flex h-12 shrink-0 items-center gap-0.5 pr-3 pl-5"
@@ -121,6 +126,19 @@ export function AskPanel({ context, chat, field, onClose }: AskPanelProps) {
           <Composer context={context} chat={chat} model={settings.model} field={field} />
         </motion.div>
       )}
-    </>
+      <AnimatePresence>
+        {drop.isOver && (
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={quick}
+            className="pointer-events-none absolute inset-0 grid place-items-center bg-canvas/85 text-sm"
+          >
+            Drop to add it to your question
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
   )
 }

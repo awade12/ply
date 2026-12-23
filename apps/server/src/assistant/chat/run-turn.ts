@@ -9,10 +9,20 @@ import { HTTPException } from 'hono/http-exception'
 import type { Services } from '../../services.ts'
 import { declined, describeChat, needsYes } from '../describe/describe-chat.ts'
 import { readCalls } from '../describe/read-messages.ts'
+import { addFiles, closeFiles } from '../files/add-files.ts'
+import { describeFileProblem } from '../files/file-problem.ts'
 import { findAssistantKey } from '../key/assistant-key.ts'
 import { readChoices } from '../key/assistant-settings.ts'
 import { askClaude, createSetup } from './ask-claude.ts'
-import { addMessage, claimChat, loadChat, type OpenChat, startChat } from './chat-store.ts'
+import {
+  addMessage,
+  claimChat,
+  keepContainer,
+  loadChat,
+  type OpenChat,
+  startChat,
+  undoMessages,
+} from './chat-store.ts'
 import { type OpenTools, openTools } from './open-tools.ts'
 
 export type Person = { userId: string; name: string; organizationId: string }
@@ -34,6 +44,8 @@ type Work = Omit<Turn, 'input'> & {
 
 const maxSteps = 40
 const unanswered = 'This didn’t get an answer. Check what is saved before you try it again.'
+
+const noAnswer = 'I didn’t get to answer that.'
 
 const refuse = (message: string) => new HTTPException(422, { message })
 
@@ -65,12 +77,13 @@ async function runCalls({ chat, tools, asksFirst }: Work, answers: Record<string
 }
 
 async function addInput(work: Work, input: TakeTurnInput) {
-  const { services, chat } = work
+  const { services, person, chat } = work
+  const { database } = services
   const waiting = readCalls(chat.messages.at(-1))
   if (input.kind === 'answer') {
     if (waiting.length === 0) throw refuse('This was already answered')
     const content = await runCalls(work, input.answers)
-    return addMessage(services.database, chat, { role: 'user', content })
+    return addMessage(database, chat, { role: 'user', content })
   }
   const content: BetaContentBlockParam[] = waiting.map(({ id }) => ({
     type: 'tool_result',
@@ -80,11 +93,18 @@ async function addInput(work: Work, input: TakeTurnInput) {
   }))
   if (input.kind === 'ask') {
     const page = input.page ? ` They are looking at ${input.page}.` : ''
+    const added = await addFiles(await requireAccess(services, person), chat.messages, input.files)
     content.push({ type: 'text', text: `Today is ${findToday(input.timeZone)}.${page}` })
-    content.push({ type: 'text', text: input.text })
+    content.push(...added.blocks, { type: 'text', text: input.text })
+    if (chat.messages.at(-1)?.role === 'system') {
+      await addMessage(database, chat, { role: 'assistant', content: noAnswer })
+    }
+    await addMessage(database, chat, { role: 'user', content })
+    if (added.tool) await addMessage(database, chat, added.tool)
+    return
   }
-  if (content.length > 0) return addMessage(services.database, chat, { role: 'user', content })
-  if (chat.messages.at(-1)?.role !== 'user') throw refuse('There is nothing to try again')
+  if (content.length > 0) return addMessage(database, chat, { role: 'user', content })
+  if (chat.messages.at(-1)?.role === 'assistant') throw refuse('There is nothing to try again')
 }
 
 async function takeSteps(work: Work) {
@@ -98,7 +118,7 @@ async function takeSteps(work: Work) {
 
   for (let step = 0; step < maxSteps && !signal.aborted; step += 1) {
     await sendChat()
-    const content = await askClaude({
+    const { content, container } = await askClaude({
       access: await requireAccess(services, person),
       model,
       setup: chat.setup,
@@ -108,12 +128,30 @@ async function takeSteps(work: Work) {
       onRestart: () => void sendChat(),
     })
     await addMessage(database, chat, { role: 'assistant', content })
+    await keepContainer(database, chat, container)
     const calls = readCalls(chat.messages.at(-1))
     const isWaiting = calls.some((call) => needsYes(tools, call, asksFirst))
     if (calls.length === 0 || isWaiting) return sendChat()
     await addMessage(database, chat, { role: 'user', content: await runCalls(work) })
   }
   await sendChat()
+}
+
+async function answerInput(work: Work, input: TakeTurnInput) {
+  const { services, person, chat, send } = work
+  const start = chat.messages.length
+  await addInput(work, input)
+  const end = chat.messages.length
+  try {
+    await takeSteps(work)
+  } catch (error) {
+    const hasFiles = input.kind === 'ask' && input.files.length > 0
+    const problem = hasFiles && chat.messages.length === end && describeFileProblem(error)
+    if (!problem) throw error
+    await closeFiles(await requireAccess(services, person), chat.messages.slice(start))
+    await undoMessages(services.database, chat, start)
+    await send({ error: problem, isUndone: true })
+  }
 }
 
 export async function runTurn(turn: Turn) {
@@ -129,8 +167,7 @@ export async function runTurn(turn: Turn) {
       const chat = await openChat(turn, tools)
       const choices = await readChoices(database, person)
       const work = { services, person, signal, send, chat, tools, ...choices }
-      await addInput(work, input)
-      await takeSteps(work)
+      await answerInput(work, input)
     } finally {
       await release()
     }

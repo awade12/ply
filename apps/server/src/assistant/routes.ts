@@ -1,5 +1,4 @@
 // The browser can't be trusted with the chat, so it only sends what the person typed or answered.
-// nginx holds responses back unless it's told not to, which would keep an answer from appearing bit by bit.
 import { zValidator } from '@hono/zod-validator'
 import {
   type AssistantChat,
@@ -11,10 +10,10 @@ import {
 import { Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import { HTTPException } from 'hono/http-exception'
-import { streamSSE } from 'hono/streaming'
 import { requireMember } from '../account/access.ts'
 import { requireUser, type SignedIn } from '../account/session.ts'
 import { keyInUse } from '../api-key/key-in-use.ts'
+import { openStream } from '../live/open-stream.ts'
 import { appName } from '../live/record-event.ts'
 import type { Services } from '../services.ts'
 import { loadChat, removeChat } from './chat/chat-store.ts'
@@ -98,8 +97,7 @@ export function createAssistantRoutes(services: Services) {
     .post(`${path}/chat`, signedIn, asMember, zValidator('json', takeTurnInput), (context) => {
       const { person } = context.var
       const input = context.req.valid('json')
-      context.header('X-Accel-Buffering', 'no')
-      return streamSSE(context, async (stream) => {
+      return openStream(context, async (stream) => {
         const stopped = new AbortController()
         const send = (news: TurnNews) => stream.writeSSE({ data: JSON.stringify(news) })
         const alive = setInterval(

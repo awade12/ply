@@ -2,6 +2,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { liveEvent } from '@tracker/contract'
 import { useEffect } from 'react'
+import { reloadWork } from '../../shared/api/reload-work.ts'
 import { reloadAfterDeleting } from '../deleted/deleted-queries.ts'
 
 export function useLiveUpdates(organizationId: string) {
@@ -12,25 +13,10 @@ export function useLiveUpdates(organizationId: string) {
       for (const queryKey of keys) queryClient.invalidateQueries({ queryKey })
     }
     const source = new EventSource(`/api/live/${organizationId}`)
-    source.onopen = () =>
-      reload(
-        ['workspaces'],
-        ['agents'],
-        ['members'],
-        ['invites'],
-        ['issues'],
-        ['issue'],
-        ['moves'],
-        ['unsorted'],
-        ['unsorted-counts'],
-        ['recap'],
-        ['cycles'],
-        ['projects'],
-        ['documents'],
-        ['document'],
-        ['templates'],
-        ['latest-version'],
-      )
+    source.onopen = () => {
+      void reloadWork(queryClient)
+      reload(['latest-version'])
+    }
     source.onmessage = ({ data }) => {
       const { kind } = liveEvent.parse(JSON.parse(data))
       if (/^(issue|project)-(deleted|restored)$/.test(kind)) void reloadAfterDeleting(queryClient)

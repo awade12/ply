@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { TurnRequest } from '@tracker/contract'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, readJson } from '../../../shared/api/client.ts'
+import { reloadWork } from '../../../shared/api/reload-work.ts'
 import { chatQuery, startNewChat } from '../assistant-queries.ts'
 import { readNews } from './read-news.ts'
 
@@ -40,6 +41,7 @@ export function useChat(organizationId: string) {
           if ('chat' in news) {
             isSaved = true
             client.setQueryData(queryKey, news.chat)
+            void reloadWork(client)
             setAsked(undefined)
             setWriting('')
           }

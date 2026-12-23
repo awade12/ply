@@ -19,6 +19,7 @@ import { Route as SignedInCreateTeamRouteImport } from './routes/_signed-in/crea
 import { Route as SignedInJoinRouteImport } from './routes/_signed-in/join'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsPageRouteImport } from './routes/docs/$page'
+import { Route as RoadmapNameRouteImport } from './routes/roadmap/$name'
 import { Route as SignedInWorkspaceSettingsRouteImport } from './routes/_signed-in/$workspace/settings'
 import { Route as SignedInWorkspaceYourMoveRouteImport } from './routes/_signed-in/$workspace/your-move'
 import { Route as RoadmapWorkspaceTeamRouteImport } from './routes/roadmap/$workspace/$team'
@@ -94,6 +95,11 @@ const DocsIndexRoute = DocsIndexRouteImport.update({
 const DocsPageRoute = DocsPageRouteImport.update({
   id: '/docs/$page',
   path: '/docs/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoadmapNameRoute = RoadmapNameRouteImport.update({
+  id: '/roadmap/$name',
+  path: '/roadmap/$name',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignedInWorkspaceSettingsRoute =
@@ -267,6 +273,7 @@ export interface FileRoutesByFullPath {
   '/create-team': typeof SignedInCreateTeamRoute
   '/join': typeof SignedInJoinRoute
   '/docs/$page': typeof DocsPageRoute
+  '/roadmap/$name': typeof RoadmapNameRoute
   '/docs/': typeof DocsIndexRoute
   '/$workspace/settings': typeof SignedInWorkspaceSettingsRouteWithChildren
   '/$workspace/your-move': typeof SignedInWorkspaceYourMoveRoute
@@ -305,6 +312,7 @@ export interface FileRoutesByTo {
   '/create-team': typeof SignedInCreateTeamRoute
   '/join': typeof SignedInJoinRoute
   '/docs/$page': typeof DocsPageRoute
+  '/roadmap/$name': typeof RoadmapNameRoute
   '/docs': typeof DocsIndexRoute
   '/$workspace/your-move': typeof SignedInWorkspaceYourMoveRoute
   '/roadmap/$workspace/$team': typeof RoadmapWorkspaceTeamRoute
@@ -343,6 +351,7 @@ export interface FileRoutesById {
   '/_signed-in/create-team': typeof SignedInCreateTeamRoute
   '/_signed-in/join': typeof SignedInJoinRoute
   '/docs/$page': typeof DocsPageRoute
+  '/roadmap/$name': typeof RoadmapNameRoute
   '/docs/': typeof DocsIndexRoute
   '/_signed-in/$workspace/settings': typeof SignedInWorkspaceSettingsRouteWithChildren
   '/_signed-in/$workspace/your-move': typeof SignedInWorkspaceYourMoveRoute
@@ -383,6 +392,7 @@ export interface FileRouteTypes {
     | '/create-team'
     | '/join'
     | '/docs/$page'
+    | '/roadmap/$name'
     | '/docs/'
     | '/$workspace/settings'
     | '/$workspace/your-move'
@@ -421,6 +431,7 @@ export interface FileRouteTypes {
     | '/create-team'
     | '/join'
     | '/docs/$page'
+    | '/roadmap/$name'
     | '/docs'
     | '/$workspace/your-move'
     | '/roadmap/$workspace/$team'
@@ -458,6 +469,7 @@ export interface FileRouteTypes {
     | '/_signed-in/create-team'
     | '/_signed-in/join'
     | '/docs/$page'
+    | '/roadmap/$name'
     | '/docs/'
     | '/_signed-in/$workspace/settings'
     | '/_signed-in/$workspace/your-move'
@@ -494,6 +506,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   DocsPageRoute: typeof DocsPageRoute
+  RoadmapNameRoute: typeof RoadmapNameRoute
   DocsIndexRoute: typeof DocsIndexRoute
   RoadmapWorkspaceTeamRoute: typeof RoadmapWorkspaceTeamRoute
 }
@@ -568,6 +581,13 @@ declare module '@tanstack/react-router' {
       path: '/docs/$page'
       fullPath: '/docs/$page'
       preLoaderRoute: typeof DocsPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roadmap/$name': {
+      id: '/roadmap/$name'
+      path: '/roadmap/$name'
+      fullPath: '/roadmap/$name'
+      preLoaderRoute: typeof RoadmapNameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_signed-in/$workspace/settings': {
@@ -885,6 +905,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   DocsPageRoute: DocsPageRoute,
+  RoadmapNameRoute: RoadmapNameRoute,
   DocsIndexRoute: DocsIndexRoute,
   RoadmapWorkspaceTeamRoute: RoadmapWorkspaceTeamRoute,
 }

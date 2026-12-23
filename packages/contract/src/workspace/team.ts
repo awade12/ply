@@ -14,6 +14,15 @@ export const createTeamInput = z.object({
   stuckAfterDays: stuckAfterDays.default(5),
 })
 
+export const maxRoadmapName = 40
+
+const roadmapName = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(maxRoadmapName)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use letters, numbers and dashes for the link')
+
 export const updateTeamInput = z
   .object({
     name: teamName,
@@ -23,6 +32,7 @@ export const updateTeamInput = z
     hasRecap: z.boolean(),
     hasRoadmap: z.boolean(),
     isRoadmapPublic: z.boolean(),
+    roadmapName,
   })
   .partial()
 

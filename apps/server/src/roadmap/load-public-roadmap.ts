@@ -16,7 +16,12 @@ import { notFound } from '../account/access.ts'
 
 const isPublic = and(eq(team.hasRoadmap, true), eq(team.isRoadmapPublic, true))
 
-export async function loadPublicRoadmap(database: Database, slug: string, code: string) {
+export const matchName = (name: string) => eq(team.roadmapName, name.toLowerCase())
+
+export const matchTeam = (slug: string, code: string) =>
+  and(eq(organization.slug, slug), eq(team.code, code.toUpperCase()))
+
+export async function loadPublicRoadmap(database: Database, match: ReturnType<typeof matchTeam>) {
   const [home] = await database
     .select({
       id: team.id,
@@ -26,7 +31,7 @@ export async function loadPublicRoadmap(database: Database, slug: string, code: 
     })
     .from(team)
     .innerJoin(organization, eq(organization.id, team.organizationId))
-    .where(and(eq(organization.slug, slug), eq(team.code, code.toUpperCase()), isPublic))
+    .where(and(match, isPublic))
   if (!home) throw notFound()
 
   const [teams, found] = await Promise.all([

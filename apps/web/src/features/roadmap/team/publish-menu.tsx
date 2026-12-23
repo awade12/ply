@@ -1,18 +1,17 @@
 import { useRef } from 'react'
-import { CopyText } from '../../../shared/text/copy-text.tsx'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { PopoverWindow } from '../../../shared/window/popover-window.tsx'
 import { PageSwitch } from '../../settings/pages/team/page-switch.tsx'
 import { useChangeTeam } from '../../settings/settings-queries.ts'
 import type { Team, Workspace } from '../../team/workspace-queries.ts'
+import { ShareLink } from './share-link.tsx'
 
 export function PublishMenu({ team, workspace }: { team: Team; workspace: Workspace }) {
   const popup = useRef<HTMLDivElement>(null)
   const change = useChangeTeam(team.id)
   const { isRoadmapPublic } = { ...team, ...(change.isPending && change.variables) }
   const canPublish = workspace.role !== 'member'
-  const address = `/roadmap/${workspace.slug}/${team.code.toLowerCase()}`
   return (
     <PopoverWindow
       label="Who can read the roadmap"
@@ -52,17 +51,11 @@ export function PublishMenu({ team, workspace }: { team: Team; workspace: Worksp
             </p>
           )}
           {team.isRoadmapPublic && (
-            <>
-              <CopyText hint="Link to share" text={new URL(address, window.location.origin).href} />
-              <a
-                href={address}
-                target="_blank"
-                rel="noreferrer"
-                className="self-start text-ink-soft underline-offset-4 hover:text-ink hover:underline"
-              >
-                Open the page
-              </a>
-            </>
+            <ShareLink
+              name={team.roadmapName ?? `${workspace.slug}/${team.code.toLowerCase()}`}
+              canRename={canPublish}
+              onRename={(roadmapName) => change.mutate({ roadmapName })}
+            />
           )}
         </div>
       )}

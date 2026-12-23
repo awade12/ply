@@ -29,10 +29,21 @@ export const updateAssistantInput = z
   .object({ isShared: z.boolean(), asksFirst: z.boolean(), model: chatModel })
   .partial()
 
+export const maxChatFiles = 10
+export const maxChatFileBytes = 30 * 1024 * 1024
+
+const chatFile = z.object({
+  name: z.string().trim().min(1).max(255),
+  data: z.string().min(1).describe('The file in base64'),
+})
+
+export type ChatFile = z.infer<typeof chatFile>
+
 export const takeTurnInput = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('ask'),
     text: z.string().trim().min(1).max(20_000),
+    files: z.array(chatFile).max(maxChatFiles).default([]),
     page: z.string().trim().max(400).optional(),
     timeZone: timeZoneName.default('UTC'),
   }),
@@ -62,7 +73,9 @@ export type ChatQuestion = {
 }
 
 export type ChatEntry =
-  { kind: 'ask'; id: string; text: string } | { kind: 'reply'; id: string; text: string } | ChatStep
+  | { kind: 'ask'; id: string; text: string; files: string[] }
+  | { kind: 'reply'; id: string; text: string }
+  | ChatStep
 
 export type AssistantChat = {
   entries: ChatEntry[]
@@ -70,4 +83,5 @@ export type AssistantChat = {
   isUnfinished: boolean
 }
 
-export type TurnNews = { chat: AssistantChat } | { text: string } | { error: string }
+export type TurnNews =
+  { chat: AssistantChat } | { text: string } | { error: string; isUndone?: boolean }

@@ -39,6 +39,25 @@ It knows which page you have open, so "this note" and "this issue" work:
 
 The chat is yours alone, and stays until you start a new one with **+**.
 
+## Add files
+
+Choose the paperclip, paste, or drop files on the chat, and say what you want done with them:
+
+- "Turn the bugs in this spreadsheet into issues."
+- "What's wrong in this screenshot?"
+- "Sum up this PDF in a note."
+
+You can add up to 10 files at a time, 30 MB together.
+
+| Files                                            | How Claude reads them                    |
+| ------------------------------------------------ | ---------------------------------------- |
+| Pictures                                         | It looks at them                         |
+| PDF                                              | It reads the text and looks at the pages |
+| Text, Markdown, CSV and code                     | It reads them                            |
+| Word, Excel, PowerPoint, ZIP and everything else | It opens them with code at Anthropic     |
+
+Big pictures are made smaller first. A PDF can't have a password. Long text, over 200 KB, is opened with code too. Claude can't listen to sound or watch video.
+
 ## What it can do
 
 It can do what [connected apps](ai-apps.md) can. It works as you and sees only what you see. History says "with Ply agent" next to your name.
@@ -52,6 +71,8 @@ Turn on **Let everyone use it** in Settings, and people in your workspace can us
 ## What Anthropic gets
 
 Ply sends Anthropic what you ask, the page you have open, and whatever the agent reads to answer you. With a shared key, that goes through the account of the person who shares it. Nothing is sent until you ask.
+
+Files you add go to Anthropic too. The ones Claude opens with code are stored in the Anthropic account behind the key, where others who use that account may be able to reach them. Ply deletes them there when you start a new chat, and otherwise they disappear after 90 days. Running code can add a little to your Anthropic bill, and it doesn't work if your account is set up to keep nothing.
 
 ## Remove your key
 

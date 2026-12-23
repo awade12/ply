@@ -3,11 +3,13 @@ import { zValidator } from '@hono/zod-validator'
 import {
   type AssistantChat,
   connectAssistantInput,
+  maxChatFileBytes,
   type TurnNews,
   takeTurnInput,
   updateAssistantInput,
 } from '@tracker/contract'
 import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import { createMiddleware } from 'hono/factory'
 import { HTTPException } from 'hono/http-exception'
 import { requireMember } from '../account/access.ts'
@@ -20,7 +22,8 @@ import { loadChat, removeChat } from './chat/chat-store.ts'
 import { openTools } from './chat/open-tools.ts'
 import { type Person, runTurn } from './chat/run-turn.ts'
 import { describeChat } from './describe/describe-chat.ts'
-import { removeAssistantKey, saveAssistantKey } from './key/assistant-key.ts'
+import { closeFiles } from './files/add-files.ts'
+import { findAssistantKey, removeAssistantKey, saveAssistantKey } from './key/assistant-key.ts'
 import {
   changeAssistantSettings,
   readAssistantSettings,
@@ -29,6 +32,12 @@ import {
 import { checkKey, explainProblem } from './key/claude.ts'
 
 const aliveMilliseconds = 20_000
+const refuseLarge = bodyLimit({
+  maxSize: Math.ceil((maxChatFileBytes * 4) / 3) + 1024 * 1024,
+  onError: () => {
+    throw new HTTPException(413, { message: 'Files can be up to 30 MB together' })
+  },
+})
 const emptyChat: AssistantChat = { entries: [], questions: [], isUnfinished: false }
 
 function describeError(error: unknown) {
@@ -47,6 +56,17 @@ async function readChat({ database, environment }: Services, person: Person) {
   const { asksFirst } = await readChoices(database, person)
   const { messages } = chat
   return describeChat({ database, organizationId, messages, tools, asksFirst }).finally(tools.close)
+}
+
+async function dropChat(services: Services, person: Person) {
+  const { database, environment } = services
+  const [chat, key] = await Promise.all([
+    loadChat(database, person),
+    findAssistantKey(services, person),
+  ])
+  await removeChat(database, person)
+  const access = key && { apiKey: key.secret, baseURL: environment.CLAUDE_API_URL }
+  if (chat && access) await closeFiles(access, chat.messages)
 }
 
 export function createAssistantRoutes(services: Services) {
@@ -91,31 +111,38 @@ export function createAssistantRoutes(services: Services) {
       context.json(await readChat(services, context.var.person)),
     )
     .delete(`${path}/chat`, signedIn, asMember, async (context) => {
-      await removeChat(database, context.var.person)
+      await dropChat(services, context.var.person)
       return context.json(emptyChat)
     })
-    .post(`${path}/chat`, signedIn, asMember, zValidator('json', takeTurnInput), (context) => {
-      const { person } = context.var
-      const input = context.req.valid('json')
-      return openStream(context, async (stream) => {
-        const stopped = new AbortController()
-        const send = (news: TurnNews) => stream.writeSSE({ data: JSON.stringify(news) })
-        const alive = setInterval(
-          () => void stream.writeSSE({ event: 'heartbeat', data: '' }),
-          aliveMilliseconds,
-        )
-        stream.onAbort(() => stopped.abort())
-        try {
-          await keyInUse.run({ organizationId: person.organizationId }, () =>
-            appName.run('Ply agent', () =>
-              runTurn({ services, person, input, signal: stopped.signal, send }),
-            ),
+    .post(
+      `${path}/chat`,
+      signedIn,
+      asMember,
+      refuseLarge,
+      zValidator('json', takeTurnInput),
+      (context) => {
+        const { person } = context.var
+        const input = context.req.valid('json')
+        return openStream(context, async (stream) => {
+          const stopped = new AbortController()
+          const send = (news: TurnNews) => stream.writeSSE({ data: JSON.stringify(news) })
+          const alive = setInterval(
+            () => void stream.writeSSE({ event: 'heartbeat', data: '' }),
+            aliveMilliseconds,
           )
-        } catch (error) {
-          if (!stopped.signal.aborted) await send({ error: describeError(error) })
-        } finally {
-          clearInterval(alive)
-        }
-      })
-    })
+          stream.onAbort(() => stopped.abort())
+          try {
+            await keyInUse.run({ organizationId: person.organizationId }, () =>
+              appName.run('Ply agent', () =>
+                runTurn({ services, person, input, signal: stopped.signal, send }),
+              ),
+            )
+          } catch (error) {
+            if (!stopped.signal.aborted) await send({ error: describeError(error) })
+          } finally {
+            clearInterval(alive)
+          }
+        })
+      },
+    )
 }

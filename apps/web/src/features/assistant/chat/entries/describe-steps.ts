@@ -4,6 +4,7 @@ const maxNamed = 4
 
 const phrases: Record<string, (about: string) => string> = {
   search: (about) => `looked for “${about}”`,
+  open_files: () => 'opened the files',
   read_workspace: () => 'looked at the workspace',
   list_my_moves: () => 'looked at your moves',
   list_my_mentions: () => 'looked at your mentions',

@@ -38,6 +38,7 @@ export function PageRow(props: PageRowProps) {
     <div
       ref={ref}
       data-page={page.id}
+      data-glide
       className={`group/page relative rounded-lg transition-[opacity,background-color] ${tools} ${isDragSource ? 'opacity-30' : ''} ${isOver && !drop.edge ? 'bg-ink/16' : ''}`}
     >
       <SidebarLink

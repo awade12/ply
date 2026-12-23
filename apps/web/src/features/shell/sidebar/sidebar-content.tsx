@@ -42,13 +42,14 @@ export function SidebarContent({ workspace, onLeave }: SidebarContentProps) {
         to="/$workspace/settings/workspace"
         params={params}
         title="Workspace settings"
+        data-glide
         onClick={onLeave}
-        className="flex h-9 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-sm font-semibold transition-colors hover:bg-ink/8"
+        className="flex h-9 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-sm font-semibold"
       >
         <WorkspaceLogo workspace={workspace} />
         <span className="min-w-0 flex-1 truncate">{workspace.name}</span>
       </Link>
-      <div className="mt-6 flex shrink-0 flex-col gap-0.5 [&>a]:text-ink [&>a:hover]:bg-ink/8 [&>a[aria-current=page]]:bg-ink/12 [&>a>span:first-child]:text-ink-soft">
+      <div className="mt-6 flex shrink-0 flex-col gap-0.5 [&>a]:text-ink [&>a[aria-current=page]]:bg-ink/12 [&>a>span:first-child]:text-ink-soft">
         <SidebarLink
           mark={<Icon name="arrow" />}
           to="/$workspace/your-move"

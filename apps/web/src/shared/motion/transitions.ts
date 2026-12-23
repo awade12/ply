@@ -19,3 +19,5 @@ export const rise: Variants = {
   hidden: { opacity: 0, y: 10, filter: 'blur(4px)' },
   shown: { opacity: 1, y: 0, filter: 'blur(0px)', transition: gentle },
 }
+
+export const glide = { type: 'spring', visualDuration: 0.2, bounce: 0.08 } as const

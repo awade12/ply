@@ -35,7 +35,10 @@ export function ProjectGroup(props: ProjectGroupProps) {
         onPlace={(placed) => layout.place([...placed, ...rest])}
       >
         {({ id, name, color }) => (
-          <div className="group/place relative hover:[&>a]:pr-9 pointer-coarse:[&>a]:pr-9">
+          <div
+            data-glide
+            className="group/place relative hover:[&>a]:pr-9 pointer-coarse:[&>a]:pr-9"
+          >
             <SidebarLink
               mark={<ProjectMark color={color} />}
               to="/$workspace/projects/$project"
@@ -53,9 +56,10 @@ export function ProjectGroup(props: ProjectGroupProps) {
       {extraCount > 0 && (
         <button
           type="button"
+          data-glide
           aria-expanded={isLong}
           onClick={() => setIsLong(!isLong)}
-          className="flex h-8 w-full items-center rounded-lg pl-10 font-normal text-ink-muted transition-colors hover:bg-selected hover:text-ink"
+          className="flex h-8 w-full items-center rounded-lg pl-10 font-normal text-ink-muted transition-colors hover:text-ink"
         >
           {isLong ? 'Show less' : `${extraCount} more`}
         </button>

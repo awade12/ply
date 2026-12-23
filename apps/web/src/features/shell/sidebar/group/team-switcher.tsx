@@ -48,8 +48,9 @@ export function TeamSwitcher({ team, workspace, onLeave }: TeamSwitcherProps) {
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger
+        data-glide
         aria-label={`${team.name}, switch team`}
-        className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-semibold transition-colors hover:bg-selected data-popup-open:bg-selected"
+        className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-semibold transition-colors data-popup-open:bg-selected"
       >
         <TeamAvatar id={team.id} teams={workspace.teams} className="size-5" />
         <span className="min-w-0 flex-1 truncate">{team.name}</span>

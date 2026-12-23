@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useScroll } from 'motion/react'
 import { Suspense, useRef, useState } from 'react'
+import { BoardScreen } from '../../board/board-screen.tsx'
 import { DeletedDocs } from '../../document/deleted/deleted-docs.tsx'
 import { deletedDocumentsQuery, documentsQuery } from '../../document/documents-query.ts'
 import { DocumentEditor } from '../../document/editor/document-editor.tsx'
@@ -24,6 +25,7 @@ export function NotesScreen({ context, documentId, view }: NotesScreenProps) {
   const { data: deleted } = useSuspenseQuery(deletedDocumentsQuery(place))
   const pages = usePages(workspace)
   const [statusSlot, setStatusSlot] = useState<Element | null>(null)
+  const [titleSlot, setTitleSlot] = useState<Element | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const { scrollY } = useScroll({ container: scroller })
   const page = view === 'deleted' ? undefined : findOpen(documents, documentId)
@@ -32,9 +34,15 @@ export function NotesScreen({ context, documentId, view }: NotesScreenProps) {
     <AppShell
       isSeamless
       workspace={workspace}
-      cover={<PageCover page={view ? undefined : page} scrolled={scrollY} />}
+      cover={<PageCover page={view || page?.isBoard ? undefined : page} scrolled={scrollY} />}
       header={
-        <PageBar page={page} pages={pages} workspace={workspace} onStatusSlot={setStatusSlot} />
+        <PageBar
+          page={page}
+          pages={pages}
+          workspace={workspace}
+          onStatusSlot={setStatusSlot}
+          onTitleSlot={setTitleSlot}
+        />
       }
     >
       <div ref={scroller} className="relative h-full scroll-fade overflow-y-auto">
@@ -43,7 +51,15 @@ export function NotesScreen({ context, documentId, view }: NotesScreenProps) {
         {page && view === 'history' && (
           <HistoryScreen key={page.id} documentId={page.id} projectId={null} context={context} />
         )}
-        {page && !view && (
+        {page?.isBoard && !view && (
+          <BoardScreen
+            key={page.id}
+            documentId={page.id}
+            context={context}
+            slots={{ status: statusSlot, title: titleSlot }}
+          />
+        )}
+        {page && !page.isBoard && !view && (
           <Suspense>
             <DocumentEditor
               key={page.id}

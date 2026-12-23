@@ -26,6 +26,11 @@ export const summaryShape = z
     projectId: id.nullable().describe('Null for a note that belongs to the whole workspace'),
     title: z.string(),
     kind: z.enum(documentKinds),
+    isBoard: z
+      .boolean()
+      .describe(
+        'Whether people draw on it. The text of a board is the words on it, and can’t be sent',
+      ),
     isPinned: z.boolean(),
     parentId,
     icon,

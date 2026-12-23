@@ -13,7 +13,7 @@ type SaverOptions = {
 
 const pauseMilliseconds = 700
 const retryMilliseconds = 5000
-const conflictStatus = 409
+const conflictStatuses = [409, 423]
 
 export function createDocumentSaver({ version, send, onSaved }: SaverOptions) {
   const listeners = new Set<() => void>()
@@ -40,7 +40,7 @@ export function createDocumentSaver({ version, send, onSaved }: SaverOptions) {
       setState(pending ? 'saving' : 'saved')
     } catch (error) {
       pending ??= draft
-      const isConflict = error instanceof ApiError && error.status === conflictStatus
+      const isConflict = error instanceof ApiError && conflictStatuses.includes(error.status)
       setState(isConflict ? 'conflict' : 'failed')
       if (!isConflict) timer = setTimeout(flush, retryMilliseconds)
       return

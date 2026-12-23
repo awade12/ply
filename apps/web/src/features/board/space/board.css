@@ -1,0 +1,17 @@
+/* Hides Excalidraw's own tools, menus and windows, because boards bring their own. */
+.board .excalidraw {
+  --color-selection: var(--color-ink);
+  background: transparent;
+  outline: none;
+}
+
+.board .excalidraw.excalidraw .layer-ui__wrapper,
+.board .excalidraw.excalidraw .App-bottom-bar,
+.board .excalidraw.excalidraw .App-top-bar,
+.board .excalidraw.excalidraw .context-menu-popover,
+.board .excalidraw.excalidraw .excalidraw-contextMenuContainer,
+.board .excalidraw.excalidraw .excalidraw-textEditorContainer:empty,
+.board .excalidraw.excalidraw .sidebar,
+body > .excalidraw.excalidraw-modal-container {
+  display: none;
+}

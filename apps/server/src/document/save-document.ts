@@ -4,6 +4,7 @@ import { and, type Database, document, eq, type Transaction } from '@tracker/dat
 import { HTTPException } from 'hono/http-exception'
 import { requireDocument } from '../account/access.ts'
 import { announceChange } from '../live/record-event.ts'
+import { takeTurn } from './board/turn.ts'
 import { readEventPlace } from './document-place.ts'
 import { keepVersion } from './history/keep-version.ts'
 
@@ -15,6 +16,12 @@ export function saveDocument(
 ) {
   return database.transaction(async (transaction) => {
     const { document: before } = await requireDocument(transaction, documentId, actorId)
+    if ((content.type === 'board') !== before.isBoard) {
+      throw new HTTPException(422, {
+        message: 'A page can’t turn into a board, or a board into a page',
+      })
+    }
+    if (before.isBoard) await takeTurn(transaction, before, actorId)
     const [saved] = await transaction
       .update(document)
       .set({ title, content, version: version + 1, editorId: actorId, updatedAt: new Date() })

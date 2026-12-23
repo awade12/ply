@@ -1,6 +1,5 @@
 import { useMatch } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { useLayout } from '../../shell/sidebar/arrange/use-layout.ts'
 import { SidebarLink } from '../../shell/sidebar/sidebar-item.tsx'
@@ -12,6 +11,7 @@ import { useEscape, useWayBack } from '../data/way-back.ts'
 import { PageTree } from '../tree/page-tree.tsx'
 import { FavoritePages } from './favorite-pages.tsx'
 import { FoundNotes } from './found-notes.tsx'
+import { NewMenu } from './new-menu.tsx'
 
 type NotesSidebarProps = { workspace: Workspace; onLeave: () => void }
 
@@ -41,17 +41,7 @@ export function NotesSidebar({ workspace, onLeave }: NotesSidebarProps) {
           <Icon name="back" />
           Notes
         </button>
-        <Button
-          look="bare"
-          size="icon"
-          aria-label="New note"
-          title="New note"
-          disabled={pages.isCreating}
-          onClick={() => pages.create(null)}
-          className="mr-1 text-ink! hover:bg-ink/10!"
-        >
-          <Icon name="plus" />
-        </Button>
+        <NewMenu pages={pages} />
       </div>
       <label className="mt-1 flex h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 transition-colors focus-within:bg-ink/10 hover:bg-ink/8">
         <span className="grid size-5 place-items-center text-ink-soft">

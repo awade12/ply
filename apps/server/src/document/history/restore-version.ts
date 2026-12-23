@@ -1,6 +1,7 @@
 import { type Database, document, eq, sql } from '@tracker/database'
 import { requireDocument } from '../../account/access.ts'
 import { announceChange } from '../../live/record-event.ts'
+import { takeTurn } from '../board/turn.ts'
 import { readEventPlace } from '../document-place.ts'
 import { keepVersion } from './keep-version.ts'
 import { loadVersion } from './read-versions.ts'
@@ -18,6 +19,7 @@ export function restoreVersion(
       .where(eq(document.id, documentId))
       .for('update')
     const { document: before } = await requireDocument(transaction, documentId, actorId)
+    if (before.isBoard) await takeTurn(transaction, before, actorId)
     const { title, content } = await loadVersion(transaction, documentId, versionId)
     const restored = { title, content, editorId: actorId }
     await transaction

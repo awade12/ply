@@ -35,6 +35,10 @@ export function PageOptions({ page, pages, workspace }: PageOptionsProps) {
             <Icon name="plus" />
             New page inside
           </Menu.Item>
+          <Menu.Item className={menuRow} onClick={() => pages.create(page.id, true)}>
+            <Icon name="plus" />
+            New board inside
+          </Menu.Item>
           <Menu.Item
             className={menuRow}
             onClick={() => navigate({ to: '.', search: { doc: page.id, view: 'history' } })}
@@ -42,14 +46,16 @@ export function PageOptions({ page, pages, workspace }: PageOptionsProps) {
             <Icon name="cycle" />
             History
           </Menu.Item>
-          <Menu.Item
-            className={menuRow}
-            onClick={() => pages.change(page.id, { kind: isDecision ? 'note' : 'decision' })}
-          >
-            <Icon name={isDecision ? 'document' : 'decision'} />
-            {isDecision ? 'Mark as note' : 'Mark as decision'}
-          </Menu.Item>
-          {places.length > 0 && (
+          {!page.isBoard && (
+            <Menu.Item
+              className={menuRow}
+              onClick={() => pages.change(page.id, { kind: isDecision ? 'note' : 'decision' })}
+            >
+              <Icon name={isDecision ? 'document' : 'decision'} />
+              {isDecision ? 'Mark as note' : 'Mark as decision'}
+            </Menu.Item>
+          )}
+          {!page.isBoard && places.length > 0 && (
             <Menu.SubmenuRoot>
               <Menu.SubmenuTrigger className={menuRow}>
                 <Icon name="project" />

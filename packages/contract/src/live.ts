@@ -40,6 +40,7 @@ export const eventKinds = [
   'document-edited',
   'document-deleted',
   'document-restored',
+  'board-turn',
 ] as const
 
 export type EventKind = (typeof eventKinds)[number]

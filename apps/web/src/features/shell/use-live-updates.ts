@@ -30,6 +30,7 @@ export function useLiveUpdates(organizationId: string) {
       else if (kind === 'issue-suggested') reload(['unsorted'])
       else if (kind === 'recap-written') reload(['recap'])
       else if (kind.startsWith('document-')) reload(['documents'], ['document'])
+      else if (kind === 'board-turn') reload(['turn'])
       else if (kind.startsWith('project-')) reload(['projects'])
       else {
         reload(['issues'], ['issue'], ['moves'], ['cycles'], ['projects'])

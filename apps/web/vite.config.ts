@@ -3,6 +3,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { appVersion } from './plugins/app-version.ts'
+import { boardFonts } from './plugins/board-fonts.ts'
 import { guideFiles } from './plugins/guide-files.ts'
 import { licences } from './plugins/licences.ts'
 
@@ -16,6 +17,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     guideFiles(),
+    boardFonts(),
     licences(),
     appVersion(),
   ],

@@ -40,6 +40,28 @@ Drag a page to move it. Drop it on another page to put it inside, or between two
 
 New pages get an icon. Choose the large icon above the title to pick another. The cover takes its colors from the icon, or you can use your own picture, or none.
 
+## Draw on a board
+
+Choose `+` at the top of the sidebar, then Board. A board is a page you draw on, and it sits between your other pages. It saves as you go.
+
+| Tool        | What it does                                          | Key |
+| ----------- | ----------------------------------------------------- | --- |
+| Select      | Picks things, to move, resize, recolor or delete      | `V` |
+| Move around | Drags the whole board                                 | `H` |
+| Sticky note | Puts a note where you click, ready to write on        | `N` |
+| Shape       | Draws a box, circle or diamond. `Enter` writes inside | `R` |
+| Arrow       | Connects things, and stays connected when they move   | `A` |
+| Draw        | Draws by hand                                         | `P` |
+| Text        | Writes anywhere                                       | `T` |
+| Picture     | Adds a picture. You can also paste one                | `9` |
+| Rub out     | Removes what you drag over                            | `E` |
+
+Choose the percentage in the corner to see the whole board. On a phone you can move around, add sticky notes and draw, and pinch to zoom.
+
+One person draws at a time. It becomes your turn when you change something, and everyone else sees your changes as they're saved. When it's someone else's turn, choose Ask for a turn, and they can pass it on. A turn ends by itself after a minute without changes.
+
+Boards stay in Notes, so they can't move into a project.
+
 ## Docs in a project
 
 A project's docs are one list, with the last changed first. Pin the ones people need most, or hide the list when you want the whole page to write on.

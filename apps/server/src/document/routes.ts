@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { requireDocument } from '../account/access.ts'
 import { requireUser } from '../account/session.ts'
 import type { Services } from '../services.ts'
+import { createTurnRoutes } from './board/routes.ts'
 import { arrangeDocument, createDocument, deleteDocument } from './change-document.ts'
 import { createDeletedRoutes } from './deleted/routes.ts'
 import { requirePlace } from './document-place.ts'
@@ -80,6 +81,7 @@ export function createDocumentRoutes(services: Services) {
       await deleteDocument(database, context.var.user.id, documentId)
       return context.json({ deleted: true })
     })
+    .route('/', createTurnRoutes(services))
     .route('/', createHistoryRoutes(services))
     .route('/', createDeletedRoutes(services))
     .route('/', createImageRoutes(services))

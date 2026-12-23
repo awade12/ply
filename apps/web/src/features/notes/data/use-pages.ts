@@ -13,6 +13,8 @@ import {
 import type { Workspace } from '../../team/workspace-queries.ts'
 import { listInside, type Page, type PagePlace, putInPlace } from './page-tree.ts'
 
+type NewPage = { parentId: string | null; isBoard: boolean }
+
 const none: Page[] = []
 
 export const useOpenNote = () =>
@@ -35,7 +37,7 @@ export function usePages(workspace: Workspace) {
   })
 
   const create = useMutation({
-    mutationFn: (parentId: string | null) => createDocument(place, { parentId }),
+    mutationFn: (input: NewPage) => createDocument(place, input),
     onSuccess: ({ id }) => open(id),
   })
 
@@ -73,7 +75,7 @@ export function usePages(workspace: Workspace) {
     pages,
     error: change.error ?? create.error ?? remove.error,
     isCreating: create.isPending,
-    create: (parentId: string | null) => create.mutate(parentId),
+    create: (parentId: string | null, isBoard = false) => create.mutate({ parentId, isBoard }),
     remove: (page: Page) => remove.mutate(page),
     place(id: string, chosen: PagePlace) {
       show((current) => putInPlace(current, id, chosen))

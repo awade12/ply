@@ -2,6 +2,7 @@
 import type { ArrangeDocumentInput } from '@tracker/contract'
 import { and, document, eq, image, inArray, isNull, type Transaction } from '@tracker/database'
 import { notFound } from '../../account/access.ts'
+import { requireNoBoards } from '../board/refuse-boards.ts'
 import { requirePlace } from '../document-place.ts'
 import { bringImages } from '../image/bring-images.ts'
 import { pickIcon } from './pick-icon.ts'
@@ -31,8 +32,9 @@ export async function movePage(
     const chosen = projectId ? { projectId } : { organizationId }
     const place = await requirePlace(transaction, chosen, actorId)
     if (place.organizationId !== organizationId) throw notFound()
-    if (page.projectId) await bringImages(transaction, id, page.projectId)
     const moved = [id, ...(await listInside(transaction, id))]
+    if (projectId) await requireNoBoards(transaction, moved)
+    if (page.projectId) await bringImages(transaction, id, page.projectId)
     await transaction
       .update(document)
       .set({ projectId, parentId: null })

@@ -1,6 +1,6 @@
 // A person can belong to several workspaces, but each connection only reaches one.
 import type { JSONContent } from '@tiptap/core'
-import type { DocumentKind, PageIcon } from '@tracker/contract'
+import { boardContent, type DocumentKind, listBoardWords, type PageIcon } from '@tracker/contract'
 import {
   type Database,
   type document,
@@ -41,15 +41,16 @@ async function nameIssues(reader: Database | Transaction, content: JSONContent) 
 
 type DocRow = Pick<
   typeof document.$inferSelect,
-  'id' | 'title' | 'kind' | 'isPinned' | 'updatedAt' | 'parentId' | 'icon'
+  'id' | 'title' | 'kind' | 'isBoard' | 'isPinned' | 'updatedAt' | 'parentId' | 'icon'
 >
 
 export const summarizeDoc = ({ id, ...row }: DocRow) => {
-  const { title, kind, isPinned, updatedAt, parentId, icon } = row
+  const { title, kind, isBoard, isPinned, updatedAt, parentId, icon } = row
   return {
     doc: id,
     title,
     kind,
+    isBoard: isBoard || undefined,
     isPinned,
     updatedAt,
     inside: parentId ?? undefined,
@@ -65,6 +66,10 @@ export async function requireOwnDoc(reader: Database | Transaction, actor: Actor
 
 export async function readDoc(reader: Database | Transaction, actor: Actor, docId: string) {
   const { document, project } = await requireOwnDoc(reader, actor, docId)
+  if (document.isBoard) {
+    const words = listBoardWords(document.content).join('\n\n')
+    return { document, project, names: new Map<string, string>(), text: words }
+  }
   const names = await nameIssues(reader, document.content)
   const named = changeBlocks(document.content, (block) => {
     if (block.type !== 'issueBlock') return block
@@ -122,7 +127,11 @@ export function startDoc(database: Database, actor: Actor, input: NewDoc) {
   const { projectId, title, text, ...looks } = input
   const chosen = projectId ? { projectId } : { organizationId: actor.organizationId }
   return database.transaction(async (transaction) => {
-    const { id } = await createDocument(transaction, actor.id, chosen, { title, ...looks })
+    const { id } = await createDocument(transaction, actor.id, chosen, {
+      title,
+      isBoard: false,
+      ...looks,
+    })
     const before = { content: { type: 'doc' }, names: new Map<string, string>(), projectId }
     const content = await buildContent(transaction, actor, text, before)
     const { version } = await saveDocument(transaction, actor.id, id, {
@@ -147,9 +156,13 @@ export function editDoc(
     const before = { content: document.content, names, projectId: document.projectId }
     const next = `${text ?? current}${addToEnd ? `\n\n${addToEnd}` : ''}`
     const isTextChanged = text !== undefined || addToEnd !== undefined
-    const content = isTextChanged
-      ? await buildContent(transaction, actor, next, before)
+    if (document.isBoard && isTextChanged) {
+      throw refuse('Boards can only be drawn on in Ply. You can change the title')
+    }
+    const kept = document.isBoard
+      ? boardContent.parse(document.content)
       : { ...document.content, type: 'doc' as const }
+    const content = isTextChanged ? await buildContent(transaction, actor, next, before) : kept
     const saved = await saveDocument(transaction, actor.id, docId, {
       title: title ?? document.title,
       content,

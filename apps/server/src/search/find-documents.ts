@@ -1,5 +1,5 @@
 // The database finds docs by their joined-up text, then the first matching line is picked here.
-import type { SearchPlace } from '@tracker/contract'
+import { listBoardWords, type SearchPlace } from '@tracker/contract'
 import { and, type Database, desc, document, eq, isNull, project, sql } from '@tracker/database'
 import { z } from 'zod'
 import { hasEveryWord } from './match-words.ts'
@@ -34,7 +34,7 @@ function shortenLine(line: string, words: string[]) {
 function findLine(content: unknown, words: string[]) {
   const countWords = (line: string) =>
     words.filter((word) => line.toLowerCase().includes(word.toLowerCase())).length
-  const [best] = readLines(content)
+  const [best] = [...readLines(content), ...listBoardWords(content)]
     .map((line) => ({ line, count: countWords(line) }))
     .filter(({ count }) => count > 0)
     .sort((one, other) => other.count - one.count)
@@ -54,6 +54,7 @@ export async function findDocuments(
       projectId: document.projectId,
       title: document.title,
       kind: document.kind,
+      isBoard: document.isBoard,
       icon: document.icon,
       content: document.content,
     })

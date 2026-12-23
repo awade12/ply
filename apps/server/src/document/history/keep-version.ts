@@ -14,7 +14,7 @@ const maxVersions = 100
 
 type Text = Pick<typeof document.$inferSelect, 'title' | 'content' | 'editorId'>
 type DocumentBefore = Text & Pick<typeof document.$inferSelect, 'id' | 'createdAt' | 'updatedAt'>
-type KeepOptions = { isSeparate?: boolean }
+export type KeepOptions = { isSeparate?: boolean }
 
 export async function keepVersion(
   transaction: Transaction,

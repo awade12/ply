@@ -1,12 +1,12 @@
 import { documentKinds } from '@tracker/contract'
 import { z } from 'zod'
-import { arrangeDocument, deleteDocument } from '../../document/change-document.ts'
-import { listDeletedDocuments } from '../../document/deleted/restore-document.ts'
-import { restoreDoc } from '../docs/restore-doc.ts'
-import { requireOwnDoc } from '../docs/write-doc.ts'
-import { findByName } from '../place/find-by-name.ts'
+import { arrangeDocument, deleteDocument } from '../../../document/change-document.ts'
+import { listDeletedDocuments } from '../../../document/deleted/restore-document.ts'
+import { restoreDoc } from '../../docs/restore-doc.ts'
+import { requireOwnDoc } from '../../docs/write-doc.ts'
+import { findByName } from '../../place/find-by-name.ts'
+import { answer, changes, name, reads, removes, type ToolKit } from '../tool-kit.ts'
 import { docId, icon } from './doc-tools.ts'
-import { answer, changes, name, reads, removes, type ToolKit } from './tool-kit.ts'
 
 export function addArrangeTools({ server, database, actor, loadPlace }: ToolKit) {
   server.registerTool(

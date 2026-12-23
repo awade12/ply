@@ -6,13 +6,14 @@ import { requireDocument } from '../account/access.ts'
 import { announceChange } from '../live/record-event.ts'
 import { takeTurn } from './board/turn.ts'
 import { readEventPlace } from './document-place.ts'
-import { keepVersion } from './history/keep-version.ts'
+import { type KeepOptions, keepVersion } from './history/keep-version.ts'
 
 export function saveDocument(
   database: Database | Transaction,
   actorId: string,
   documentId: string,
   { title, content, version }: SaveDocumentInput,
+  options?: KeepOptions,
 ) {
   return database.transaction(async (transaction) => {
     const { document: before } = await requireDocument(transaction, documentId, actorId)
@@ -29,7 +30,7 @@ export function saveDocument(
       .returning({ version: document.version })
     if (!saved) throw new HTTPException(409, { message: 'Someone else changed this doc' })
 
-    await keepVersion(transaction, before, { title, content, editorId: actorId })
+    await keepVersion(transaction, before, { title, content, editorId: actorId }, options)
     await announceChange(transaction, { ...readEventPlace(before), kind: 'document-edited' })
     return saved
   })

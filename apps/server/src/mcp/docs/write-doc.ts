@@ -157,7 +157,7 @@ export function editDoc(
     const next = `${text ?? current}${addToEnd ? `\n\n${addToEnd}` : ''}`
     const isTextChanged = text !== undefined || addToEnd !== undefined
     if (document.isBoard && isTextChanged) {
-      throw refuse('Boards can only be drawn on in Ply. You can change the title')
+      throw refuse('This is a board. Use draw_on_board to change what is on it')
     }
     const kept = document.isBoard
       ? boardContent.parse(document.content)

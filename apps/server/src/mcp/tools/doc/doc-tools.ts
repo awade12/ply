@@ -1,14 +1,15 @@
-import { documentKinds, type ImageType, pageIcons } from '@tracker/contract'
+import { boardContent, documentKinds, type ImageType, pageIcons } from '@tracker/contract'
 import { z } from 'zod'
-import { notFound, requireImage } from '../../account/access.ts'
-import { listDocuments } from '../../document/list-documents.ts'
-import { findDocuments } from '../../search/find-documents.ts'
-import { findIssues } from '../../search/find-issues.ts'
-import { splitWords } from '../../search/match-words.ts'
-import { editDoc, readDoc, startDoc, summarizeDoc } from '../docs/write-doc.ts'
-import { summarizeIssue } from '../place/describe-issue.ts'
-import { findByName, refuse } from '../place/find-by-name.ts'
-import { answer, answerWith, changes, name, reads, type ToolKit } from './tool-kit.ts'
+import { notFound, requireImage } from '../../../account/access.ts'
+import { listDocuments } from '../../../document/list-documents.ts'
+import { findDocuments } from '../../../search/find-documents.ts'
+import { findIssues } from '../../../search/find-issues.ts'
+import { splitWords } from '../../../search/match-words.ts'
+import { describeBoard } from '../../board/describe-board.ts'
+import { editDoc, readDoc, startDoc, summarizeDoc } from '../../docs/write-doc.ts'
+import { summarizeIssue } from '../../place/describe-issue.ts'
+import { findByName, refuse } from '../../place/find-by-name.ts'
+import { answer, answerWith, changes, name, reads, type ToolKit } from '../tool-kit.ts'
 
 export const docId = z.uuid().describe('The id of the doc, from read_project, list_notes or search')
 export const icon = z
@@ -77,7 +78,7 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
     {
       title: 'Read a doc',
       description:
-        'The text of a doc as Markdown, and the version you need to change it. A board gives the words on it, and people draw on it in Ply.',
+        'The text of a doc as Markdown, and the version you need to change it. A board gives everything on it instead: where each thing is, what the arrows connect, and which things sit close together. x goes right and y goes down.',
       inputSchema: z.object({ doc: docId }),
       annotations: reads,
     },
@@ -104,6 +105,10 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
           inside: parentId,
           icon: chosen,
           hasCover: project ? undefined : hasCover,
+        }
+        if (isBoard) {
+          const board = describeBoard(boardContent.parse(document.content))
+          return { doc, version, ...facts, ...board }
         }
         return { doc, version, ...facts, text: found }
       }),

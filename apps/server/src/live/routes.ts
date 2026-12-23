@@ -1,9 +1,8 @@
-// nginx holds responses back unless it's told not to, which would stop live updates.
 import { Hono } from 'hono'
-import { streamSSE } from 'hono/streaming'
 import { isMember, requireMember } from '../account/access.ts'
 import { requireUser } from '../account/session.ts'
 import type { Services } from '../services.ts'
+import { openStream } from './open-stream.ts'
 
 const heartbeatMilliseconds = 25_000
 
@@ -13,8 +12,7 @@ export function createLiveRoutes(services: Services) {
     const userId = context.var.user.id
     await requireMember(services.database, organizationId, userId)
 
-    context.header('X-Accel-Buffering', 'no')
-    return streamSSE(context, async (stream) => {
+    return openStream(context, async (stream) => {
       const unsubscribe = services.feed.subscribe(organizationId, (event) => {
         void stream.writeSSE({ data: JSON.stringify(event) })
       })

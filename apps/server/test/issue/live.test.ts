@@ -12,6 +12,7 @@ it('tells open browsers when an issue is created', async () => {
   const { organizationId, team } = await app.createWorkspace(cookie)
 
   const response = await app.send(`/api/live/${organizationId}`, undefined, cookie)
+  expect(response.headers.get('content-encoding')).toBe('identity')
   const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader()
   if (!reader) throw new Error('No live stream')
   await reader.read()

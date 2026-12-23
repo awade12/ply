@@ -72,6 +72,33 @@ it('lets only owners and admins make a roadmap public, and anyone make it privat
   expect((await readAsStranger()).status).toBe(404)
 })
 
+it('gives every public roadmap a short link of its own', async () => {
+  const fresh = crypto.randomUUID().slice(0, 8)
+  const [plain, renamed] = [`riders-${fresh}`, `bikes-${fresh}`]
+  const mine = await startRoadmap()
+  const theirs = await startRoadmap()
+  const open = async (name: string) => (await app.send(`/api/roadmaps/${name}`)).status
+  const readName = async ({ send, team }: typeof mine) => {
+    const { body } = await send('/workspaces')
+    return body[0].teams.find(({ id }: { id: string }) => id === team.id).roadmapName as string
+  }
+  await mine.changeTeam({ name: `Riders ${fresh}!`, isRoadmapPublic: true })
+  await theirs.changeTeam({ name: `Riders ${fresh}`, isRoadmapPublic: true })
+  expect(await readName(mine)).toBe(plain)
+  expect(await readName(theirs)).toMatch(new RegExp(`^${plain}-.{5}$`))
+  expect(await open(plain.toUpperCase())).toBe(200)
+
+  expect((await theirs.changeTeam({ roadmapName: plain })).status).toBe(409)
+  expect((await theirs.changeTeam({ roadmapName: 'no spaces' })).status).toBe(400)
+  const member = await mine.addPerson('Theo')
+  expect((await mine.changeTeam({ roadmapName: renamed }, member.cookie)).status).toBe(403)
+  expect((await mine.changeTeam({ roadmapName: renamed })).status).toBe(200)
+  expect([await open(renamed), await open(plain)]).toEqual([200, 404])
+
+  await mine.changeTeam({ isRoadmapPublic: false })
+  expect(await open(renamed)).toBe(404)
+})
+
 it('writes a roadmap change down once', async () => {
   const { createIssue, change, readIssue } = await startRoadmap()
   const made = await createIssue({ title: 'Book ahead' })

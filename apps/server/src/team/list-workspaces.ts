@@ -46,6 +46,7 @@ export async function listWorkspaces(database: Database, userId: string) {
         hasRecap: team.hasRecap,
         hasRoadmap: team.hasRoadmap,
         isRoadmapPublic: team.isRoadmapPublic,
+        roadmapName: team.roadmapName,
       })
       .from(team)
       .where(inArray(team.organizationId, ids))

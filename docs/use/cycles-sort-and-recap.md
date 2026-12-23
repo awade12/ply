@@ -46,4 +46,6 @@ On an issue you can write a friendlier title and one line for the people who rea
 
 Only your team sees the roadmap at first. An owner or admin can make it public from the button at the top right, and then anyone with the link can read it without an account.
 
+The link is short, like `https://ply.example.com/roadmap/app`. An owner or admin can change the last part in the same menu. The old link stops working then, so share the new one.
+
 The public page shows titles, the lines you wrote and the day something shipped. Descriptions, comments, names and issue numbers are never on it. If you didn't write a friendlier title, people read the issue's own title. Making the page private again, or turning Roadmap off for the team, closes the link.

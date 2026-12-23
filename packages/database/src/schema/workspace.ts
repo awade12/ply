@@ -80,6 +80,7 @@ export const team = pgTable(
     hasRecap: boolean().default(true).notNull(),
     hasRoadmap: boolean().default(true).notNull(),
     isRoadmapPublic: boolean().default(false).notNull(),
+    roadmapName: text().unique(),
     createdAt: moment().defaultNow().notNull(),
   },
   (table) => [unique().on(table.organizationId, table.code)],

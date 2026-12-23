@@ -121,7 +121,8 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
       aria-label="Board"
       className="board relative h-full"
       onKeyDownCapture={(event) => {
-        const isTyping = event.target instanceof HTMLTextAreaElement
+        const isTyping =
+          event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
         const hasCommand = event.metaKey || event.ctrlKey || event.altKey
         if (event.key !== 'n' || isTyping || hasCommand || turn.isWatching) return
         event.stopPropagation()

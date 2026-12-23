@@ -86,7 +86,7 @@ export function useCommandRows(menu: Menu, moveCount: number) {
       title: 'Notes',
       act: goTo.openNotes,
     },
-    ...workspace.teams.flatMap(({ id, code, name, hasCycles, hasSort, hasRecap }) => [
+    ...workspace.teams.flatMap(({ id, code, name, hasCycles, hasSort, hasRecap, hasRoadmap }) => [
       {
         id: `go-issues-${id}`,
         name: `Issues ${name}`,
@@ -128,6 +128,18 @@ export function useCommandRows(menu: Menu, moveCount: number) {
               title: 'Recap',
               end: name,
               act: () => goTo.openTeam(code, 'recap'),
+            },
+          ]
+        : []),
+      ...(hasRoadmap
+        ? [
+            {
+              id: `go-roadmap-${id}`,
+              name: `Roadmap ${name}`,
+              mark: <Icon name="roadmap" className="text-ink-muted" />,
+              title: 'Roadmap',
+              end: name,
+              act: () => goTo.openTeam(code, 'roadmap'),
             },
           ]
         : []),

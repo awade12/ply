@@ -18,7 +18,8 @@ const stuckChoices = [3, 5, 7, 14, null].map((days) => ({
 
 export function TeamPage({ team }: { team: Team }) {
   const change = useChangeTeam(team.id)
-  const { hasCycles, hasSort, hasRecap } = { ...team, ...(change.isPending && change.variables) }
+  const saved = { ...team, ...(change.isPending && change.variables) }
+  const { hasCycles, hasSort, hasRecap, hasRoadmap } = saved
   return (
     <SettingsPage title={team.name} intro="Set this team up the way it works." error={change.error}>
       <SettingRow label="Name">
@@ -68,6 +69,13 @@ export function TeamPage({ team }: { team: Team }) {
           label="Recap"
           isOn={hasRecap}
           onChange={(isOn) => change.mutate({ hasRecap: isOn })}
+        />
+      </SettingRow>
+      <SettingRow label="Roadmap" hint="Show what comes next, to the team or to everyone">
+        <PageSwitch
+          label="Roadmap"
+          isOn={hasRoadmap}
+          onChange={(isOn) => change.mutate({ hasRoadmap: isOn })}
         />
       </SettingRow>
     </SettingsPage>

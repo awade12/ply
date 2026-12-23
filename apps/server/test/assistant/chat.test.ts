@@ -109,6 +109,14 @@ describe('asking the Ply agent', () => {
     expect((await read(issues))[0]).toMatchObject({ title: 'Keep me', status: 'todo' })
   })
 
+  it('asks before it puts something on the roadmap', async () => {
+    const { ask, giveIssue, read, issues } = await startAssistant(app)
+    await giveIssue('Book ahead')
+    claude.willAnswer(use('update_issue', { issue: 'APP-1', isOnRoadmap: true }, 'show'))
+    expect((await ask('Put APP-1 on the roadmap')).chat?.questions).toHaveLength(1)
+    expect((await read(issues))[0]).toMatchObject({ isOnRoadmap: false })
+  })
+
   it('asks before every change when the person wants that', async () => {
     const { ask, answer, change, read, issues } = await startAssistant(app)
     await change('PATCH', '', { asksFirst: true })

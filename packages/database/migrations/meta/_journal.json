@@ -204,6 +204,13 @@
       "when": 1797984129731,
       "tag": "0028_assistant_model",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797989442216,
+      "tag": "0029_roadmap",
+      "breakpoints": true
     }
   ]
 }

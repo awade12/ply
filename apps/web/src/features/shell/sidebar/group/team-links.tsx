@@ -59,6 +59,16 @@ export function TeamLinks({ team, workspace, onLeave }: TeamLinksProps) {
           Recap
         </SidebarLink>
       )}
+      {team.hasRoadmap && (
+        <SidebarLink
+          mark={<Icon name="roadmap" />}
+          to="/$workspace/$team/roadmap"
+          params={params}
+          onClick={onLeave}
+        >
+          Roadmap
+        </SidebarLink>
+      )}
       {workspace.views
         .filter(({ teamId }) => teamId === team.id)
         .map(({ id, name, filters }) => (

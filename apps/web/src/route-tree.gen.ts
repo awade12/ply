@@ -21,6 +21,7 @@ import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsPageRouteImport } from './routes/docs/$page'
 import { Route as SignedInWorkspaceSettingsRouteImport } from './routes/_signed-in/$workspace/settings'
 import { Route as SignedInWorkspaceYourMoveRouteImport } from './routes/_signed-in/$workspace/your-move'
+import { Route as RoadmapWorkspaceTeamRouteImport } from './routes/roadmap/$workspace/$team'
 import { Route as SignedInWorkspaceTeamIndexRouteImport } from './routes/_signed-in/$workspace/$team/index'
 import { Route as SignedInWorkspaceTeamNumberRouteImport } from './routes/_signed-in/$workspace/$team/$number'
 import { Route as SignedInWorkspaceTeamCycleRouteImport } from './routes/_signed-in/$workspace/$team/cycle'
@@ -37,6 +38,7 @@ import { Route as SignedInWorkspaceSettingsLabelsRouteImport } from './routes/_s
 import { Route as SignedInWorkspaceSettingsMembersRouteImport } from './routes/_signed-in/$workspace/settings/members'
 import { Route as SignedInWorkspaceSettingsTemplatesRouteImport } from './routes/_signed-in/$workspace/settings/templates'
 import { Route as SignedInWorkspaceSettingsWorkspaceRouteImport } from './routes/_signed-in/$workspace/settings/workspace'
+import { Route as SignedInWorkspaceTeamRoadmapIndexRouteImport } from './routes/_signed-in/$workspace/$team/roadmap/index'
 import { Route as SignedInWorkspaceProjectsProjectIndexRouteImport } from './routes/_signed-in/$workspace/projects/$project/index'
 import { Route as SignedInWorkspaceProjectsProjectDocsRouteImport } from './routes/_signed-in/$workspace/projects/$project/docs'
 import { Route as SignedInWorkspaceProjectsProjectIssuesRouteImport } from './routes/_signed-in/$workspace/projects/$project/issues'
@@ -106,6 +108,11 @@ const SignedInWorkspaceYourMoveRoute =
     path: '/your-move',
     getParentRoute: () => SignedInWorkspaceRoute,
   } as any)
+const RoadmapWorkspaceTeamRoute = RoadmapWorkspaceTeamRouteImport.update({
+  id: '/roadmap/$workspace/$team',
+  path: '/roadmap/$workspace/$team',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignedInWorkspaceTeamIndexRoute =
   SignedInWorkspaceTeamIndexRouteImport.update({
     id: '/$team/',
@@ -202,6 +209,12 @@ const SignedInWorkspaceSettingsWorkspaceRoute =
     path: '/workspace',
     getParentRoute: () => SignedInWorkspaceSettingsRoute,
   } as any)
+const SignedInWorkspaceTeamRoadmapIndexRoute =
+  SignedInWorkspaceTeamRoadmapIndexRouteImport.update({
+    id: '/$team/roadmap/',
+    path: '/$team/roadmap/',
+    getParentRoute: () => SignedInWorkspaceRoute,
+  } as any)
 const SignedInWorkspaceProjectsProjectIndexRoute =
   SignedInWorkspaceProjectsProjectIndexRouteImport.update({
     id: '/',
@@ -257,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/docs/': typeof DocsIndexRoute
   '/$workspace/settings': typeof SignedInWorkspaceSettingsRouteWithChildren
   '/$workspace/your-move': typeof SignedInWorkspaceYourMoveRoute
+  '/roadmap/$workspace/$team': typeof RoadmapWorkspaceTeamRoute
   '/$workspace/$team/$number': typeof SignedInWorkspaceTeamNumberRoute
   '/$workspace/$team/cycle': typeof SignedInWorkspaceTeamCycleRoute
   '/$workspace/$team/recap': typeof SignedInWorkspaceTeamRecapRoute
@@ -276,6 +290,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/projects/$project/docs': typeof SignedInWorkspaceProjectsProjectDocsRoute
   '/$workspace/projects/$project/issues': typeof SignedInWorkspaceProjectsProjectIssuesRoute
   '/$workspace/settings/teams/$team': typeof SignedInWorkspaceSettingsTeamsTeamRoute
+  '/$workspace/$team/roadmap/': typeof SignedInWorkspaceTeamRoadmapIndexRoute
   '/$workspace/projects/$project/': typeof SignedInWorkspaceProjectsProjectIndexRoute
   '/$workspace/settings/import/': typeof SignedInWorkspaceSettingsImportIndexRoute
   '/$workspace/settings/ply-agent/': typeof SignedInWorkspaceSettingsPlyAgentIndexRoute
@@ -292,6 +307,7 @@ export interface FileRoutesByTo {
   '/docs/$page': typeof DocsPageRoute
   '/docs': typeof DocsIndexRoute
   '/$workspace/your-move': typeof SignedInWorkspaceYourMoveRoute
+  '/roadmap/$workspace/$team': typeof RoadmapWorkspaceTeamRoute
   '/$workspace/$team/$number': typeof SignedInWorkspaceTeamNumberRoute
   '/$workspace/$team/cycle': typeof SignedInWorkspaceTeamCycleRoute
   '/$workspace/$team/recap': typeof SignedInWorkspaceTeamRecapRoute
@@ -310,6 +326,7 @@ export interface FileRoutesByTo {
   '/$workspace/projects/$project/docs': typeof SignedInWorkspaceProjectsProjectDocsRoute
   '/$workspace/projects/$project/issues': typeof SignedInWorkspaceProjectsProjectIssuesRoute
   '/$workspace/settings/teams/$team': typeof SignedInWorkspaceSettingsTeamsTeamRoute
+  '/$workspace/$team/roadmap': typeof SignedInWorkspaceTeamRoadmapIndexRoute
   '/$workspace/projects/$project': typeof SignedInWorkspaceProjectsProjectIndexRoute
   '/$workspace/settings/import': typeof SignedInWorkspaceSettingsImportIndexRoute
   '/$workspace/settings/ply-agent': typeof SignedInWorkspaceSettingsPlyAgentIndexRoute
@@ -329,6 +346,7 @@ export interface FileRoutesById {
   '/docs/': typeof DocsIndexRoute
   '/_signed-in/$workspace/settings': typeof SignedInWorkspaceSettingsRouteWithChildren
   '/_signed-in/$workspace/your-move': typeof SignedInWorkspaceYourMoveRoute
+  '/roadmap/$workspace/$team': typeof RoadmapWorkspaceTeamRoute
   '/_signed-in/$workspace/$team/$number': typeof SignedInWorkspaceTeamNumberRoute
   '/_signed-in/$workspace/$team/cycle': typeof SignedInWorkspaceTeamCycleRoute
   '/_signed-in/$workspace/$team/recap': typeof SignedInWorkspaceTeamRecapRoute
@@ -348,6 +366,7 @@ export interface FileRoutesById {
   '/_signed-in/$workspace/projects/$project/docs': typeof SignedInWorkspaceProjectsProjectDocsRoute
   '/_signed-in/$workspace/projects/$project/issues': typeof SignedInWorkspaceProjectsProjectIssuesRoute
   '/_signed-in/$workspace/settings/teams/$team': typeof SignedInWorkspaceSettingsTeamsTeamRoute
+  '/_signed-in/$workspace/$team/roadmap/': typeof SignedInWorkspaceTeamRoadmapIndexRoute
   '/_signed-in/$workspace/projects/$project/': typeof SignedInWorkspaceProjectsProjectIndexRoute
   '/_signed-in/$workspace/settings/import/': typeof SignedInWorkspaceSettingsImportIndexRoute
   '/_signed-in/$workspace/settings/ply-agent/': typeof SignedInWorkspaceSettingsPlyAgentIndexRoute
@@ -367,6 +386,7 @@ export interface FileRouteTypes {
     | '/docs/'
     | '/$workspace/settings'
     | '/$workspace/your-move'
+    | '/roadmap/$workspace/$team'
     | '/$workspace/$team/$number'
     | '/$workspace/$team/cycle'
     | '/$workspace/$team/recap'
@@ -386,6 +406,7 @@ export interface FileRouteTypes {
     | '/$workspace/projects/$project/docs'
     | '/$workspace/projects/$project/issues'
     | '/$workspace/settings/teams/$team'
+    | '/$workspace/$team/roadmap/'
     | '/$workspace/projects/$project/'
     | '/$workspace/settings/import/'
     | '/$workspace/settings/ply-agent/'
@@ -402,6 +423,7 @@ export interface FileRouteTypes {
     | '/docs/$page'
     | '/docs'
     | '/$workspace/your-move'
+    | '/roadmap/$workspace/$team'
     | '/$workspace/$team/$number'
     | '/$workspace/$team/cycle'
     | '/$workspace/$team/recap'
@@ -420,6 +442,7 @@ export interface FileRouteTypes {
     | '/$workspace/projects/$project/docs'
     | '/$workspace/projects/$project/issues'
     | '/$workspace/settings/teams/$team'
+    | '/$workspace/$team/roadmap'
     | '/$workspace/projects/$project'
     | '/$workspace/settings/import'
     | '/$workspace/settings/ply-agent'
@@ -438,6 +461,7 @@ export interface FileRouteTypes {
     | '/docs/'
     | '/_signed-in/$workspace/settings'
     | '/_signed-in/$workspace/your-move'
+    | '/roadmap/$workspace/$team'
     | '/_signed-in/$workspace/$team/$number'
     | '/_signed-in/$workspace/$team/cycle'
     | '/_signed-in/$workspace/$team/recap'
@@ -457,6 +481,7 @@ export interface FileRouteTypes {
     | '/_signed-in/$workspace/projects/$project/docs'
     | '/_signed-in/$workspace/projects/$project/issues'
     | '/_signed-in/$workspace/settings/teams/$team'
+    | '/_signed-in/$workspace/$team/roadmap/'
     | '/_signed-in/$workspace/projects/$project/'
     | '/_signed-in/$workspace/settings/import/'
     | '/_signed-in/$workspace/settings/ply-agent/'
@@ -470,6 +495,7 @@ export interface RootRouteChildren {
   SignUpRoute: typeof SignUpRoute
   DocsPageRoute: typeof DocsPageRoute
   DocsIndexRoute: typeof DocsIndexRoute
+  RoadmapWorkspaceTeamRoute: typeof RoadmapWorkspaceTeamRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -557,6 +583,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$workspace/your-move'
       preLoaderRoute: typeof SignedInWorkspaceYourMoveRouteImport
       parentRoute: typeof SignedInWorkspaceRoute
+    }
+    '/roadmap/$workspace/$team': {
+      id: '/roadmap/$workspace/$team'
+      path: '/roadmap/$workspace/$team'
+      fullPath: '/roadmap/$workspace/$team'
+      preLoaderRoute: typeof RoadmapWorkspaceTeamRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_signed-in/$workspace/$team/': {
       id: '/_signed-in/$workspace/$team/'
@@ -669,6 +702,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$workspace/settings/workspace'
       preLoaderRoute: typeof SignedInWorkspaceSettingsWorkspaceRouteImport
       parentRoute: typeof SignedInWorkspaceSettingsRoute
+    }
+    '/_signed-in/$workspace/$team/roadmap/': {
+      id: '/_signed-in/$workspace/$team/roadmap/'
+      path: '/$team/roadmap'
+      fullPath: '/$workspace/$team/roadmap/'
+      preLoaderRoute: typeof SignedInWorkspaceTeamRoadmapIndexRouteImport
+      parentRoute: typeof SignedInWorkspaceRoute
     }
     '/_signed-in/$workspace/projects/$project/': {
       id: '/_signed-in/$workspace/projects/$project/'
@@ -799,6 +839,7 @@ interface SignedInWorkspaceRouteChildren {
   SignedInWorkspaceTeamIndexRoute: typeof SignedInWorkspaceTeamIndexRoute
   SignedInWorkspaceNotesIndexRoute: typeof SignedInWorkspaceNotesIndexRoute
   SignedInWorkspaceProjectsIndexRoute: typeof SignedInWorkspaceProjectsIndexRoute
+  SignedInWorkspaceTeamRoadmapIndexRoute: typeof SignedInWorkspaceTeamRoadmapIndexRoute
 }
 
 const SignedInWorkspaceRouteChildren: SignedInWorkspaceRouteChildren = {
@@ -813,6 +854,8 @@ const SignedInWorkspaceRouteChildren: SignedInWorkspaceRouteChildren = {
   SignedInWorkspaceTeamIndexRoute: SignedInWorkspaceTeamIndexRoute,
   SignedInWorkspaceNotesIndexRoute: SignedInWorkspaceNotesIndexRoute,
   SignedInWorkspaceProjectsIndexRoute: SignedInWorkspaceProjectsIndexRoute,
+  SignedInWorkspaceTeamRoadmapIndexRoute:
+    SignedInWorkspaceTeamRoadmapIndexRoute,
 }
 
 const SignedInWorkspaceRouteWithChildren =
@@ -843,6 +886,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignUpRoute: SignUpRoute,
   DocsPageRoute: DocsPageRoute,
   DocsIndexRoute: DocsIndexRoute,
+  RoadmapWorkspaceTeamRoute: RoadmapWorkspaceTeamRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

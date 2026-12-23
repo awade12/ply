@@ -14,6 +14,15 @@ const { every, nextOn, daysEarly, timeZone } = repeatInput.shape
 export const editIssueInput = updateIssueInput
   .pick({ title: true, description: true, status: true, priority: true, dueOn: true })
   .extend({
+    isOnRoadmap: updateIssueInput.shape.isOnRoadmap.describe(
+      'Shows it on the team’s roadmap, which anyone may be able to read. Only when a person asked',
+    ),
+    roadmapTitle: updateIssueInput.shape.roadmapTitle.describe(
+      'What the roadmap calls it, or null to use the title',
+    ),
+    roadmapText: updateIssueInput.shape.roadmapText.describe(
+      'One plain sentence for the roadmap about what it means for people',
+    ),
     labels: z.array(name).max(20).optional().describe('Every label it should have, by name'),
     project: name.nullable().optional().describe('The name of a project, or null for none'),
     cycle: z

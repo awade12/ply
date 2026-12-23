@@ -11,7 +11,7 @@ export function PageSwitch({ label, isOn, onChange }: PageSwitchProps) {
       aria-label={label}
       checked={isOn}
       onCheckedChange={(checked) => onChange(checked)}
-      className={`mt-1.5 flex h-5 w-8.5 cursor-pointer items-center rounded-full p-0.5 transition-colors ${isOn ? 'justify-end bg-ink' : 'justify-start bg-line-strong'}`}
+      className={`mt-1.5 flex h-5 w-8.5 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors ${isOn ? 'justify-end bg-ink' : 'justify-start bg-line-strong'}`}
     >
       <motion.span
         layout

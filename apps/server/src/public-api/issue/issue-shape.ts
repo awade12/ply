@@ -36,6 +36,9 @@ export const issueShape = z
       })
       .nullable()
       .describe('Set on the newest issue of a series'),
+    isOnRoadmap: z.boolean().describe('Whether the team’s roadmap shows it'),
+    roadmapTitle: z.string().nullable().describe('Shown there instead of the title'),
+    roadmapText: z.string().nullable().describe('One sentence for the people who read it'),
     creatorId: personId.nullable(),
     createdAt: moment,
     updatedAt: moment,

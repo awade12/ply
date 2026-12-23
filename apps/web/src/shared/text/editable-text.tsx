@@ -1,3 +1,4 @@
+// Leaving saves, also with Escape, because a window that closes would otherwise take the text with it.
 import { useState } from 'react'
 
 type EditableTextProps = {
@@ -8,10 +9,12 @@ type EditableTextProps = {
   className: string
   placeholder?: string
   isRequired?: boolean
+  isOneLine?: boolean
 }
 
 export function EditableText(props: EditableTextProps) {
   const { label, value, maxLength, onSave, className, placeholder, isRequired } = props
+  const { isOneLine = isRequired } = props
   const [draft, setDraft] = useState<string>()
 
   function save() {
@@ -28,12 +31,14 @@ export function EditableText(props: EditableTextProps) {
       maxLength={maxLength}
       rows={1}
       onChange={(event) =>
-        setDraft(isRequired ? event.target.value.replace(/\n/g, ' ') : event.target.value)
+        setDraft(isOneLine ? event.target.value.replace(/\n/g, ' ') : event.target.value)
       }
       onBlur={save}
       onKeyDown={(event) => {
-        const isSaving = event.key === 'Enter' && (isRequired || event.metaKey || event.ctrlKey)
-        if (!isSaving || event.nativeEvent.isComposing) return
+        const isSaving = event.key === 'Enter' && (isOneLine || event.metaKey || event.ctrlKey)
+        if (event.nativeEvent.isComposing) return
+        if (event.key === 'Escape') event.currentTarget.blur()
+        if (!isSaving) return
         event.preventDefault()
         event.currentTarget.blur()
       }}

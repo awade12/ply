@@ -19,6 +19,9 @@ const waitsOnIds = z.array(z.uuid()).max(20, 'An issue can wait on up to 20 othe
 const title = z.string().trim().min(1, 'Give the issue a title').max(200)
 const description = z.string().trim().max(20_000, 'This description is too long')
 
+const roadmapTitle = z.string().trim().min(1).max(200).nullable()
+const roadmapText = z.string().trim().min(1).max(300).nullable()
+
 const subIssue = z.object({
   title,
   description: description.default(''),
@@ -59,6 +62,9 @@ export const updateIssueInput = z
     labelIds,
     waitsOnIds,
     repeat: repeatInput.nullable(),
+    isOnRoadmap: z.boolean(),
+    roadmapTitle,
+    roadmapText,
   })
   .partial()
 

@@ -2,7 +2,7 @@
 import type { UpdateTeamInput } from '@tracker/contract'
 import { and, cycle, type Database, eq, isNull, team } from '@tracker/database'
 import { HTTPException } from 'hono/http-exception'
-import { requireTeam } from '../account/access.ts'
+import { requireAdmin, requireTeam } from '../account/access.ts'
 import { recordEvent } from '../live/record-event.ts'
 
 export function changeTeam(
@@ -14,6 +14,7 @@ export function changeTeam(
   return database.transaction(async (transaction) => {
     const { organizationId } = await requireTeam(transaction, teamId, actorId)
     if (Object.keys(input).length === 0) return
+    if (input.isRoadmapPublic) await requireAdmin(transaction, organizationId, actorId)
     await transaction.update(team).set(input).where(eq(team.id, teamId))
     if (input.hasCycles === false) {
       const isRunning = and(eq(cycle.teamId, teamId), isNull(cycle.finishedAt))

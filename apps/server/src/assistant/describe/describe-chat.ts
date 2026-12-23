@@ -26,10 +26,14 @@ export const declined = 'The person said no. Don’t try it again unless they as
 
 const subjects = ['issue', 'words', 'title', 'name', 'project', 'label', 'template', 'team']
 
+const publicFields = ['isOnRoadmap', 'roadmapTitle', 'roadmapText']
+
 export function needsYes(tools: OpenTools, call: Call, asksFirst: boolean) {
   if (tools.isReading(call.name)) return false
   if (asksFirst || tools.isRemoving(call.name)) return true
-  return call.name === 'update_issue' && readFields(call).status === 'done'
+  if (call.name !== 'update_issue') return false
+  const fields = readFields(call)
+  return fields.status === 'done' || publicFields.some((field) => fields[field])
 }
 
 function describeStep(

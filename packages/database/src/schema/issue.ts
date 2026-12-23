@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm'
 import {
   type AnyPgColumn,
   bigint,
+  boolean,
   date,
   doublePrecision,
   index,
@@ -58,6 +59,9 @@ export const issue = pgTable(
     sortedAt: moment(),
     creatorId: text().references(() => user.id, { onDelete: 'set null' }),
     importedFrom: text(),
+    isOnRoadmap: boolean().default(false).notNull(),
+    roadmapTitle: text(),
+    roadmapText: text(),
     createdAt: moment().defaultNow().notNull(),
     updatedAt: moment().defaultNow().notNull(),
     deletedAt: moment(),

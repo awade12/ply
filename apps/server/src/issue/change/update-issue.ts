@@ -20,6 +20,9 @@ const fieldNames = {
   cycleId: 'cycle',
   parentId: 'parent issue',
   dueOn: 'due date',
+  isOnRoadmap: 'roadmap',
+  roadmapTitle: 'roadmap',
+  roadmapText: 'roadmap',
 } as const
 
 const editableFields = Object.keys(fieldNames) as (keyof typeof fieldNames)[]
@@ -59,9 +62,8 @@ export function updateIssue(
       if (after.status === 'done') await freeWaitingOn(transaction, actorId, after, 'finished')
     }
     const hasNewLabels = labelIds && (await replaceLabels(transaction, issueId, labelIds))
-    const fields: string[] = editableFields
-      .filter((field) => after[field] !== before[field])
-      .map((field) => fieldNames[field])
+    const changed = editableFields.filter((field) => after[field] !== before[field])
+    const fields: string[] = [...new Set(changed.map((field) => fieldNames[field]))]
     if (hasNewLabels) fields.push('labels')
     if (repeat !== undefined && (await saveRepeat(transaction, actorId, team, after, repeat))) {
       fields.push('repeat')

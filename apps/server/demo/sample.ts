@@ -18,6 +18,9 @@ type SampleIssue = {
   dueInDays?: number
   parentTitle?: string
   waitsOnTitle?: string
+  isOnRoadmap?: boolean
+  roadmapTitle?: string
+  roadmapText?: string
 }
 
 export const demoEmail = 'sana@example.com'
@@ -39,8 +42,20 @@ export const labels: { name: SampleLabel; color: ProjectColor }[] = [
 const depositTitle = 'Hold a deposit before the ride starts'
 
 export const issues: SampleIssue[] = [
-  { title: 'Let people group rides on one payment', status: 'backlog', priority: 'none' },
-  { title: 'Remember the last dock used', status: 'backlog', priority: 'low', project: 'docks' },
+  {
+    title: 'Let people group rides on one payment',
+    status: 'backlog',
+    priority: 'none',
+    isOnRoadmap: true,
+    roadmapTitle: 'Pay for friends in one go',
+  },
+  {
+    title: 'Remember the last dock used',
+    status: 'backlog',
+    priority: 'low',
+    project: 'docks',
+    isOnRoadmap: true,
+  },
   {
     title: 'Riders charged twice after a dropped connection',
     status: 'todo',
@@ -56,6 +71,8 @@ export const issues: SampleIssue[] = [
   },
   {
     title: 'Save more than one card',
+    isOnRoadmap: true,
+    roadmapText: 'Keep a work card and your own, and pick one before each ride.',
     status: 'todo',
     priority: 'medium',
     holder: 'theo',
@@ -72,6 +89,9 @@ export const issues: SampleIssue[] = [
   },
   {
     title: depositTitle,
+    isOnRoadmap: true,
+    roadmapText:
+      'You see how much is held before you unlock, and get it back when you return the bike.',
     labels: ['Payments'],
     dueInDays: 8,
     status: 'in-progress',
@@ -83,6 +103,9 @@ export const issues: SampleIssue[] = [
   },
   {
     title: 'Map pin lands one street away from the dock',
+    isOnRoadmap: true,
+    roadmapTitle: 'Docks exactly where the map says',
+    roadmapText: 'No more walking around the block to find your bike.',
     labels: ['Bug', 'Maps'],
     dueInDays: -3,
     status: 'in-progress',
@@ -130,6 +153,7 @@ export const issues: SampleIssue[] = [
   },
   {
     title: 'Send a receipt after every ride',
+    isOnRoadmap: true,
     status: 'done',
     priority: 'low',
     holder: 'noor',

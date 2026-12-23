@@ -24,6 +24,7 @@ import { createNotificationRoutes } from './notification/routes.ts'
 import { createProjectRoutes } from './project/routes.ts'
 import { createPublicApi } from './public-api/public-api.ts'
 import { createRecapRoutes } from './recap/routes.ts'
+import { createRoadmapRoutes } from './roadmap/routes.ts'
 import { createSearchRoutes } from './search/routes.ts'
 import type { Services } from './services.ts'
 import { createSortRoutes } from './sort/routes.ts'
@@ -55,6 +56,7 @@ function createApi(services: Services) {
     })
     .get('/auth/oauth2/authorize', (context) => auth.handler(alwaysAsk(context.req.raw)))
     .on(['GET', 'POST'], '/auth/*', (context) => auth.handler(context.req.raw))
+    .route('/roadmaps', createRoadmapRoutes(services))
     .route('/live', createLiveRoutes(services))
     .route('/mcp', createMcpRoute(services))
     .route('/', createDeviceRoutes(services))

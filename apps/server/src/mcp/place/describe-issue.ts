@@ -65,6 +65,10 @@ export async function describeIssue(database: Database, place: Place, name: stri
     description: issue.description,
     labels: place.labels.filter(({ id }) => issue.labelIds.includes(id)).map((label) => label.name),
     project: project ? { name: project.name, summary: project.summary } : null,
+    onRoadmap: issue.isOnRoadmap && {
+      title: issue.roadmapTitle ?? issue.title,
+      text: issue.roadmapText,
+    },
     parent: parent && summarizeIssue(parent, place),
     subIssues: subIssues.map((subIssue) => summarizeIssue(subIssue, place)),
     holdsUp: waiters.map((waiter) => summarizeIssue(waiter, place)),

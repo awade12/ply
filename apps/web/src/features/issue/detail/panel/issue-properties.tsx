@@ -3,6 +3,7 @@ import { formatDay, readDay } from '../../../../shared/date/days.ts'
 import { PanelButton, PanelItem, PanelStack } from '../../../../shared/panel/panel-row.tsx'
 import { ChoiceMenu } from '../../../../shared/ui/choice-menu.tsx'
 import { Icon } from '../../../../shared/ui/icon.tsx'
+import { RoadmapRow } from '../../../roadmap/issue/roadmap-row.tsx'
 import type { IssueContext } from '../../data/issue-context.ts'
 import type { Issue } from '../../data/issue-queries.ts'
 import { useChangeIssue } from '../../data/use-change-issue.ts'
@@ -74,6 +75,7 @@ export function IssueProperties({ issue, context }: { issue: Issue; context: Iss
           </PanelStack>
         }
       />
+      <RoadmapRow issue={issue} context={context} />
       <MoreProperties issue={issue} context={context} />
     </section>
   )

@@ -89,7 +89,7 @@ export function addIssueTools({ server, database, actor, loadPlace }: ToolKit) {
     {
       title: 'Change an issue',
       description:
-        'Change the status, title, description, priority, labels, project, cycle, due date, the issue it is part of, the issues it waits on, or how often it repeats. Leave out what stays the same. Mark an issue as done only when a person asked you to.',
+        'Change the status, title, description, priority, labels, project, cycle, due date, the issue it is part of, the issues it waits on, how often it repeats, or what the roadmap shows. Leave out what stays the same. Mark an issue as done only when a person asked you to.',
       inputSchema: editIssueInput.extend({ issue: issueName }),
       annotations: { ...changes, idempotentHint: true },
     },

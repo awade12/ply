@@ -11,13 +11,17 @@ export function TeamSwitcher({ team, workspace, onLeave }: TeamSwitcherProps) {
   const navigate = useNavigate()
   const isCycleOpen = useMatch({ from: '/_signed-in/$workspace/$team/cycle', shouldThrow: false })
   const isSortOpen = useMatch({ from: '/_signed-in/$workspace/$team/sort', shouldThrow: false })
-
   const isRecapOpen = useMatch({ from: '/_signed-in/$workspace/$team/recap', shouldThrow: false })
+  const isRoadmapOpen = useMatch({
+    from: '/_signed-in/$workspace/$team/roadmap/',
+    shouldThrow: false,
+  })
 
-  function findSamePage({ hasCycles, hasSort, hasRecap }: Team) {
+  function findSamePage({ hasCycles, hasSort, hasRecap, hasRoadmap }: Team) {
     if (isCycleOpen && hasCycles) return '/cycle'
     if (isSortOpen && hasSort) return '/sort'
-    return isRecapOpen && hasRecap ? '/recap' : ''
+    if (isRecapOpen && hasRecap) return '/recap'
+    return isRoadmapOpen && hasRoadmap ? '/roadmap' : ''
   }
 
   function openTeam(next: Team) {

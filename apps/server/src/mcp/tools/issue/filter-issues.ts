@@ -15,6 +15,10 @@ export const filterIssuesInput = z.object({
   project: name.describe('The name of a project'),
   label: name.describe('The name of a label'),
   whoseMove: name.describe('The name of a person or agent, "me", or "no one"'),
+  isOnRoadmap: z
+    .boolean()
+    .optional()
+    .describe('Only what the roadmap shows, or what it leaves out'),
   inCurrentCycle: z.boolean().default(false).describe('Only the cycle the team is running now'),
 })
 
@@ -30,7 +34,7 @@ export function filterIssues(
   place: Place,
   filters: z.output<typeof filterIssuesInput>,
 ) {
-  const { status, project, label, whoseMove, inCurrentCycle } = filters
+  const { status, project, label, whoseMove, isOnRoadmap, inCurrentCycle } = filters
   const home = filters.team || inCurrentCycle ? chooseTeam(place, filters.team) : undefined
   const labelId = label && findByName(place.labels, 'label', label).id
   return selectIssues(
@@ -40,6 +44,7 @@ export function filterIssues(
       home && eq(issue.teamId, home.id),
       home && inCurrentCycle ? eq(issue.cycleId, requireOpenCycle(place, home.id).id) : undefined,
       status && eq(issue.status, status),
+      isOnRoadmap === undefined ? undefined : eq(issue.isOnRoadmap, isOnRoadmap),
       project ? eq(issue.projectId, findByName(place.projects, 'project', project).id) : undefined,
       whoseMove ? matchHolder(place, actor.id, whoseMove) : undefined,
       labelId

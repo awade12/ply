@@ -68,7 +68,7 @@ export function useGoTo({ context, close }: Menu) {
       close()
       navigate({ to: '/docs' })
     },
-    openTeam: (team: string, page: 'issues' | 'cycle' | 'sort' | 'recap') => {
+    openTeam: (team: string, page: 'issues' | 'cycle' | 'sort' | 'recap' | 'roadmap') => {
       close()
       const to = page === 'issues' ? '/$workspace/$team' : (`/$workspace/$team/${page}` as const)
       navigate({ to, params: { workspace, team } })

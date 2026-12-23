@@ -12,7 +12,8 @@ type ExtraRow = { id: string; title: string; act: () => void }
 type IssueListProps = {
   teamId: string
   context: IssueContext
-  extraRows: ExtraRow[]
+  extraRows?: ExtraRow[]
+  staysOpen?: boolean
   canChoose: (issue: Issue) => boolean
   onChoose: (issue: Issue) => void
   onClose: () => void
@@ -32,7 +33,8 @@ export function IssuePicker({ title, isOpen, ...list }: IssuePickerProps) {
 function IssueList({
   teamId,
   context,
-  extraRows,
+  extraRows = [],
+  staysOpen = false,
   canChoose,
   onChoose,
   onClose,
@@ -49,7 +51,7 @@ function IssueList({
     const issue = shown[index - first]
     const extra = extras[index]
     if (!issue && !extra) return
-    onClose()
+    if (!staysOpen) onClose()
     if (issue) onChoose(issue)
     else extra?.act()
   }

@@ -121,6 +121,8 @@ Filter the list with `teamId`, `status`, `holderId`, `projectId`, `cycleId`, `pa
 
 To create sub-issues in the same request, send `subIssues` in a `POST`: a list of up to 50, each with a `title` and, if you like, a `description`, `priority`, `holderId` and `labelIds`.
 
+To put an issue on its team's roadmap, send `isOnRoadmap` in a `PATCH`. `roadmapTitle` is shown there instead of the title, and `roadmapText` is one line for the people who read it. Send `null` to clear either. If the team made its roadmap public, anyone can read them.
+
 To make an issue come back, send `repeat` in a `PATCH`, or `null` to stop:
 
 ```json

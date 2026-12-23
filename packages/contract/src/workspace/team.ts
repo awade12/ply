@@ -21,6 +21,8 @@ export const updateTeamInput = z
     hasCycles: z.boolean(),
     hasSort: z.boolean(),
     hasRecap: z.boolean(),
+    hasRoadmap: z.boolean(),
+    isRoadmapPublic: z.boolean(),
   })
   .partial()
 

@@ -29,7 +29,8 @@ Apps that run on someone else's servers, like Claude on the web, can only reach 
 The app works as you, in the workspace you choose, and sees only what you see. History shows its name next to yours.
 
 - **Issues:** find, create, change, comment on, pass and delete them. Save one as a template and start from it.
-- **Notes:** read, write and move them, in a project or for the whole workspace. It can also put them in order, change their icon, turn covers on or off, and bring deleted ones back. It can read the words on a board, but only people draw.
+- **Notes:** read, write and move them, in a project or for the whole workspace. It can also put them in order, change their icon, turn covers on or off, and bring deleted ones back.
+- **Boards:** see what's on a board and what the arrows connect, start a new one, and add, move, change or remove things. It takes a turn like everyone else, so it can't draw while someone else does.
 - **Plans:** projects, cycles and labels.
 - **Roadmap:** put issues on a team's roadmap, take them off, and write what people read there.
 - **Tidying up:** suggest answers for Sort, and write the summary in Recap.
@@ -39,6 +40,7 @@ Try asking:
 - "What's my move in Ply?"
 - "Make issues from these meeting notes and give them to the right people."
 - "Start a new client issue for the bakery from our template."
+- "Draw how sign-up works on a new board."
 - "Suggest answers for Sort."
 
 ## Give an agent these docs

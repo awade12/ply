@@ -34,6 +34,7 @@ It knows which page you have open, so "this note" and "this issue" work:
 - "Turn the open items here into issues."
 - "What's waiting for me, and what should I do first?"
 - "Give this to Theo and say the design is ready."
+- "Group the ideas on this board, and draw arrows between the steps."
 - "Write a note that sums up what we finished this week."
 
 The chat is yours alone, and stays until you start a new one with **+**.

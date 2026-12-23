@@ -60,6 +60,8 @@ Choose the percentage in the corner to see the whole board. On a phone you can m
 
 One person draws at a time. It becomes your turn when you change something, and everyone else sees your changes as they're saved. When it's someone else's turn, choose Ask for a turn, and they can pass it on. A turn ends by itself after a minute without changes.
 
+The [Ply agent](../connect/ply-agent.md) and [connected apps](../connect/ai-apps.md) can draw too. Ask for "a board of how sign-up works", or have them group your notes. What was there before is kept under older versions.
+
 Boards stay in Notes, so they can't move into a project.
 
 ## Docs in a project

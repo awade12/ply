@@ -19,6 +19,8 @@ const phrases: Record<string, (about: string) => string> = {
   write_recap: () => 'wrote the recap',
   arrange_doc: (about) => `moved ${about}`,
   restore_doc: (about) => `brought back ${about}`,
+  create_board: (about) => `started the board ${about}`,
+  draw_on_board: (about) => `drew on ${about}`,
   start_cycle: () => 'started a cycle',
   finish_cycle: () => 'finished the cycle',
   save_template: (about) => `saved ${about} as a template`,

@@ -11,7 +11,10 @@ export function HiddenMenu({ items, onShow }: HiddenMenuProps) {
   if (items.length === 0) return null
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className="mt-2 flex h-8 w-full items-center rounded-lg px-2.5 font-normal text-ink-muted transition-colors hover:bg-selected hover:text-ink data-popup-open:bg-selected">
+      <Menu.Trigger
+        data-glide
+        className="mt-2 flex h-8 w-full items-center rounded-lg px-2.5 font-normal text-ink-muted transition-colors hover:text-ink data-popup-open:bg-selected"
+      >
         {items.length} hidden
       </Menu.Trigger>
       <MenuPopup>

@@ -25,7 +25,8 @@ export function FoundNotes({ words, workspace, onLeave }: FoundNotesProps) {
               params={{ workspace: workspace.slug }}
               search={{ doc: page.id }}
               onClick={onLeave}
-              className="flex gap-2.5 rounded-lg px-2.5 py-1.5 transition-colors hover:bg-selected"
+              data-glide
+              className="flex gap-2.5 rounded-lg px-2.5 py-1.5"
             >
               <span className="grid size-5 shrink-0 place-items-center text-ink-muted">
                 <PageMark page={page} />

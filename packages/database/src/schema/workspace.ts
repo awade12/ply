@@ -1,6 +1,6 @@
 // An agent is a user and a member like anyone else, so it can hold issues. Its agent row adds the key.
 // An API key belongs to one person and one workspace. Only its hash is kept.
-import type { SidebarLayout } from '@tracker/contract'
+import type { SavedSidebar } from '@tracker/contract'
 import {
   boolean,
   index,
@@ -42,7 +42,7 @@ export const member = pgTable(
     organizationId: organizationId(),
     userId: userId(),
     role: text().default('member').notNull(),
-    sidebar: jsonb().$type<SidebarLayout>().default({ order: [], hidden: [] }).notNull(),
+    sidebar: jsonb().$type<SavedSidebar>().default({ order: [], hidden: [] }).notNull(),
     createdAt: moment().notNull(),
   },
   (table) => [unique().on(table.organizationId, table.userId), index().on(table.userId)],

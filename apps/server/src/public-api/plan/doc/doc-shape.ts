@@ -1,4 +1,4 @@
-import { documentKinds } from '@tracker/contract'
+import { documentKinds, pageIcons } from '@tracker/contract'
 import { z } from 'zod'
 import type { listDocuments } from '../../../document/list-documents.ts'
 import { readDoc } from '../../../mcp/docs/write-doc.ts'
@@ -12,6 +12,14 @@ export const text = z
   .max(200_000)
   .describe('Markdown. [[APP-21]] on its own line shows an issue')
 
+export const parentId = id
+  .nullable()
+  .describe('The note it sits in. Only notes for the whole workspace can hold others')
+export const icon = z.enum(pageIcons).nullable()
+export const hasCover = z
+  .boolean()
+  .describe('Whether a workspace note shows a cover. Docs in a project never do')
+
 export const summaryShape = z
   .object({
     id,
@@ -19,6 +27,9 @@ export const summaryShape = z
     title: z.string(),
     kind: z.enum(documentKinds),
     isPinned: z.boolean(),
+    parentId,
+    icon,
+    hasCover,
     version: z.number().int().describe('Goes up with every save'),
     creatorId: personId.nullable(),
     editorId: personId.nullable(),

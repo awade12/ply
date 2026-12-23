@@ -138,7 +138,7 @@ export const issues: SampleIssue[] = [
   },
 ]
 
-export const documents = [
+export const projectDocs = [
   {
     title: 'Pricing plan',
     project: 'pay',
@@ -160,14 +160,46 @@ export const documents = [
     isPinned: false,
     lines: ['Nobody should pay for a bike that stays locked.'],
   },
+] as const
+
+export const notes = [
   {
     title: 'How we work',
-    project: null,
-    kind: 'note',
-    isPinned: true,
+    icon: 'flag',
+    inside: null,
     lines: [
       'Pass an issue on as soon as your part is done.',
       'Say what the next person needs to do.',
     ],
+  },
+  {
+    title: 'Your first week',
+    icon: 'cup',
+    inside: 'How we work',
+    lines: ['Ride a bike to work and write down what annoys you.'],
+  },
+  {
+    title: 'Writing a good next step',
+    icon: 'pencil',
+    inside: 'How we work',
+    lines: ['Start with a verb. One step is enough.'],
+  },
+  {
+    title: 'Meetings',
+    icon: 'people',
+    inside: null,
+    lines: ['One page for each meeting, newest first.'],
+  },
+  {
+    title: 'Winter plan',
+    icon: 'cloud',
+    inside: 'Meetings',
+    lines: ['Bring half the bikes in for service before the first frost.'],
+  },
+  {
+    title: 'Ideas for spring',
+    icon: 'flower',
+    inside: null,
+    lines: ['Guided rides along the harbour.', 'A basket big enough for a dog.'],
   },
 ] as const

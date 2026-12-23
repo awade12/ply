@@ -183,6 +183,13 @@
       "when": 1797972969631,
       "tag": "0025_workspace_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797981657173,
+      "tag": "0026_notes_space",
+      "breakpoints": true
     }
   ]
 }

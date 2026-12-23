@@ -1,12 +1,13 @@
 import { motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import type { Workspace } from '../../team/workspace-queries.ts'
-import { TeamBackdrop } from './group/team-backdrop.tsx'
-import { SidebarContent } from './sidebar-content.tsx'
+import { SidebarBackdrop } from './space/sidebar-backdrop.tsx'
+import { SidebarSpace } from './space/sidebar-space.tsx'
+import type { Space } from './space/use-space.ts'
 
-type FloatingSidebarProps = { workspace: Workspace; onClose: () => void }
+type FloatingSidebarProps = { workspace: Workspace; space: Space; onClose: () => void }
 
-export function FloatingSidebar({ workspace, onClose }: FloatingSidebarProps) {
+export function FloatingSidebar({ workspace, space, onClose }: FloatingSidebarProps) {
   const panel = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -36,8 +37,8 @@ export function FloatingSidebar({ workspace, onClose }: FloatingSidebarProps) {
         exit={{ x: -280, opacity: 0 }}
         className="fixed inset-y-2 left-2 z-20 flex w-64 flex-col overflow-hidden rounded-[14px] border border-line-strong bg-popup p-2.5 shadow-2xl shadow-black/60 outline-none"
       >
-        <TeamBackdrop workspace={workspace} />
-        <SidebarContent workspace={workspace} onLeave={onClose} />
+        <SidebarBackdrop workspace={workspace} space={space} />
+        <SidebarSpace workspace={workspace} space={space} onLeave={onClose} />
       </motion.nav>
     </>
   )

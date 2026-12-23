@@ -1,4 +1,4 @@
-// Pictures in a doc belong to its project, or to the doc itself when it has none. Pictures in issues belong to a team, because an issue may have no project.
+// Pictures in a doc belong to its project, or to the doc itself when it has none or was moved. Pictures in issues belong to a team, because an issue may have no project.
 // A workspace has one picture, its logo, which workspace/save-logo.ts keeps.
 import { zValidator } from '@hono/zod-validator'
 import { isImageType, maxImageBytes } from '@tracker/contract'

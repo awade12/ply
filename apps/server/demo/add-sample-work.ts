@@ -14,7 +14,7 @@ import {
   team,
   user,
 } from '@tracker/database'
-import { documents, issues, labels, people } from './sample.ts'
+import { issues, labels, notes, people, projectDocs } from './sample.ts'
 
 const dayMilliseconds = 86_400_000
 const organizationId = 'harbour'
@@ -158,15 +158,33 @@ async function addWork(transaction: Transaction) {
     if (issueId && waitsOnId) await transaction.insert(issueWait).values({ issueId, waitsOnId })
   }
 
-  for (const { lines, project, ...fields } of documents) {
-    const content = lines.map((text) => ({ type: 'paragraph', content: [{ type: 'text', text }] }))
+  const written = { organizationId, creatorId: 'imogen', editorId: 'imogen' }
+  for (const { lines, project, ...fields } of projectDocs) {
     await transaction.insert(document).values({
       ...fields,
-      organizationId,
-      projectId: project && projectIds[project],
-      content: { type: 'doc', content },
-      creatorId: 'imogen',
-      editorId: 'imogen',
+      ...written,
+      projectId: projectIds[project],
+      content: writeParagraphs(lines),
+    })
+  }
+
+  const noteIds = new Map<string, string>()
+  for (const [position, { lines, inside, title, icon }] of notes.entries()) {
+    const id = crypto.randomUUID()
+    noteIds.set(title, id)
+    await transaction.insert(document).values({
+      ...written,
+      id,
+      title,
+      icon,
+      position,
+      parentId: inside && noteIds.get(inside),
+      content: writeParagraphs(lines),
     })
   }
 }
+
+const writeParagraphs = (lines: readonly string[]) => ({
+  type: 'doc',
+  content: lines.map((text) => ({ type: 'paragraph', content: [{ type: 'text', text }] })),
+})

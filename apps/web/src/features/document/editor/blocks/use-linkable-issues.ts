@@ -1,4 +1,4 @@
-// A project's docs show that project's issues. A note without a project can show any issue in the workspace.
+// A project's docs offer that project's issues. A note without a project can show any issue in the workspace.
 import { useQueries, useQuery } from '@tanstack/react-query'
 import type { IssueContext } from '../../../issue/data/issue-context.ts'
 import { type Issue, issuesQuery, projectIssuesQuery } from '../../../issue/data/issue-queries.ts'

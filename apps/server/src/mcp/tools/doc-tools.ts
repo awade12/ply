@@ -1,17 +1,19 @@
-import { documentKinds, type ImageType } from '@tracker/contract'
+import { documentKinds, type ImageType, pageIcons } from '@tracker/contract'
 import { z } from 'zod'
 import { notFound, requireImage } from '../../account/access.ts'
-import { arrangeDocument, deleteDocument } from '../../document/change-document.ts'
 import { listDocuments } from '../../document/list-documents.ts'
 import { findDocuments } from '../../search/find-documents.ts'
 import { findIssues } from '../../search/find-issues.ts'
 import { splitWords } from '../../search/match-words.ts'
-import { editDoc, readDoc, requireOwnDoc, startDoc, summarizeDoc } from '../docs/write-doc.ts'
+import { editDoc, readDoc, startDoc, summarizeDoc } from '../docs/write-doc.ts'
 import { summarizeIssue } from '../place/describe-issue.ts'
 import { findByName, refuse } from '../place/find-by-name.ts'
-import { answer, answerWith, changes, name, reads, removes, type ToolKit } from './tool-kit.ts'
+import { answer, answerWith, changes, name, reads, type ToolKit } from './tool-kit.ts'
 
-const docId = z.uuid().describe('The id of the doc, from read_project, list_notes or search')
+export const docId = z.uuid().describe('The id of the doc, from read_project, list_notes or search')
+export const icon = z
+  .enum(pageIcons)
+  .describe('Its icon. Notes for the whole workspace get one by themselves')
 const text = z.string().max(200_000)
 const title = z.string().trim().min(1).max(200)
 const maxShownBytes = 3 * 1024 * 1024
@@ -56,14 +58,17 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
     {
       title: 'List the workspace’s notes',
       description:
-        'Notes that belong to the whole workspace instead of a project. Use read_project for the docs of a project.',
+        'Notes that belong to the whole workspace instead of a project. A note can hold other notes, and `inside` is the one it sits in. Notes that sit together are listed in their order. Use read_project for the docs of a project.',
       inputSchema: z.object({}),
       annotations: reads,
     },
     () =>
       answer(async () => {
         const place = { organizationId: actor.organizationId, projectId: null }
-        return { notes: (await listDocuments(database, place)).map(summarizeDoc) }
+        const notes = await listDocuments(database, place)
+        return {
+          notes: notes.toSorted((one, other) => one.position - other.position).map(summarizeDoc),
+        }
       }),
   )
 
@@ -78,13 +83,16 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
     ({ doc }) =>
       answer(async () => {
         const { document, project, text: found } = await readDoc(database, actor, doc)
-        const { version, kind, isPinned, updatedAt } = document
+        const { version, kind, isPinned, updatedAt, parentId, icon: chosen, hasCover } = document
         const facts = {
           title: document.title,
           project: project?.name ?? null,
           kind,
           isPinned,
           updatedAt,
+          inside: parentId,
+          icon: chosen,
+          hasCover: project ? undefined : hasCover,
         }
         return { doc, version, ...facts, text: found }
       }),
@@ -115,20 +123,26 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
     'create_doc',
     {
       title: 'Write a new doc',
-      description: `Add a doc to a project, or leave the project out for a note that belongs to the whole workspace. Use a decision for something that was settled, and a note for the rest. ${formatting}`,
+      description: `Add a doc to a project, or leave the project out for a note that belongs to the whole workspace. Such a note can go inside another one. Use a decision for something that was settled, and a note for the rest. ${formatting}`,
       inputSchema: z.object({
         project: name.optional().describe('The name of the project, if it belongs to one'),
         title,
         kind: z.enum(documentKinds).default('note'),
+        inside: docId.optional().describe('The note to put it in, if it isn’t for a project'),
+        icon: icon.optional(),
         text,
       }),
       annotations: changes,
     },
-    ({ project, ...input }) =>
+    ({ project, inside, ...input }) =>
       answer(async () => {
         const place = await loadPlace()
         const projectId = project ? findByName(place.projects, 'project', project).id : null
-        const created = await startDoc(database, actor, { ...input, projectId })
+        const created = await startDoc(database, actor, {
+          ...input,
+          projectId,
+          parentId: inside,
+        })
         const page = projectId ? `projects/${projectId}/docs` : 'notes'
         return { ...created, link: `${place.home}/${page}?doc=${created.doc}` }
       }),
@@ -149,42 +163,5 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
       annotations: changes,
     },
     ({ doc, ...change }) => answer(() => editDoc(database, actor, doc, change)),
-  )
-
-  server.registerTool(
-    'arrange_doc',
-    {
-      title: 'Pin a doc or change its kind',
-      description: 'Pinned docs come first in their list.',
-      inputSchema: z.object({
-        doc: docId,
-        isPinned: z.boolean().optional(),
-        kind: z.enum(documentKinds).optional(),
-      }),
-      annotations: { ...changes, idempotentHint: true },
-    },
-    ({ doc, ...change }) =>
-      answer(async () => {
-        await requireOwnDoc(database, actor, doc)
-        await arrangeDocument(database, actor.id, doc, change)
-        return 'Saved.'
-      }),
-  )
-
-  server.registerTool(
-    'delete_doc',
-    {
-      title: 'Delete a doc',
-      description:
-        'Only when a person asked for it, or to clean up your own mistake. People can restore it for a while.',
-      inputSchema: z.object({ doc: docId }),
-      annotations: removes,
-    },
-    ({ doc }) =>
-      answer(async () => {
-        await requireOwnDoc(database, actor, doc)
-        await deleteDocument(database, actor.id, doc)
-        return 'Deleted.'
-      }),
   )
 }

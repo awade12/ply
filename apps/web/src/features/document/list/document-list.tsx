@@ -2,11 +2,10 @@ import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { describeMoment } from '../../../shared/date/days.ts'
 import { Icon } from '../../../shared/ui/icon.tsx'
+import { PageMark } from '../../notes/look/page-mark.tsx'
 import { shortenName } from '../../person/describe-person.ts'
 import type { Person } from '../../team/workspace-queries.ts'
 import type { DocumentSummary } from '../documents-query.ts'
-
-export const documentIcons = { note: 'document', decision: 'decision' } as const
 
 export function describeEditor(document: DocumentSummary, people: Person[]) {
   const editor = people.find(({ id }) => id === document.editorId)
@@ -45,7 +44,7 @@ export function DocumentList(props: DocumentListProps) {
                   aria-current={document.id === selectedId ? 'page' : undefined}
                   className={`flex gap-2.5 rounded-[8px] p-2.5 hover:bg-selected ${document.id === selectedId ? 'bg-chip' : ''}`}
                 >
-                  <Icon name={documentIcons[document.kind]} className="mt-px text-ink-soft" />
+                  <PageMark page={document} className="mt-px text-ink-soft" />
                   <span className="min-w-0">
                     <span className="block truncate">{document.title || 'Untitled'}</span>
                     <span className="block truncate text-xs leading-5 font-normal text-ink-muted">

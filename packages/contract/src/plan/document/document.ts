@@ -1,4 +1,6 @@
+// Only notes of the whole workspace can hold pages. `beforeId` places a page before another in the same list, and null puts it last.
 import { z } from 'zod'
+import { pageIcons } from './page-icon.ts'
 
 export const documentKinds = ['note', 'decision'] as const
 export const keepDeletedDays = 30
@@ -7,15 +9,28 @@ export type DocumentKind = (typeof documentKinds)[number]
 
 const maxContentLength = 1_000_000
 
+const icon = z.enum(pageIcons).nullable()
+const parentId = z.uuid().nullable()
 const title = z.string().trim().max(200)
 
 export const createDocumentInput = z.object({
   kind: z.enum(documentKinds).default('note'),
   title: title.default(''),
+  parentId: parentId.optional(),
+  icon: icon.optional(),
 })
 
 export const arrangeDocumentInput = z
-  .object({ kind: z.enum(documentKinds), isPinned: z.boolean() })
+  .object({
+    kind: z.enum(documentKinds),
+    isPinned: z.boolean(),
+    projectId: z.uuid().nullable(),
+    parentId,
+    beforeId: z.uuid().nullable(),
+    icon,
+    hasCover: z.boolean(),
+    coverImageId: z.uuid().nullable(),
+  })
   .partial()
 
 export const saveDocumentInput = z.object({

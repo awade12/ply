@@ -15,10 +15,10 @@ it('keeps a sidebar layout for one person', async () => {
   const read = async (cookie?: string) =>
     (await send('/workspaces', undefined, undefined, cookie)).body[0]
   const { id, sidebar } = await read()
-  expect(sidebar).toEqual({ order: [], hidden: [] })
+  expect(sidebar).toEqual({ order: [], hidden: [], favorites: [] })
 
   const path = `/workspaces/${id}/sidebar`
-  const layout = { order: [team.id], hidden: [team.id] }
+  const layout = { order: [team.id], hidden: [team.id], favorites: [] }
   expect((await send(path, layout, 'PUT')).status).toBe(200)
   expect((await read()).sidebar).toEqual(layout)
   expect((await read(theo.cookie)).sidebar).toEqual(sidebar)

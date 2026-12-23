@@ -5,7 +5,16 @@ import { restoreDocument } from '../../../document/deleted/restore-document.ts'
 import { editDoc } from '../../../mcp/docs/write-doc.ts'
 import { defineEndpoint } from '../../request/endpoint.ts'
 import { id } from '../../request/shapes.ts'
-import { docShape, group, showWholeDoc, text, title } from './doc-shape.ts'
+import {
+  docShape,
+  group,
+  hasCover,
+  icon,
+  parentId,
+  showWholeDoc,
+  text,
+  title,
+} from './doc-shape.ts'
 
 const params = z.object({ doc: id })
 
@@ -34,6 +43,15 @@ export const docEndpoints = [
         version: z.number().int().positive(),
         kind: z.enum(documentKinds),
         isPinned: z.boolean(),
+        icon,
+        hasCover,
+        parentId,
+        beforeId: id
+          .nullable()
+          .describe('Places it before another note in the same list, or last with null'),
+        projectId: id
+          .nullable()
+          .describe('Moves the doc to a project, or to the whole workspace with null'),
       })
       .partial()
       .refine(
@@ -59,7 +77,7 @@ export const docEndpoints = [
     method: 'delete',
     path: '/docs/{doc}',
     name: 'deleteDoc',
-    about: 'Deletes a doc. It can be restored for 30 days',
+    about: 'Deletes a doc and the notes inside it. They can be restored for 30 days',
     group,
     params,
     run: async ({ params: { doc }, database, actor }) => {
@@ -70,7 +88,7 @@ export const docEndpoints = [
     method: 'post',
     path: '/docs/{doc}/restore',
     name: 'restoreDoc',
-    about: 'Brings a deleted doc back',
+    about: 'Brings a deleted doc back, with the notes that were deleted with it',
     group,
     params,
     answer: docShape,

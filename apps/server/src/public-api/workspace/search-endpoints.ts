@@ -21,7 +21,7 @@ export const searchEndpoints = [
     name: 'search',
     about: 'The best few issues by title or key, and docs by title or text',
     group: 'Workspace',
-    query: z.strictObject(searchInput.shape),
+    query: z.strictObject({ words: searchInput.shape.words }),
     answer: z.object({ issues: z.array(issueShape), docs: z.array(foundDoc) }),
     run: async ({ query, ...caller }) => {
       const { database, actor } = caller

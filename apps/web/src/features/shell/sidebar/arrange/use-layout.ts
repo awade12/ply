@@ -28,6 +28,9 @@ export function useLayout({ id: organizationId, sidebar }: Workspace) {
   }
 
   return {
+    favorites: sidebar.favorites,
+    toggleFavorite: (id: string) =>
+      change(({ favorites }) => ({ favorites: toggle(favorites, id) })),
     isHidden: (id: string) => sidebar.hidden.includes(id),
     toggleHidden: (id: string) => change(({ hidden }) => ({ hidden: toggle(hidden, id) })),
     place: (ids: string[]) =>

@@ -7,7 +7,8 @@ import { SearchButton } from '../quick-menu/search-button.tsx'
 import type { Workspace } from '../team/workspace-queries.ts'
 import { DockedSidebar } from './sidebar/docked-sidebar.tsx'
 import { FloatingSidebar } from './sidebar/floating-sidebar.tsx'
-import { TeamBackdrop } from './sidebar/group/team-backdrop.tsx'
+import { SidebarBackdrop } from './sidebar/space/sidebar-backdrop.tsx'
+import { useSpace } from './sidebar/space/use-space.ts'
 import { useSidebar } from './sidebar/use-sidebar.ts'
 
 type AppShellProps = {
@@ -15,27 +16,35 @@ type AppShellProps = {
   header: ReactNode
   toolbar?: ReactNode
   isSeamless?: boolean
+  cover?: ReactNode
   children: ReactNode
 }
 
 export function AppShell(props: AppShellProps) {
-  const { workspace, header, toolbar, isSeamless = false, children } = props
+  const { workspace, header, toolbar, isSeamless = false, cover, children } = props
   const sidebar = useSidebar()
+  const space = useSpace(workspace.slug)
   const isStill = useReducedMotion()
   const action = sidebar.isDocked ? 'Close the sidebar' : 'Open the sidebar'
   return (
     <div className="relative isolate flex h-dvh overflow-hidden p-2">
       <AnimatePresence initial={false}>
-        {sidebar.isDocked && <TeamBackdrop key="backdrop" workspace={workspace} />}
-        {sidebar.isDocked && <DockedSidebar key="docked" workspace={workspace} />}
+        {sidebar.isDocked && <SidebarBackdrop key="backdrop" workspace={workspace} space={space} />}
+        {sidebar.isDocked && <DockedSidebar key="docked" workspace={workspace} space={space} />}
         {sidebar.isFloating && (
-          <FloatingSidebar key="floating" workspace={workspace} onClose={sidebar.close} />
+          <FloatingSidebar
+            key="floating"
+            workspace={workspace}
+            space={space}
+            onClose={sidebar.close}
+          />
         )}
       </AnimatePresence>
       <motion.div
         animate={{ x: sidebar.isFloating ? 10 : 0 }}
-        className="@container flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] border border-line bg-panel"
+        className="@container relative isolate flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] border border-line bg-panel"
       >
+        {cover}
         <header
           className={`flex min-h-12 shrink-0 items-start gap-2 pr-3 pl-2.5 ${isSeamless ? '' : 'border-b border-line'}`}
         >

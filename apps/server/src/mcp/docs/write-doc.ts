@@ -1,6 +1,6 @@
 // A person can belong to several workspaces, but each connection only reaches one.
 import type { JSONContent } from '@tiptap/core'
-import type { DocumentKind } from '@tracker/contract'
+import type { DocumentKind, PageIcon } from '@tracker/contract'
 import {
   type Database,
   type document,
@@ -39,15 +39,23 @@ async function nameIssues(reader: Database | Transaction, content: JSONContent) 
   return new Map(rows.map(({ id, code, number }) => [id, `${code}-${number}`]))
 }
 
-type DocRow = Pick<typeof document.$inferSelect, 'id' | 'title' | 'kind' | 'isPinned' | 'updatedAt'>
+type DocRow = Pick<
+  typeof document.$inferSelect,
+  'id' | 'title' | 'kind' | 'isPinned' | 'updatedAt' | 'parentId' | 'icon'
+>
 
-export const summarizeDoc = ({ id, title, kind, isPinned, updatedAt }: DocRow) => ({
-  doc: id,
-  title,
-  kind,
-  isPinned,
-  updatedAt,
-})
+export const summarizeDoc = ({ id, ...row }: DocRow) => {
+  const { title, kind, isPinned, updatedAt, parentId, icon } = row
+  return {
+    doc: id,
+    title,
+    kind,
+    isPinned,
+    updatedAt,
+    inside: parentId ?? undefined,
+    icon: icon ?? undefined,
+  }
+}
 
 export async function requireOwnDoc(reader: Database | Transaction, actor: Actor, docId: string) {
   const found = await requireDocument(reader, docId, actor.id)
@@ -106,13 +114,15 @@ type NewDoc = {
   title: string
   kind: DocumentKind
   text: string
+  parentId?: string
+  icon?: PageIcon
 }
 
 export function startDoc(database: Database, actor: Actor, input: NewDoc) {
-  const { projectId, title, kind, text } = input
+  const { projectId, title, text, ...looks } = input
   const chosen = projectId ? { projectId } : { organizationId: actor.organizationId }
   return database.transaction(async (transaction) => {
-    const { id } = await createDocument(transaction, actor.id, chosen, { title, kind })
+    const { id } = await createDocument(transaction, actor.id, chosen, { title, ...looks })
     const before = { content: { type: 'doc' }, names: new Map<string, string>(), projectId }
     const content = await buildContent(transaction, actor, text, before)
     const { version } = await saveDocument(transaction, actor.id, id, {

@@ -175,10 +175,12 @@ To mention someone, write `[@Theo](person:their-id)`. They're told right away.
 | `POST /projects/{project}/docs` | Writes a new doc                                                               |
 | `GET /docs/{doc}`               | Reads a doc with its text                                                      |
 | `PATCH /docs/{doc}`             | Changes a doc. Send the version you read, and a newer one is never overwritten |
-| `DELETE /docs/{doc}`            | Deletes a doc. It can be restored for 30 days                                  |
-| `POST /docs/{doc}/restore`      | Brings a deleted doc back                                                      |
+| `DELETE /docs/{doc}`            | Deletes a doc and the notes inside it. They can be restored for 30 days        |
+| `POST /docs/{doc}/restore`      | Brings a deleted doc back, with the notes that were deleted with it            |
 
-A note that belongs to the whole workspace has `null` as its `projectId`.
+A note that belongs to the whole workspace has `null` as its `projectId`. To move a doc, send another `projectId` to `PATCH /docs/{doc}`, or `null` for the whole workspace.
+
+A workspace note can be inside another one: its `parentId` is the note around it, or `null` at the top level. To place a note, send `parentId`, `beforeId` or both to `PATCH /docs/{doc}`. `beforeId` is the note it should come before, and `null` puts it last. `icon` is the name of its icon, like `flag` or `book`, or `null`. New notes get one when you don't send it. Send `hasCover` to show or hide the cover above the title. Docs in a project are one list, so their `parentId` is always `null`.
 
 ## Cycles
 

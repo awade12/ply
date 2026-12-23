@@ -3,11 +3,19 @@ import { useNavigate } from '@tanstack/react-router'
 import type { ArrangeDocumentInput } from '@tracker/contract'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
+import type { Workspace } from '../../team/workspace-queries.ts'
 import { arrangeDocument, type DocumentSummary, deleteDocument } from '../documents-query.ts'
+import { MoveDocument, tightOnPhones } from './move-document.tsx'
 
-type DocumentActionsProps = { document: DocumentSummary; onDeleted: () => void }
+type DocumentActionsProps = {
+  document: DocumentSummary
+  projectId: string
+  workspace: Workspace
+  onDeleted: () => void
+}
 
-export function DocumentActions({ document, onDeleted }: DocumentActionsProps) {
+export function DocumentActions(props: DocumentActionsProps) {
+  const { document, projectId, workspace, onDeleted } = props
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const reload = () => queryClient.invalidateQueries({ queryKey: ['documents'] })
@@ -29,17 +37,23 @@ export function DocumentActions({ document, onDeleted }: DocumentActionsProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <Button look="bare" onClick={() => arrange.mutate({ isPinned: !document.isPinned })}>
+      <Button
+        look="bare"
+        className={tightOnPhones}
+        onClick={() => arrange.mutate({ isPinned: !document.isPinned })}
+      >
         <Icon name={document.isPinned ? 'unpin' : 'pin'} />
         {document.isPinned ? 'Unpin' : 'Pin'}
       </Button>
       <Button
         look="bare"
+        className={tightOnPhones}
         onClick={() => arrange.mutate({ kind: isDecision ? 'note' : 'decision' })}
       >
         <Icon name={isDecision ? 'document' : 'decision'} />
         {isDecision ? 'Mark as note' : 'Mark as decision'}
       </Button>
+      <MoveDocument documentId={document.id} projectId={projectId} workspace={workspace} />
       <Button
         look="bare"
         size="icon"

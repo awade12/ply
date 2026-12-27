@@ -146,13 +146,17 @@ To keep a copy up to date, ask for `updatedSince` with the time of your last che
 
 ## Comments
 
-| Request                            | What it does                                                   |
-| ---------------------------------- | -------------------------------------------------------------- |
-| `GET /issues/{issue}/comments`     | Lists an issue’s comments, oldest first                        |
-| `POST /issues/{issue}/comments`    | Adds a comment                                                 |
-| `PATCH /comments/{comment}`        | Changes one of your own comments                               |
-| `DELETE /comments/{comment}`       | Deletes one of your own comments. It can be restored for a day |
-| `POST /comments/{comment}/restore` | Brings back a comment you deleted                              |
+| Request                                       | What it does                                                   |
+| --------------------------------------------- | -------------------------------------------------------------- |
+| `GET /issues/{issue}/comments`                | Lists an issue’s comments, oldest first                        |
+| `POST /issues/{issue}/comments`               | Adds a comment                                                 |
+| `PATCH /comments/{comment}`                   | Changes one of your own comments                               |
+| `DELETE /comments/{comment}`                  | Deletes one of your own comments. It can be restored for a day |
+| `POST /comments/{comment}/restore`            | Brings back a comment you deleted                              |
+| `POST /comments/{comment}/reactions`          | Reacts to a comment                                            |
+| `DELETE /comments/{comment}/reactions/{name}` | Takes back your reaction                                       |
+
+To react, send `{ "name": "heart" }`. The names are `thumbs-up`, `heart`, `party`, `laugh`, `eyes` and `thanks`. Every comment lists its `reactions` with who gave them. Reactions don't notify anyone or send a webhook.
 
 To mention someone, write `[@Theo](person:their-id)`. They're told right away.
 

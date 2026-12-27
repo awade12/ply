@@ -1,6 +1,7 @@
-import { findMentionedIds, showMentions } from '@tracker/contract'
+import { findMentionedIds, reactionInput, showMentions } from '@tracker/contract'
 import { z } from 'zod'
 import { addComment } from '../../../issue/comment/add-comment.ts'
+import { changeReaction } from '../../../issue/comment/reactions.ts'
 import { listMentions } from '../../../issue/mention/list-mentions.ts'
 import { nameIssue } from '../../place/describe-issue.ts'
 import { linkMentions } from '../../turn/link-mentions.ts'
@@ -27,6 +28,30 @@ export function addCommentTools({ server, database, actor, loadPlace }: ToolKit)
         const mentionedIds = findMentionedIds(linked)
         const told = people.filter(({ id }) => mentionedIds.includes(id)).map(({ name }) => name)
         return told.length > 0 ? `Comment added. It mentions ${told.join(', ')}.` : 'Comment added.'
+      }),
+  )
+
+  server.registerTool(
+    'react_to_comment',
+    {
+      title: 'React to a comment',
+      description:
+        'Add a small reaction to a comment, or take yours back. Nobody is notified, so use add_comment when someone needs an answer.',
+      inputSchema: z.object({
+        issue: issueName,
+        comment: z.int().positive().describe('The number of the comment, from read_issue'),
+        reaction: reactionInput.shape.name,
+        remove: z.boolean().default(false).describe('Takes your reaction back'),
+      }),
+      annotations: changes,
+    },
+    ({ issue, comment, reaction, remove }) =>
+      answer(async () => {
+        const wanted = { commentId: comment, name: reaction, isOn: !remove }
+        await takeTurn(database, actor, issue, (transaction, { id }) =>
+          changeReaction(transaction, actor.id, { ...wanted, issueId: id }),
+        )
+        return remove ? 'Reaction taken back.' : 'Reaction added.'
       }),
   )
 

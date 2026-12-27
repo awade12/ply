@@ -17,6 +17,7 @@ const phrases: Record<string, (about: string) => string> = {
   read_file: () => 'opened a file',
   add_file: (about) => `added a file to ${about}`,
   add_comment: (about) => `commented on ${about}`,
+  react_to_comment: (about) => `reacted to a comment on ${about}`,
   pass_issue: (about) => `passed ${about} on`,
   suggest_sorting: () => 'suggested answers for Sort',
   write_recap: () => 'wrote the recap',

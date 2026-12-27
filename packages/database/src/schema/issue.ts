@@ -1,4 +1,10 @@
-import type { RepeatRhythm, SortChoice, TemplateIssue, ViewFilters } from '@tracker/contract'
+import type {
+  ReactionName,
+  RepeatRhythm,
+  SortChoice,
+  TemplateIssue,
+  ViewFilters,
+} from '@tracker/contract'
 import { sql } from 'drizzle-orm'
 import {
   type AnyPgColumn,
@@ -236,4 +242,22 @@ export const mention = pgTable(
     doneAt: moment(),
   },
   (table) => [primaryKey({ columns: [table.commentId, table.userId] }), index().on(table.userId)],
+)
+
+export const commentReaction = pgTable(
+  'comment_reaction',
+  {
+    commentId: bigint({ mode: 'number' })
+      .notNull()
+      .references(() => event.id, { onDelete: 'cascade' }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text().$type<ReactionName>().notNull(),
+    createdAt: moment().defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.commentId, table.userId, table.name] }),
+    index().on(table.userId),
+  ],
 )

@@ -76,6 +76,11 @@ describe('public API', () => {
     expect((await call(path, undefined, 'DELETE')).status).toBe(204)
     expect((await call('/issues/APP-1/comments')).body.data).toHaveLength(1)
     expect((await call(`${path}/restore`, undefined, 'POST')).body.text).toBe('Uno')
+
+    const reacted = await call(`${path}/reactions`, { name: 'eyes' })
+    expect(reacted.body.reactions).toEqual([{ name: 'eyes', personIds: [first.body.authorId] }])
+    expect((await call(`${path}/reactions/eyes`, undefined, 'DELETE')).status).toBe(204)
+    expect((await call('/issues/APP-1/comments')).body.data[0].reactions).toEqual([])
   })
 
   it('plans projects, docs, cycles and labels', async () => {

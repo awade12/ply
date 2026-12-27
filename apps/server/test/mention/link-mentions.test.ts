@@ -39,5 +39,16 @@ it('lets an agent mention a person', async () => {
   const { mentions } = await work.read(`/moves/${work.organizationId}`)
   expect(mentions).toMatchObject([{ actorId: work.agent.id, number: 1 }])
   expect((await call('read_issue', { issue: 'APP-1' })).text).toContain('Is 3 right, @Sana?')
+
+  const readComment = async () => {
+    const { activity } = JSON.parse((await call('read_issue', { issue: 'APP-1' })).text)
+    return activity.find(({ did }: { did: string }) => did === 'commented')
+  }
+  const { comment } = await readComment()
+  await call('react_to_comment', { issue: 'APP-1', comment, reaction: 'eyes' })
+  expect((await readComment()).reactions).toEqual([{ name: 'eyes', from: ['Coding agent'] }])
+  await work.giveIssue('Another')
+  const elsewhere = { issue: 'APP-2', comment, reaction: 'heart' }
+  expect((await call('react_to_comment', elsewhere)).isError).toBe(true)
   await app.stop()
 })

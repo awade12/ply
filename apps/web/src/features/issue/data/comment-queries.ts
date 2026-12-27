@@ -1,3 +1,4 @@
+import type { ReactionName } from '@tracker/contract'
 import { api, readJson } from '../../../shared/api/client.ts'
 
 const findComment = (commentId: number) => ({ param: { commentId: String(commentId) } })
@@ -16,3 +17,9 @@ export const finishMention = (commentId: number) =>
 
 export const restoreComment = (commentId: number) =>
   readJson(api.comments[':commentId'].restore.$post(findComment(commentId)))
+
+export function changeReaction(commentId: number, name: ReactionName, isOn: boolean) {
+  const route = api.comments[':commentId'].reactions[':name']
+  const place = { param: { commentId: String(commentId), name } }
+  return readJson(isOn ? route.$put(place) : route.$delete(place))
+}

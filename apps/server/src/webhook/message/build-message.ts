@@ -2,7 +2,7 @@
 // Nothing is sent when there is nothing left to say, like a move that was already taken back.
 import { showMentions, stripMarkdown } from '@tracker/contract'
 import { cycle, eq, type event, issue, project, team, user } from '@tracker/database'
-import { showComment } from '../../public-api/issue/comment-shape.ts'
+import { showComments } from '../../public-api/issue/comment-shape.ts'
 import { readIssue } from '../../public-api/issue/issue-shape.ts'
 import { showCycle } from '../../public-api/plan/cycle-shape.ts'
 import { readProjects } from '../../public-api/plan/project-shape.ts'
@@ -82,7 +82,8 @@ async function writeIssue(
     }
     case 'comment.created': {
       if (saved.detail.deletedAt) return null
-      const comment = showComment(saved)
+      const [comment] = await showComments(place.database, [saved])
+      if (!comment) return null
       const words = shorten(stripMarkdown(showMentions(comment.text)))
       const text = `${who} commented on ${name}. ${words}`
       return { type, text, data: { issue: found, comment } }

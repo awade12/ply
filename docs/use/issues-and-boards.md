@@ -28,6 +28,8 @@ A new one comes even if the last one isn't done. To stop, choose **Stop repeatin
 
 Descriptions and comments can have lists, checklists, links and pictures. Type `/` to add something, or paste a screenshot.
 
+React to a comment when a whole answer is too much: point at it and choose the smile. Everyone sees who reacted, and nobody gets a notification. Choose the same one again to take it back.
+
 Add any other file to the issue itself: a PDF, a video, a spreadsheet. Choose Add files, or drop them anywhere on the issue. Pictures and videos open right there, PDFs open in a new tab, and everything can be downloaded. Remove one by accident and Undo brings it back. Files can be up to 100 MB, unless the person who hosts your Ply chose another limit.
 
 ## Split it up

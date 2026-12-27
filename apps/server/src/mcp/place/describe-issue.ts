@@ -38,7 +38,7 @@ export function summarizeIssue(issue: Issue, place: Place) {
 }
 
 function describeEvent(
-  { kind, actorId, detail, createdAt }: LoadedIssue['events'][number],
+  { id, kind, actorId, detail, createdAt, reactions }: LoadedIssue['events'][number],
   place: Place,
 ) {
   const { text, nextStep, from, to, fields, how, title, name } = detail
@@ -47,11 +47,19 @@ function describeEvent(
     at: createdAt,
     who: findName(place, actorId),
     did: kind,
+    comment: kind === 'commented' ? id : undefined,
     text: typeof text === 'string' ? showMentions(text) : nextStep || undefined,
     from: isPass ? findName(place, from) : from,
     to: isPass ? findName(place, to) : to,
     fields,
     file: name,
+    reactions:
+      reactions.length > 0
+        ? reactions.map(({ name, personIds }) => ({
+            name,
+            from: personIds.map((personId) => findName(place, personId)),
+          }))
+        : undefined,
     because: kind === 'issue-freed' && title ? `${title} was ${how}` : undefined,
   }
 }

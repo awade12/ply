@@ -1,13 +1,12 @@
-import type { Database } from '@tracker/database'
-import { makeDueIssues } from './make-next-issue.ts'
-
+// Skips a turn while the last one is still working, and lets it finish before the server stops.
 const checkMilliseconds = 60_000
 
-export function watchRepeats(database: Database) {
+export function runEveryMinute(work: () => Promise<unknown>) {
   let working: Promise<void> | null = null
 
   function check() {
-    working ??= makeDueIssues(database)
+    working ??= work()
+      .then(() => {})
       .catch(console.error)
       .finally(() => {
         working = null

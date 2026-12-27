@@ -8,6 +8,12 @@ Open the issue, choose who's next, and say what they need to do. The note stays 
 
 When it becomes your move, it shows up in **Your move**. Ply can also tell you while it's closed. Turn that on in Settings, under Profile.
 
+## Reminders
+
+When an issue you hold has a due date, Ply reminds you the day before, on the day, and once more if it's a day late. You get one message in the morning with everything in it, on your devices and by email, the same way as your moves. Issues that wait on another one are left out.
+
+Mornings follow the time zone of the browser you last opened Ply in. Turn reminders off in Settings, under Profile.
+
 ## Lime and amber
 
 - **Lime** means it's your move.

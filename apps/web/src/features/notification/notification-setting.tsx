@@ -3,16 +3,32 @@ import { Button } from '../../shared/ui/button.tsx'
 import { SettingRow, settingText } from '../settings/settings-page.tsx'
 import { notificationsQuery, useNotifications } from './notification-queries.ts'
 
+type ChoiceProps = { text: string; isOn: boolean; isBusy: boolean; onChange: () => void }
+
+function Choice({ text, isOn, isBusy, onChange }: ChoiceProps) {
+  return (
+    <div className="flex min-h-8 w-full items-center gap-3">
+      <p className={`flex-1 ${settingText}`}>
+        {text} {isOn ? 'are on' : 'are off'}
+      </p>
+      <Button look={isOn ? 'bare' : 'quiet'} disabled={isBusy} onClick={onChange}>
+        {isOn ? 'Turn off' : 'Turn on'}
+      </Button>
+    </div>
+  )
+}
+
 export function NotificationSetting() {
   const { data } = useQuery(notificationsQuery)
-  const { turnOn, turnOff, setByEmail } = useNotifications()
+  const { turnOn, turnOff, change } = useNotifications()
   if (!data) return null
-  const error = turnOn.error ?? turnOff.error ?? setByEmail.error
+  const { isOn, byEmail, forDueDates, publicKey } = data
+  const error = turnOn.error ?? turnOff.error ?? change.error
 
   return (
     <SettingRow
       label="When it’s your move"
-      hint="And when someone mentions you, even with Ply closed"
+      hint="And when someone mentions you or something is due, even with Ply closed"
     >
       {!data.canPush && <p className={`py-1 ${settingText}`}>This browser has no notifications.</p>}
       {data.isBlocked && (
@@ -22,33 +38,27 @@ export function NotificationSetting() {
         </p>
       )}
       {data.canPush && !data.isBlocked && (
-        <div className="flex min-h-8 w-full items-center gap-3">
-          <p className={`flex-1 ${settingText}`}>
-            Notifications on this device {data.isOn ? 'are on' : 'are off'}
-          </p>
-          {data.isOn ? (
-            <Button look="bare" disabled={turnOff.isPending} onClick={() => turnOff.mutate()}>
-              Turn off
-            </Button>
-          ) : (
-            <Button disabled={turnOn.isPending} onClick={() => turnOn.mutate(data.publicKey)}>
-              Turn on
-            </Button>
-          )}
-        </div>
+        <Choice
+          text="Notifications on this device"
+          isOn={isOn}
+          isBusy={turnOn.isPending || turnOff.isPending}
+          onChange={() => (isOn ? turnOff.mutate() : turnOn.mutate(publicKey))}
+        />
       )}
       {data.canEmail && (
-        <div className="flex min-h-8 w-full items-center gap-3">
-          <p className={`flex-1 ${settingText}`}>Emails {data.byEmail ? 'are on' : 'are off'}</p>
-          <Button
-            look={data.byEmail ? 'bare' : 'quiet'}
-            disabled={setByEmail.isPending}
-            onClick={() => setByEmail.mutate(!data.byEmail)}
-          >
-            {data.byEmail ? 'Turn off' : 'Turn on'}
-          </Button>
-        </div>
+        <Choice
+          text="Emails"
+          isOn={byEmail}
+          isBusy={change.isPending}
+          onChange={() => change.mutate({ byEmail: !byEmail })}
+        />
       )}
+      <Choice
+        text="Morning reminders for due dates"
+        isOn={forDueDates}
+        isBusy={change.isPending}
+        onChange={() => change.mutate({ forDueDates: !forDueDates })}
+      />
       {error && (
         <p role="alert" className="py-1 text-danger">
           {error.message}

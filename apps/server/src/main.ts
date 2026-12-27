@@ -6,7 +6,9 @@ import { purgeDeleted } from './deleted/purge-deleted.ts'
 import { readEnvironment } from './environment.ts'
 import { purgeFiles } from './file/purge-files.ts'
 import { purgeComments } from './issue/comment/deleted-comments.ts'
-import { watchRepeats } from './issue/repeat/watch-repeats.ts'
+import { makeDueIssues } from './issue/repeat/make-next-issue.ts'
+import { runEveryMinute } from './live/every-minute.ts'
+import { remindPeople } from './notification/due/remind-people.ts'
 import { watchMentions } from './notification/mention/watch-mentions.ts'
 import { watchMoves } from './notification/move/watch-moves.ts'
 import { createServices } from './services.ts'
@@ -25,7 +27,8 @@ const watchers = [
   watchMoves(services),
   watchMentions(services),
   watchDeliveries(services),
-  watchRepeats(services.database),
+  runEveryMinute(() => makeDueIssues(services.database)),
+  runEveryMinute(() => remindPeople(services)),
 ]
 const hostname = environment.NODE_ENV === 'production' ? undefined : '127.0.0.1'
 const server = serve(

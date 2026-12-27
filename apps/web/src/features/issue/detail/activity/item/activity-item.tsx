@@ -3,6 +3,7 @@ import { Avatar } from '../../../../../shared/ui/avatar.tsx'
 import type { IssueContext } from '../../../data/issue-context.ts'
 import type { IssueEvent } from '../../../data/issue-queries.ts'
 import { CommentActions } from './comment-actions.tsx'
+import { ReactionList, ReactionPicker, useReactions } from './comment-reactions.tsx'
 import { CommentText } from './comment-text.tsx'
 import { describeEvent, describeTime } from './describe-event.ts'
 
@@ -21,7 +22,7 @@ export function ActivityItem(props: ActivityItemProps) {
   const actor = people.find(({ id }) => id === event.actorId)
   const { action, note } = describeEvent(event, people)
   const isComment = event.kind === 'commented'
-  const canChange = isComment && event.actorId === context.userId && !isEditing
+  const { toggle, error } = useReactions(event, context.userId)
   return (
     <div
       id={isComment ? `comment-${event.id}` : undefined}
@@ -40,12 +41,15 @@ export function ActivityItem(props: ActivityItemProps) {
             </time>
             {Boolean(event.detail.editedAt) && ' · edited'}
           </p>
-          {canChange && (
+          {isComment && !isEditing && (
             <CommentActions
               commentId={event.id}
+              isMine={event.actorId === context.userId}
               onEdit={() => setIsEditing(true)}
               onDeleted={() => onDeleted(event.id)}
-            />
+            >
+              <ReactionPicker onPick={toggle} />
+            </CommentActions>
           )}
         </div>
         {note && isComment && (
@@ -57,6 +61,12 @@ export function ActivityItem(props: ActivityItemProps) {
             isEditing={isEditing}
             onClose={() => setIsEditing(false)}
           />
+        )}
+        {isComment && <ReactionList shown={event.reactions} context={context} onToggle={toggle} />}
+        {error && (
+          <p role="alert" className="mt-1 text-danger">
+            {error.message}
+          </p>
         )}
         {note && !isComment && (
           <p className="mt-1 text-sm leading-[22px] wrap-anywhere whitespace-pre-wrap text-ink-soft">

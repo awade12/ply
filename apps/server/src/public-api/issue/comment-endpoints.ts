@@ -1,13 +1,14 @@
-import { commentInput } from '@tracker/contract'
+import { commentInput, reactionInput } from '@tracker/contract'
 import { and, asc, type Database, eq, event, gt } from '@tracker/database'
 import { z } from 'zod'
 import { notFound, requireIssue } from '../../account/access.ts'
 import { addComment } from '../../issue/comment/add-comment.ts'
 import { deleteComment, editComment, restoreComment } from '../../issue/comment/change-comment.ts'
 import { isShown } from '../../issue/comment/deleted-comments.ts'
+import { changeReaction } from '../../issue/comment/reactions.ts'
 import { defineEndpoint } from '../request/endpoint.ts'
 import { cutPage, listOf, paging } from '../request/shapes.ts'
-import { commentId, commentShape, showComment } from './comment-shape.ts'
+import { commentId, commentShape, showComments } from './comment-shape.ts'
 import { findIssueId, issueParams } from './issue-endpoints.ts'
 
 const group = 'Comments'
@@ -17,12 +18,13 @@ const body = z.strictObject(commentInput.shape)
 const isComment = and(eq(event.kind, 'commented'), isShown)
 
 async function readComment(database: Database, wantedId: number) {
-  const [found] = await database
+  const rows = await database
     .select()
     .from(event)
     .where(and(eq(event.id, wantedId), isComment))
+  const [found] = await showComments(database, rows)
   if (!found) throw notFound()
-  return showComment(found)
+  return found
 }
 
 export const commentEndpoints = [
@@ -46,7 +48,7 @@ export const commentEndpoints = [
         .orderBy(asc(event.id))
         .limit(limit + 1)
       const { data, nextCursor } = cutPage(rows, limit, (row) => String(row.id))
-      return { data: data.map(showComment), nextCursor }
+      return { data: await showComments(caller.database, data), nextCursor }
     },
   }),
   defineEndpoint({
@@ -101,5 +103,29 @@ export const commentEndpoints = [
       await restoreComment(database, actor.id, Number(comment))
       return readComment(database, Number(comment))
     },
+  }),
+  defineEndpoint({
+    method: 'post',
+    path: '/comments/{comment}/reactions',
+    name: 'addReaction',
+    about: 'Reacts to a comment',
+    group,
+    params,
+    body: z.strictObject(reactionInput.shape),
+    answer: commentShape,
+    run: async ({ params: { comment }, body: { name }, database, actor }) => {
+      await changeReaction(database, actor.id, { commentId: Number(comment), name, isOn: true })
+      return readComment(database, Number(comment))
+    },
+  }),
+  defineEndpoint({
+    method: 'delete',
+    path: '/comments/{comment}/reactions/{name}',
+    name: 'removeReaction',
+    about: 'Takes back your reaction',
+    group,
+    params: params.extend(reactionInput.shape),
+    run: ({ params: { comment, name }, database, actor }) =>
+      changeReaction(database, actor.id, { commentId: Number(comment), name, isOn: false }),
   }),
 ]

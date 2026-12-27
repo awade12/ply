@@ -89,6 +89,19 @@ export const commentInput = z.object({
   text: z.string().trim().min(1).max(10_000, 'This comment is too long'),
 })
 
+export const reactions = [
+  { name: 'thumbs-up', emoji: '👍', label: 'Thumbs up' },
+  { name: 'heart', emoji: '❤️', label: 'Heart' },
+  { name: 'party', emoji: '🎉', label: 'Party' },
+  { name: 'laugh', emoji: '😄', label: 'Laugh' },
+  { name: 'eyes', emoji: '👀', label: 'Eyes' },
+  { name: 'thanks', emoji: '🙏', label: 'Thanks' },
+] as const
+
+export type ReactionName = (typeof reactions)[number]['name']
+
+export const reactionInput = z.object({ name: z.enum(reactions.map(({ name }) => name)) })
+
 export type CreateIssueInput = z.input<typeof createIssueInput>
 export type PassIssueInput = z.infer<typeof passIssueInput>
 export type UpdateIssueInput = z.infer<typeof updateIssueInput>

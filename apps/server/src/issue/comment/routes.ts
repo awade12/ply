@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator'
-import { commentInput } from '@tracker/contract'
+import { commentInput, reactionInput } from '@tracker/contract'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { requireUser } from '../../account/session.ts'
@@ -7,9 +7,14 @@ import type { Services } from '../../services.ts'
 import { markMentionDone } from '../mention/save-mentions.ts'
 import { addComment } from './add-comment.ts'
 import { deleteComment, editComment, restoreComment } from './change-comment.ts'
+import { changeReaction } from './reactions.ts'
 
 const issuePath = zValidator('param', z.object({ issueId: z.uuid() }))
 const commentPath = zValidator('param', z.object({ commentId: z.coerce.number().int().positive() }))
+const reactionPath = zValidator(
+  'param',
+  z.object({ commentId: z.coerce.number().int().positive(), ...reactionInput.shape }),
+)
 const comment = zValidator('json', commentInput)
 
 export function createCommentRoutes(services: Services) {
@@ -37,6 +42,16 @@ export function createCommentRoutes(services: Services) {
     .post('/comments/:commentId/done', commentPath, async (context) => {
       const { commentId } = context.req.valid('param')
       await markMentionDone(database, context.var.user.id, commentId)
+      return context.json({ saved: true })
+    })
+    .put('/comments/:commentId/reactions/:name', reactionPath, async (context) => {
+      const reaction = context.req.valid('param')
+      await changeReaction(database, context.var.user.id, { ...reaction, isOn: true })
+      return context.json({ saved: true })
+    })
+    .delete('/comments/:commentId/reactions/:name', reactionPath, async (context) => {
+      const reaction = context.req.valid('param')
+      await changeReaction(database, context.var.user.id, { ...reaction, isOn: false })
       return context.json({ saved: true })
     })
 }

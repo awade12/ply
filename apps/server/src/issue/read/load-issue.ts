@@ -13,6 +13,7 @@ import {
 import { HTTPException } from 'hono/http-exception'
 import { listFiles } from '../../file/issue-files.ts'
 import { isShown } from '../comment/deleted-comments.ts'
+import { listReactions } from '../comment/reactions.ts'
 import { selectIssues } from './select-issues.ts'
 
 export function loadIssue(database: Database, teamId: string, number: number) {
@@ -38,7 +39,7 @@ export function loadIssue(database: Database, teamId: string, number: number) {
         transaction,
         and(inArray(issue.id, heldUp), ne(issue.status, 'done')),
       ).orderBy(asc(issue.number))
-      const events = await transaction
+      const history = await transaction
         .select({
           id: event.id,
           kind: event.kind,
@@ -50,6 +51,9 @@ export function loadIssue(database: Database, teamId: string, number: number) {
         .from(event)
         .where(and(eq(event.issueId, found.id), isShown))
         .orderBy(asc(event.id))
+      const commentIds = history.filter(({ kind }) => kind === 'commented').map(({ id }) => id)
+      const reactions = await listReactions(transaction, commentIds)
+      const events = history.map((each) => ({ ...each, reactions: reactions.get(each.id) ?? [] }))
       const files = await listFiles(transaction, found.id)
       return { issue: found, parent, subIssues, waiters, events, files }
     },

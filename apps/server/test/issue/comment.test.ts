@@ -76,3 +76,29 @@ it('erases a deleted comment after a day', async () => {
   await purgeComments(app.database)
   expect(await findSaved()).toHaveLength(0)
 })
+
+it('shows who reacted, and lets people take it back', async () => {
+  const { cookie, path, comment, readComments } = await startComment()
+  const readReactions = async () => (await readComments())[0].reactions
+
+  await app.send(`${path}/reactions/heart`, undefined, cookie, 'PUT')
+  await app.send(`${path}/reactions/heart`, undefined, cookie, 'PUT')
+  await app.send(`${path}/reactions/party`, undefined, cookie, 'PUT')
+  expect(await readReactions()).toEqual([
+    { name: 'heart', personIds: [comment.actorId] },
+    { name: 'party', personIds: [comment.actorId] },
+  ])
+  await app.send(`${path}/reactions/heart`, undefined, cookie, 'DELETE')
+  expect(await readReactions()).toEqual([{ name: 'party', personIds: [comment.actorId] }])
+
+  const outsider = await app.signIn('Imogen')
+  const attempts = await Promise.all([
+    app.send(`${path}/reactions/heart`, undefined, outsider.cookie, 'PUT'),
+    app.send(`${path}/reactions/party`, undefined, outsider.cookie, 'DELETE'),
+    app.send(`${path}/reactions/shrug`, undefined, cookie, 'PUT'),
+  ])
+  expect(attempts.map(({ status }) => status)).toEqual([404, 404, 400])
+
+  await app.send(path, undefined, cookie, 'DELETE')
+  expect((await app.send(`${path}/reactions/eyes`, undefined, cookie, 'PUT')).status).toBe(404)
+})

@@ -2,9 +2,10 @@ import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { AppState } from '@excalidraw/excalidraw/types'
 import { readStyle, type Style } from '../look/read-style.ts'
 
-export type Picked = 'none' | 'note' | 'drawing'
+export type Picked = 'none' | 'note' | 'issue' | 'drawing'
 type Things = {
   count: number
+  noteCount: number
   isGrouped: boolean
   isLocked: boolean
   hasLocked: boolean
@@ -14,23 +15,37 @@ export type Look = { tool: string; picked: Picked; zoom: number; style: Style; t
 
 export const isNote = (element: ExcalidrawElement) => element.customData?.isNote === true
 
+export function readIssueId({ customData }: ExcalidrawElement) {
+  return typeof customData?.issueId === 'string' ? customData.issueId : undefined
+}
+
+function describePicked(things: ExcalidrawElement[]): Picked {
+  if (things.length === 0) return 'none'
+  if (things.every(isNote)) return 'note'
+  return things.every(readIssueId) ? 'issue' : 'drawing'
+}
+
 export function readLook(elements: readonly ExcalidrawElement[], state: AppState): Look {
   const picked = elements.filter(({ id, isDeleted }) => !isDeleted && state.selectedElementIds[id])
   const things = picked.filter((element) => !(element.type === 'text' && element.containerId))
-  const drawings = things.filter((element) => !isNote(element))
-  const ids = new Set(things.map(({ id }) => id))
+  const drawn = things.filter((element) => !readIssueId(element))
+  const ids = new Set(drawn.map(({ id }) => id))
   const labels = elements.filter(
     (one) => one.type === 'text' && !one.isDeleted && ids.has(one.containerId ?? ''),
   )
-  const isForNote = things.length > 0 && drawings.length === 0
+  const written = new Set(
+    labels.flatMap((one) => (one.type === 'text' && one.text.trim() ? [one.containerId] : [])),
+  )
+  const kind = describePicked(things)
   const { type, customType } = state.activeTool
   return {
     tool: type === 'custom' ? (customType ?? type) : type,
-    picked: picked.length === 0 ? 'none' : drawings.length > 0 ? 'drawing' : 'note',
+    picked: kind,
     zoom: Math.round(state.zoom.value * 100),
-    style: readStyle([...things, ...labels], state, isForNote),
+    style: readStyle([...drawn, ...labels], state, kind === 'note'),
     things: {
       count: things.length,
+      noteCount: things.filter((one) => isNote(one) && written.has(one.id)).length,
       isGrouped: Object.values(state.selectedGroupIds).some(Boolean),
       isLocked: things.length > 0 && things.every(({ locked }) => locked),
       hasLocked: elements.some(({ locked, isDeleted }) => locked && !isDeleted),

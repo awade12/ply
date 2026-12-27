@@ -56,6 +56,10 @@ Choose `+` at the top of the sidebar, then Board. A board is a page you draw on,
 | Picture     | Adds a picture. You can also paste one                                  | `9` |
 | Rub out     | Removes what you drag over                                              | `E` |
 
+When notes are ready to be worked on, pick them and choose Make issues. Each note becomes an issue: its first line is the title, and the rest is the description. They're in Sort until someone has them, unless your team turned Sort off. With more than one team, choose the team next to the button. Undo takes it all back.
+
+An issue on a board shows its status and whose move it is, and stays up to date. Choose its number, or double-click it, to open it. You can move it and connect it like anything else. Deleting it from the board doesn't delete the issue.
+
 A frame keeps things together. What's inside moves with it, and double-clicking its name changes it. Press `F` to draw one.
 
 Choose the sliders next to the colors to change how something looks: how it's filled, dashed or dotted lines, how thick they are, straight, curved or cornered arrows, and the size and font of words. It changes what you picked, or what you draw next.

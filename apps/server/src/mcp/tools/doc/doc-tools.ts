@@ -78,13 +78,13 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
     {
       title: 'Read a doc',
       description:
-        'The text of a doc as Markdown, and the version you need to change it. A board gives everything on it instead: where each thing is, what the arrows connect, and which things sit close together. x goes right and y goes down.',
+        'The text of a doc as Markdown, and the version you need to change it. A board gives everything on it instead: where each thing is, what the arrows connect, which things sit close together, and which ones are issues. x goes right and y goes down.',
       inputSchema: z.object({ doc: docId }),
       annotations: reads,
     },
     ({ doc }) =>
       answer(async () => {
-        const { document, project, text: found } = await readDoc(database, actor, doc)
+        const { document, project, names, text: found } = await readDoc(database, actor, doc)
         const {
           version,
           kind,
@@ -107,7 +107,7 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
           hasCover: project ? undefined : hasCover,
         }
         if (isBoard) {
-          const board = describeBoard(boardContent.parse(document.content))
+          const board = describeBoard(boardContent.parse(document.content), names)
           return { doc, version, ...facts, ...board }
         }
         return { doc, version, ...facts, text: found }

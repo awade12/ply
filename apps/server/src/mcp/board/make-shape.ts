@@ -1,7 +1,7 @@
 // writeLabel gives back the thing, tall enough for its words, and the label that belongs in it.
 import { randomInt, randomUUID } from 'node:crypto'
 import { findHeight, padding, wrapText } from './draw/lay-out.ts'
-import { type BoardColor, boardColors, isNote, noteInk, type Shape } from './shape.ts'
+import { type BoardColor, boardColors, isNote, noteInk, readIssueId, type Shape } from './shape.ts'
 
 export const thingKinds = ['note', 'box', 'circle', 'diamond', 'text', 'arrow'] as const
 
@@ -99,21 +99,23 @@ export function writeLabel(one: Shape, text: string, before = makeShape('text'))
   const height = isArrow ? one.height : Math.max(one.height, findHeight(one, wrapped.height))
   const holder = { ...one, height }
   const [middleX, middleY] = isArrow ? findMiddle(one) : [one.width / 2, height / 2]
-  const place = isNote(one)
-    ? { x: one.x + padding, y: one.y + padding, textAlign: 'left', verticalAlign: 'top' }
-    : {
-        x: one.x + middleX - wrapped.width / 2,
-        y: one.y + middleY - wrapped.height / 2,
-        textAlign: 'center',
-        verticalAlign: 'middle',
-      }
+  const ink = readIssueId(one) ? boardColors.white : one.strokeColor
+  const place =
+    isNote(one) || readIssueId(one)
+      ? { x: one.x + padding, y: one.y + padding, textAlign: 'left', verticalAlign: 'top' }
+      : {
+          x: one.x + middleX - wrapped.width / 2,
+          y: one.y + middleY - wrapped.height / 2,
+          textAlign: 'center',
+          verticalAlign: 'middle',
+        }
   const label: Shape = {
     ...before,
     ...wrapped,
     ...place,
     originalText: text,
     containerId: one.id,
-    strokeColor: isNote(one) ? noteInk : one.strokeColor,
+    strokeColor: isNote(one) ? noteInk : ink,
   }
   const others = (one.boundElements ?? []).filter(({ id }) => id !== label.id)
   return {

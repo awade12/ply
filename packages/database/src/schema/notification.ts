@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { boolean, date, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { user } from './account/sign-in.ts'
 
 const userId = () =>
@@ -22,4 +22,7 @@ export const pushDevice = pgTable(
 export const notificationChoice = pgTable('notification_choice', {
   userId: userId().primaryKey(),
   byEmail: boolean().default(true).notNull(),
+  forDueDates: boolean().default(true).notNull(),
+  timeZone: text(),
+  remindedOn: date({ mode: 'string' }),
 })

@@ -1,4 +1,5 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
+import type { NotificationInput } from '@tracker/contract'
 import { api, readJson } from '../../shared/api/client.ts'
 import { canPush, findSubscription, turnOffDevice, turnOnDevice, usesKey } from './push-device.ts'
 
@@ -26,9 +27,9 @@ export function useNotifications() {
   const onSettled = () => client.invalidateQueries(notificationsQuery)
   const turnOn = useMutation({ mutationFn: turnOnDevice, onSettled })
   const turnOff = useMutation({ mutationFn: turnOffDevice, onSettled })
-  const setByEmail = useMutation({
-    mutationFn: (byEmail: boolean) => readJson(route.$patch({ json: { byEmail } })),
+  const change = useMutation({
+    mutationFn: (json: NotificationInput) => readJson(route.$patch({ json })),
     onSettled,
   })
-  return { turnOn, turnOff, setByEmail }
+  return { turnOn, turnOff, change }
 }

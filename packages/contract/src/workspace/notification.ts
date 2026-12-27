@@ -1,5 +1,6 @@
 // The server sends to these addresses by itself, so only the push services of real browsers are allowed.
 import { z } from 'zod'
+import { timeZoneName } from '../time/time-zone.ts'
 
 const pushHosts =
   /^(fcm\.googleapis\.com|(.+\.)?(push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com))$/
@@ -15,4 +16,9 @@ export const addDeviceInput = z.object({
 
 export const forgetDeviceInput = z.object({ endpoint })
 
-export const notificationInput = z.object({ byEmail: z.boolean() })
+export const notificationInput = z
+  .object({ byEmail: z.boolean(), forDueDates: z.boolean(), timeZone: timeZoneName })
+  .partial()
+  .refine((input) => Object.keys(input).length > 0, 'Choose something to change')
+
+export type NotificationInput = z.infer<typeof notificationInput>

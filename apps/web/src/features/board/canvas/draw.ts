@@ -10,7 +10,7 @@ import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import type { Fill } from '../look/read-style.ts'
 import { isShape } from '../tools/tools.ts'
 import { type BoardColor, readColor } from './board-colors.ts'
-import { isNote } from './read-look.ts'
+import { isNote, readIssueId } from './read-look.ts'
 
 const noteSize = 160
 const strengths = { solid: '38', sketch: '99' }
@@ -69,7 +69,11 @@ export function fillPicked(api: ExcalidrawImperativeAPI, fill: Fill) {
   const { selectedElementIds } = api.getAppState()
   api.updateScene({
     elements: api.getSceneElementsIncludingDeleted().map((element) => {
-      const isWanted = selectedElementIds[element.id] && isShape(element.type) && !isNote(element)
+      const isWanted =
+        selectedElementIds[element.id] &&
+        isShape(element.type) &&
+        !isNote(element) &&
+        !readIssueId(element)
       if (!isWanted) return element
       const backgroundColor = readFillColor(element.strokeColor, fill)
       const fillStyle = fill === 'sketch' ? 'hachure' : 'solid'
@@ -92,17 +96,19 @@ export function routeCorners(api: ExcalidrawImperativeAPI) {
 export function paintPicked(api: ExcalidrawImperativeAPI, color: BoardColor) {
   const { selectedElementIds } = api.getAppState()
   const elements = api.getSceneElementsIncludingDeleted()
-  const notes = new Set(elements.filter(isNote).map(({ id }) => id))
+  const papers = new Set(
+    elements.filter((one) => isNote(one) || readIssueId(one)).map(({ id }) => id),
+  )
   const paint = readColor(color)
   const isPicked = (element: ExcalidrawElement) =>
     selectedElementIds[element.id] ||
     (element.type === 'text' && element.containerId && selectedElementIds[element.containerId])
   api.updateScene({
     elements: elements.map((element) => {
-      if (!isPicked(element)) return element
+      if (!isPicked(element) || readIssueId(element)) return element
       if (isNote(element)) return newElementWith(element, { backgroundColor: paint })
-      const isOnNote = element.type === 'text' && notes.has(element.containerId ?? '')
-      if (isOnNote) return element
+      const isOnPaper = element.type === 'text' && papers.has(element.containerId ?? '')
+      if (isOnPaper) return element
       const backgroundColor =
         element.backgroundColor === 'transparent'
           ? 'transparent'

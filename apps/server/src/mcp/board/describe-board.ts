@@ -1,6 +1,6 @@
 // What an app needs to picture a board: every thing on it, what the arrows connect and what sits together.
 import type { BoardContent } from '@tracker/contract'
-import { boardColors, isNote, type Shape, shape } from './shape.ts'
+import { boardColors, isNote, readIssueId, type Shape, shape } from './shape.ts'
 
 const near = 60
 
@@ -11,7 +11,13 @@ const kinds: Record<string, string> = {
   image: 'picture',
 }
 
-const readKind = (one: Shape) => (isNote(one) ? 'note' : (kinds[one.type] ?? one.type))
+function readKind(one: Shape) {
+  if (readIssueId(one)) return 'issue'
+  return isNote(one) ? 'note' : (kinds[one.type] ?? one.type)
+}
+
+export const listBoardIssues = ({ elements }: BoardContent) =>
+  elements.flatMap((element) => readIssueId(shape.parse(element)) ?? [])
 
 const readColor = (one: Shape) => {
   const code = (isNote(one) ? one.backgroundColor : one.strokeColor)?.toLowerCase()
@@ -40,7 +46,7 @@ function findGroups(shapes: Shape[]) {
   return groups
 }
 
-export function describeBoard({ elements }: BoardContent) {
+export function describeBoard({ elements }: BoardContent, names: Map<string, string>) {
   const shapes = elements.map((element) => shape.parse(element))
   const ids = new Set(shapes.map(({ id }) => id))
   const isLabel = ({ containerId }: Shape) => Boolean(containerId && ids.has(containerId))
@@ -53,6 +59,7 @@ export function describeBoard({ elements }: BoardContent) {
     things: things.map((one) => ({
       id: one.id,
       kind: readKind(one),
+      issue: names.get(readIssueId(one) ?? ''),
       text: labels.get(one.id) ?? one.originalText ?? one.text ?? one.name ?? undefined,
       color: readColor(one),
       inside: one.frameId ?? undefined,

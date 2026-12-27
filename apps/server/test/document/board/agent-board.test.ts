@@ -113,6 +113,31 @@ describe('connected apps on boards', () => {
     expect(refused).toMatchObject({ isError: true, text: expect.stringContaining('turn') })
   })
 
+  it('see which things are issues, and move them without rewriting them', async () => {
+    const { ask, call, read, cookie, team } = await startBoards()
+    const made = await app.send(`/api/teams/${team.id}/issues`, { title: 'Fix the lock' }, cookie)
+    const { id: issueId, number } = await made.json()
+    const { doc, version } = await ask('create_board', { title: 'Plan' })
+    const card = { type: 'rectangle', x: 0, y: 0, width: 160, height: 160 }
+    const elements = [
+      { id: 'card', ...card, customData: { issueId }, strokeColor: 'transparent' },
+      { id: 'words', type: 'text', containerId: 'card', text: 'Fix the lock' },
+      { id: 'odd', ...card, x: 900, customData: { issueId: 'nothing' } },
+    ]
+    const body = { title: 'Plan', content: { type: 'board', elements }, version }
+    await app.send(`/api/documents/${doc}`, body, cookie, 'PUT')
+    const before = await read(doc)
+    const issue = expect.stringMatching(new RegExp(`-${number}$`))
+    expect(before.find('Fix the lock')).toMatchObject({ id: 'card', kind: 'issue', issue })
+    expect(before.things.find(({ id }: Thing) => id === 'odd').kind).toBe('box')
+
+    const draw = (change: Record<string, unknown>) =>
+      call('draw_on_board', { doc, version: before.version, change: [{ id: 'card', ...change }] })
+    expect((await draw({ text: 'Something else' })).text).toContain('update_issue')
+    expect((await draw({ x: 400 })).isError).toBeFalsy()
+    expect((await read(doc)).find('Fix the lock')).toMatchObject({ kind: 'issue', issue, x: 400 })
+  })
+
   it('see frames, move what is inside with them, and leave it when one goes away', async () => {
     const { ask, read, cookie } = await startBoards()
     const { doc } = await ask('create_board', { title: 'Frames' })

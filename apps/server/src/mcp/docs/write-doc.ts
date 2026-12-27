@@ -2,6 +2,7 @@
 import type { JSONContent } from '@tiptap/core'
 import { boardContent, type DocumentKind, listBoardWords, type PageIcon } from '@tracker/contract'
 import {
+  and,
   type Database,
   type document,
   eq,
@@ -15,6 +16,7 @@ import { createDocument } from '../../document/change-document.ts'
 import type { DocumentPlace } from '../../document/document-place.ts'
 import { saveDocument } from '../../document/save-document.ts'
 import type { Actor } from '../actor.ts'
+import { listBoardIssues } from '../board/describe-board.ts'
 import { refuse } from '../place/find-by-name.ts'
 import { findIssue } from '../place/find-issue.ts'
 import { changeBlocks, readMarkdown, requireValid, writeMarkdown } from './convert-doc.ts'
@@ -28,14 +30,17 @@ function listBlocks(content: JSONContent, type: string) {
   return found
 }
 
-async function nameIssues(reader: Database | Transaction, content: JSONContent) {
-  const ids = listBlocks(content, 'issueBlock').map(({ attrs }) => String(attrs?.issueId))
+async function nameIssues(
+  reader: Database | Transaction,
+  { organizationId }: Actor,
+  ids: string[],
+) {
   if (ids.length === 0) return new Map<string, string>()
   const rows = await reader
     .select({ id: issue.id, code: team.code, number: issue.number })
     .from(issue)
     .innerJoin(team, eq(team.id, issue.teamId))
-    .where(inArray(issue.id, ids))
+    .where(and(inArray(issue.id, ids), eq(team.organizationId, organizationId)))
   return new Map(rows.map(({ id, code, number }) => [id, `${code}-${number}`]))
 }
 
@@ -67,10 +72,17 @@ export async function requireOwnDoc(reader: Database | Transaction, actor: Actor
 export async function readDoc(reader: Database | Transaction, actor: Actor, docId: string) {
   const { document, project } = await requireOwnDoc(reader, actor, docId)
   if (document.isBoard) {
-    const words = listBoardWords(document.content).join('\n\n')
-    return { document, project, names: new Map<string, string>(), text: words }
+    const text = listBoardWords(document.content).join('\n\n')
+    const names = await nameIssues(
+      reader,
+      actor,
+      listBoardIssues(boardContent.parse(document.content)),
+    )
+    return { document, project, names, text }
   }
-  const names = await nameIssues(reader, document.content)
+  const linked = listBlocks(document.content, 'issueBlock')
+  const ids = linked.map(({ attrs }) => String(attrs?.issueId))
+  const names = await nameIssues(reader, actor, ids)
   const named = changeBlocks(document.content, (block) => {
     if (block.type !== 'issueBlock') return block
     const issueId = String(block.attrs?.issueId)

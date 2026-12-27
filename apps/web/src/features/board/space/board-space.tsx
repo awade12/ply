@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { quick } from '../../../shared/motion/transitions.ts'
+import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { type OpenDocument, uploadImage } from '../../document/documents-query.ts'
 import { DocumentStatus } from '../../document/editor/document-status.tsx'
@@ -16,6 +17,10 @@ import type { IssueContext } from '../../issue/data/issue-context.ts'
 import type { BoardSlots } from '../board-screen.tsx'
 import { readColor } from '../canvas/board-colors.ts'
 import { pressKey } from '../canvas/draw.ts'
+import { IssueCards } from '../issues/issue-cards.tsx'
+import { MadeIssues, MakeIssues } from '../issues/make-issues.tsx'
+import { useNoteIssues } from '../issues/use-note-issues.ts'
+import { useOpenCard } from '../issues/use-open-card.ts'
 import { LookWindow } from '../look/look-window.tsx'
 import { BoardMenu, type MenuPlace } from '../menu/board-menu.tsx'
 import { savePicture } from '../menu/save-picture.ts'
@@ -38,6 +43,8 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
   const { api, title, state, turn, problem, setProblem, ...drawing } = useBoard(board, userId)
   const tools = useTools(api, holder)
   const { look, act } = tools
+  const noteIssues = useNoteIssues(api, setProblem)
+  const cards = useOpenCard(api, context)
   const [menuPlace, setMenuPlace] = useState<MenuPlace>()
   const [isLookOpen, setIsLookOpen] = useState(false)
   const [isNew] = useState(board.version === 1 && board.title === '')
@@ -87,9 +94,24 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
         const isTyping =
           event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
         const hasCommand = event.metaKey || event.ctrlKey || event.altKey
+        const isOnCanvas = !(
+          event.target instanceof HTMLElement && event.target.closest('button, a')
+        )
+        const isUndo = event.key === 'z' && (event.metaKey || event.ctrlKey) && !event.shiftKey
+        if (isUndo && !isTyping && noteIssues.made) {
+          event.stopPropagation()
+          return noteIssues.undo()
+        }
+        if (event.key === 'Enter' && !isTyping && isOnCanvas && cards.openPicked()) {
+          return event.stopPropagation()
+        }
         if (event.key !== 'n' || isTyping || hasCommand || turn.isWatching) return
         event.stopPropagation()
         tools.chooseTool('note')
+      }}
+      onDoubleClickCapture={(event) => {
+        const isOnCanvas = event.target instanceof HTMLCanvasElement
+        if (isOnCanvas && cards.openAt(event)) event.stopPropagation()
       }}
       onKeyDown={(event) => {
         if (!(event.target instanceof Node && event.currentTarget.contains(event.target))) return
@@ -129,6 +151,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
           if (tool.type === 'custom') setTimeout(() => tools.placeNote(origin))
         }}
       />
+      <IssueCards api={api} context={context} />
       {!turn.isWatching && (
         <div className="absolute bottom-6 left-3 z-10 flex @max-xl:hidden">
           <ToolButton icon="undo" name="Undo" onClick={() => pressKey(holder.current, 'z', true)} />
@@ -179,6 +202,15 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
           </p>
         )}
         <AnimatePresence mode="popLayout" initial={false}>
+          {noteIssues.made && (
+            <motion.div key="made" {...arriving}>
+              <MadeIssues
+                made={noteIssues.made}
+                isBusy={noteIssues.isUndoing}
+                onUndo={noteIssues.undo}
+              />
+            </motion.div>
+          )}
           {turn.isWatching || (turn.isMine && turn.turn?.askerId) ? (
             <motion.div key="turn" {...arriving}>
               <TurnBar turn={turn} people={workspace.people} userId={userId} />
@@ -192,6 +224,23 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
                 onTool={tools.chooseTool}
                 onColor={tools.chooseColor}
                 onDelete={() => pressKey(holder.current, 'Delete')}
+                action={
+                  look.things.noteCount > 0 ? (
+                    <MakeIssues
+                      count={look.things.noteCount}
+                      workspace={workspace}
+                      isBusy={noteIssues.isMaking}
+                      onMake={noteIssues.make}
+                    />
+                  ) : (
+                    look.picked === 'issue' &&
+                    look.things.count === 1 && (
+                      <Button look="bare" onClick={cards.openPicked}>
+                        Open issue
+                      </Button>
+                    )
+                  )
+                }
               >
                 {look.style.parts.length > 0 && (
                   <LookWindow

@@ -19,7 +19,10 @@ export const shape = z.looseObject({
   name: z.string().nullish(),
   strokeColor: z.string().optional(),
   backgroundColor: z.string().optional(),
-  customData: z.looseObject({ isNote: z.boolean().optional() }).nullish().catch(null),
+  customData: z
+    .looseObject({ isNote: z.boolean().optional(), issueId: z.uuid().optional().catch(undefined) })
+    .nullish()
+    .catch(null),
   points: z.array(z.array(z.number())).optional(),
   startBinding: binding,
   endBinding: binding,
@@ -46,6 +49,8 @@ export type BoardColor = keyof typeof boardColors
 export const noteInk = '#1b1c1f'
 
 export const isNote = ({ customData }: Shape) => customData?.isNote === true
+
+export const readIssueId = ({ customData }: Shape) => customData?.issueId
 
 export const findLabel = (shapes: Iterable<Shape>, id: string) =>
   [...shapes].find((one) => one.type === 'text' && one.containerId === id)

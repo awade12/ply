@@ -1,7 +1,14 @@
 // Arrows follow the things they connect, and go away with them.
 import { refuse } from '../../place/find-by-name.ts'
 import { mark, writeLabel, writeText } from '../make-shape.ts'
-import { type BoardColor, boardColors, findLabel, isNote, type Shape } from '../shape.ts'
+import {
+  type BoardColor,
+  boardColors,
+  findLabel,
+  isNote,
+  readIssueId,
+  type Shape,
+} from '../shape.ts'
 import { connect } from './connect.ts'
 
 export type ThingChange = {
@@ -71,6 +78,9 @@ export function changeThing(shapes: Shapes, { id, text, color, ...place }: Thing
   const isPlaced = Object.values(place).some((value) => value !== undefined)
   if (before.type === 'arrow' && isPlaced) {
     throw refuse('Arrows follow what they connect. Move those things instead')
+  }
+  if (readIssueId(before) && (text !== undefined || color)) {
+    throw refuse('This is an issue. Change it with update_issue')
   }
   const isResized = place.width !== undefined || place.height !== undefined
   if (isResized && ['line', 'freedraw', 'text', 'frame'].includes(before.type)) {

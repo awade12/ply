@@ -12,17 +12,18 @@ type ChoiceBarProps = {
   onColor: (color: BoardColor) => void
   onDelete: () => void
   children: ReactNode
+  action: ReactNode
 }
 
 export function ChoiceBar(props: ChoiceBarProps) {
-  const { look, color, onTool, onColor, onDelete, children } = props
+  const { look, color, onTool, onColor, onDelete, children, action } = props
   const { tool, picked, style } = look
   const variants = listVariants(tool)
   const isForNotes = tool === 'note' || picked === 'note'
   const hasColors = isForNotes || style.parts.length > 0
   if (!hasColors && variants.length === 0 && picked === 'none') return null
   return (
-    <div className="flex items-center gap-1 rounded-2xl bg-selected p-1.5 shadow-2xl shadow-black/40">
+    <div className="flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-selected p-1.5 shadow-2xl shadow-black/40">
       {variants.map((shape) => (
         <ToolButton
           key={shape.tool}
@@ -59,6 +60,7 @@ export function ChoiceBar(props: ChoiceBarProps) {
           <Icon name="trash" />
         </button>
       )}
+      {action}
     </div>
   )
 }

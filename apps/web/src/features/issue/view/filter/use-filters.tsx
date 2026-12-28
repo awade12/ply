@@ -29,7 +29,7 @@ export function useFilters({ workspace, userId }: IssueContext): Filter[] {
       icon: 'arrow',
       unknown: { label: 'Someone else', mark: <Avatar /> },
       choices: [
-        ...listHolders(people).map((person) => ({
+        ...listHolders(people, []).map((person) => ({
           value: person.id,
           label: person.id === userId ? 'You' : person.name,
           mark: <Avatar person={person} />,

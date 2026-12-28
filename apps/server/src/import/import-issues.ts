@@ -18,6 +18,7 @@ import {
 } from '@tracker/database'
 import { HTTPException } from 'hono/http-exception'
 import { requireTeam } from '../account/access.ts'
+import { canSeeTeam, isProjectSeen } from '../account/limit/team-limit.ts'
 import { createLabel } from '../label/create-label.ts'
 import { recordManyEvents } from '../live/record-event.ts'
 import { createProject } from '../project/change-project.ts'
@@ -29,19 +30,26 @@ const chooseColor = (index: number) => projectColors[index % projectColors.lengt
 
 async function requirePeople(
   transaction: Transaction,
-  organizationId: string,
+  { id: teamId, organizationId }: { id: string; organizationId: string },
   { issues }: ImportIssuesInput,
 ) {
   const wanted = new Set(issues.flatMap(({ holderId, creatorId }) => [holderId, creatorId]))
   wanted.delete(null)
   const people = await transaction
-    .select({ id: member.userId, agentId: agent.userId, keyHash: agent.keyHash })
+    .select({
+      id: member.userId,
+      agentId: agent.userId,
+      keyHash: agent.keyHash,
+      teamIds: member.teamIds,
+    })
     .from(member)
     .leftJoin(agent, eq(agent.userId, member.userId))
     .where(eq(member.organizationId, organizationId))
-  for (const { id, agentId, keyHash } of people) if (!agentId || keyHash) wanted.delete(id)
+  for (const { id, agentId, keyHash, teamIds } of people) {
+    if ((!agentId || keyHash) && canSeeTeam(teamIds, teamId)) wanted.delete(id)
+  }
   if (wanted.size > 0) {
-    throw new HTTPException(422, { message: 'Someone you chose is not in this workspace' })
+    throw new HTTPException(422, { message: 'Someone you chose can’t see this team' })
   }
 }
 
@@ -53,7 +61,13 @@ async function findProjects(
   const saved = await transaction
     .select({ id: project.id, name: project.name })
     .from(project)
-    .where(and(eq(project.organizationId, organizationId), isNull(project.deletedAt)))
+    .where(
+      and(
+        eq(project.organizationId, organizationId),
+        isNull(project.deletedAt),
+        isProjectSeen(actorId),
+      ),
+    )
   const ids = new Map(saved.map(({ id, name }) => [name.toLowerCase(), id]))
   for (const { name, status } of wanted) {
     if (ids.has(name.toLowerCase())) continue
@@ -88,7 +102,7 @@ export function importIssues(
   return database.transaction(async (transaction) => {
     const { organizationId } = await requireTeam(transaction, teamId, actorId)
     const place = { organizationId, actorId }
-    await requirePeople(transaction, organizationId, input)
+    await requirePeople(transaction, { id: teamId, organizationId }, input)
     const [home] = await transaction.select().from(team).where(eq(team.id, teamId)).for('update')
     if (!home) throw new Error('The team disappeared')
 

@@ -25,7 +25,7 @@ export function createProject(
     await requireLead(transaction, organizationId, input.leadId)
     const [created] = await transaction
       .insert(project)
-      .values({ ...input, organizationId })
+      .values({ ...input, organizationId, creatorId: actorId })
       .returning()
     if (!created) throw new Error('The project was not saved')
     const { id: projectId } = created

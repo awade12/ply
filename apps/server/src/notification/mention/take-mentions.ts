@@ -16,6 +16,7 @@ import {
   team,
   user,
 } from '@tracker/database'
+import { isTeamSeen } from '../../account/limit/team-limit.ts'
 import { isShown } from '../../issue/comment/deleted-comments.ts'
 
 export function takeMentions(database: Database, issueIds: string[]) {
@@ -68,6 +69,7 @@ export function takeMentions(database: Database, issueIds: string[]) {
           ),
           isNull(issue.deletedAt),
           isNull(agent.userId),
+          isTeamSeen(user.id),
         ),
       )
     return rows.filter((row) =>

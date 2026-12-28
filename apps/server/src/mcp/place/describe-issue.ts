@@ -33,7 +33,7 @@ export function summarizeIssue(issue: Issue, place: Place) {
     },
     waitingOn: issue.waitsOn
       .filter(({ status }) => status !== 'done')
-      .map((blocker) => nameIssue(place, blocker).name),
+      .map((blocker) => (blocker.isHidden ? blocker.title : nameIssue(place, blocker).name)),
   }
 }
 
@@ -65,9 +65,10 @@ function describeEvent(
 }
 
 export async function describeIssue(database: Database, place: Place, name: string) {
-  const { teamId, number } = await findIssue(database, place.organizationId, name)
+  const { teamId, number } = await findIssue(database, place.viewer, name)
   const { issue, parent, subIssues, waiters, events, files } = await loadIssue(
     database,
+    place.viewer,
     teamId,
     number,
   )

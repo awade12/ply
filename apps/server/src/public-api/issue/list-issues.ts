@@ -39,6 +39,7 @@ export async function listIssues(caller: Caller, filters: z.output<typeof issueF
   const [rows, names] = await Promise.all([
     selectIssues(
       database,
+      actor.id,
       and(
         eq(team.organizationId, actor.organizationId),
         teamId ? eq(issue.teamId, teamId) : undefined,

@@ -11,13 +11,14 @@ import { createPart, type DraftPart } from './issue-draft.ts'
 
 type DraftPartsProps = {
   parts: DraftPart[]
+  teamId: string
   context: IssueContext
   onChange: (parts: DraftPart[]) => void
 }
 
 const maxParts = 50
 
-export function DraftParts({ parts, context, onChange }: DraftPartsProps) {
+export function DraftParts({ parts, teamId, context, onChange }: DraftPartsProps) {
   const { workspace, userId } = context
   const list = useRef<HTMLUListElement>(null)
   const addedKey = useRef<number>(undefined)
@@ -64,7 +65,7 @@ export function DraftParts({ parts, context, onChange }: DraftPartsProps) {
                   />
                   <ChoiceMenu
                     selected={holderId}
-                    choices={chooseHolder(workspace.people, userId)}
+                    choices={chooseHolder(workspace.people, userId, teamId)}
                     onChoose={(next) => change(key, { holderId: next })}
                     trigger={
                       <Button

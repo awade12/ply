@@ -2,7 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { IssueContext } from '../../issue/data/issue-context.ts'
 import { SettingsPage } from '../settings-page.tsx'
 import { membersQuery } from '../settings-queries.ts'
-import { InviteSection } from './member/invite-section.tsx'
+import { InviteSection } from './member/invite/invite-section.tsx'
 import { useMemberChanges } from './member/member-queries.ts'
 import { MemberRow } from './member/member-row.tsx'
 
@@ -15,8 +15,8 @@ export function MembersPage({ context }: { context: IssueContext }) {
   return (
     <SettingsPage
       title="Members"
-      intro={`${count} Everyone here can be passed work.`}
-      error={changes.changeRole.error ?? changes.remove.error}
+      intro={`${count} Everyone can be passed work in the teams they see.`}
+      error={changes.changeRole.error ?? changes.changeTeams.error ?? changes.remove.error}
     >
       <ul className="flex flex-col gap-1">
         {members.map((member) => (

@@ -1,4 +1,5 @@
 // An agent is a user and a member like anyone else, so it can hold issues. Its agent row adds the key.
+// teamIds holds the teams a member can see. Empty means every team.
 // An API key belongs to one person and one workspace. Only its hash is kept.
 import type { SavedSidebar } from '@tracker/contract'
 import {
@@ -42,6 +43,7 @@ export const member = pgTable(
     organizationId: organizationId(),
     userId: userId(),
     role: text().default('member').notNull(),
+    teamIds: uuid().array(),
     sidebar: jsonb().$type<SavedSidebar>().default({ order: [], hidden: [] }).notNull(),
     assistantAsksFirst: boolean().default(false).notNull(),
     assistantModel: text(),
@@ -57,6 +59,7 @@ export const invitation = pgTable(
     organizationId: organizationId(),
     email: text().notNull(),
     role: text(),
+    teamIds: uuid().array(),
     status: text().default('pending').notNull(),
     expiresAt: moment().notNull(),
     createdAt: moment().defaultNow().notNull(),

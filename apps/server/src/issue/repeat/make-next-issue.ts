@@ -29,7 +29,7 @@ export function makeNextIssue(database: Database, issueId: string) {
       .innerJoin(team, eq(team.id, issue.teamId))
       .where(and(eq(issueRepeat.issueId, issueId), isDue))
       .for('update', { of: issueRepeat, skipLocked: true })
-    const [source] = await selectIssues(transaction, eq(issue.id, issueId))
+    const [source] = await selectIssues(transaction, null, eq(issue.id, issueId))
     if (!due || !source) return
     const { repeat, organizationId } = due
     const { every, startsOn, daysEarly, ownerId } = repeat
@@ -42,17 +42,17 @@ export function makeNextIssue(database: Database, issueId: string) {
       nextOn = findNextRepeat(every, startsOn, dueOn)
     }
 
-    const parts = await selectIssues(transaction, eq(issue.parentId, issueId)).orderBy(
+    const parts = await selectIssues(transaction, null, eq(issue.parentId, issueId)).orderBy(
       asc(issue.number),
     )
-    const links = await loadLinks(transaction, organizationId)
+    const links = await loadLinks(transaction, { id: ownerId, organizationId })
     const copy = { ...copyIssue(source, parts), holderId: repeat.holderId }
     const made = await createIssue(
       transaction,
       ownerId,
       source.teamId,
       {
-        ...keepLinks(links, copy),
+        ...keepLinks(links, source.teamId, copy),
         status: 'todo',
         cycleId: null,
         parentId: null,

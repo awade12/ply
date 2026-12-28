@@ -56,7 +56,8 @@ export function createWorkspaceRoutes(services: Services) {
     })
     .get('/workspaces/:organizationId/members', async (context) => {
       const organizationId = context.req.param('organizationId')
-      await requireMember(database, organizationId, context.var.user.id)
-      return context.json(await listMembers(database, organizationId))
+      const { id } = context.var.user
+      await requireMember(database, organizationId, id)
+      return context.json(await listMembers(database, { id, organizationId }))
     })
 }

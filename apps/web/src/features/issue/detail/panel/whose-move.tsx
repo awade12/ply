@@ -62,7 +62,9 @@ export function WhoseMove({ issue, waiters, context }: WhoseMoveProps) {
           </Button>
         )}
         <PassPopover
-          people={listHolders(people).filter(({ id }) => id !== userId && id !== issue.holderId)}
+          people={listHolders(people, [issue.teamId]).filter(
+            ({ id }) => id !== userId && id !== issue.holderId,
+          )}
           onPass={(pass) => change.mutate({ issueId: issue.id, change: pass })}
         />
       </div>

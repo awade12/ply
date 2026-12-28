@@ -17,8 +17,9 @@ export function createDeletedWorkRoutes(services: Services) {
     .use(requireUser(services))
     .get('/workspaces/:organizationId/deleted', async (context) => {
       const organizationId = context.req.param('organizationId')
-      await requireMember(database, organizationId, context.var.user.id)
-      return context.json(await listDeleted(database, organizationId))
+      const { id } = context.var.user
+      await requireMember(database, organizationId, id)
+      return context.json(await listDeleted(database, { id, organizationId }))
     })
     .delete('/issues/:issueId', issuePath, async (context) => {
       await deleteIssue(database, context.var.user.id, context.req.valid('param').issueId)

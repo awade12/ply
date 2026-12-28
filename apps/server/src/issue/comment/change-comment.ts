@@ -23,7 +23,7 @@ function changeOwnComment(
     await transaction.update(event).set({ detail }).where(eq(event.id, commentId))
     if (detail.text !== found.detail.text) {
       const text = String(detail.text)
-      await saveMentions(transaction, { commentId, actorId, text }, team.organizationId)
+      await saveMentions(transaction, { commentId, actorId, text }, team)
     }
     await announceChange(transaction, {
       organizationId: team.organizationId,

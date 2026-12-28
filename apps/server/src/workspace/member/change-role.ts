@@ -3,6 +3,7 @@ import { and, type Database, eq, member } from '@tracker/database'
 import { requireMember } from '../../account/access.ts'
 import { recordEvent } from '../../live/record-event.ts'
 import { findPerson, lockMembers, refuse, requireRoleAbove } from './member-rules.ts'
+import { saveTeams } from './teams/change-teams.ts'
 
 export function changeRole(
   database: Database,
@@ -25,6 +26,7 @@ export function changeRole(
       }
     }
     await transaction.update(member).set({ role }).where(eq(member.id, before.id))
+    if (role !== 'member') await saveTeams(transaction, { organizationId, userId }, null)
     await recordEvent(transaction, {
       organizationId,
       actorId,

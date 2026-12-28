@@ -1,6 +1,7 @@
 import { boardContent, documentKinds, type ImageType, pageIcons } from '@tracker/contract'
 import { z } from 'zod'
 import { notFound, requireImage } from '../../../account/access.ts'
+import { requirePlace } from '../../../document/document-place.ts'
 import { listDocuments } from '../../../document/list-documents.ts'
 import { findDocuments } from '../../../search/find-documents.ts'
 import { findIssues } from '../../../search/find-issues.ts'
@@ -36,8 +37,8 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
       answer(async () => {
         const parts = splitWords(words)
         const [issues, docs, place] = await Promise.all([
-          findIssues(database, actor.organizationId, parts),
-          findDocuments(database, actor.organizationId, parts),
+          findIssues(database, actor, parts),
+          findDocuments(database, actor, parts),
           loadPlace(),
         ])
         if (issues.length + docs.length === 0) return 'Nothing matches.'
@@ -65,7 +66,8 @@ export function addDocTools({ server, database, actor, loadPlace }: ToolKit) {
     },
     () =>
       answer(async () => {
-        const place = { organizationId: actor.organizationId, projectId: null }
+        const { organizationId } = actor
+        const place = await requirePlace(database, { organizationId }, actor.id)
         const notes = await listDocuments(database, place)
         return {
           notes: notes.toSorted((one, other) => one.position - other.position).map(summarizeDoc),

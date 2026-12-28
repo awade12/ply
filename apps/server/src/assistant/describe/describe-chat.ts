@@ -2,6 +2,7 @@
 import type { BetaMessageParam, BetaToolResultBlockParam } from '@anthropic-ai/sdk/resources/beta'
 import type { AssistantChat, ChatEntry, ChatStep } from '@tracker/contract'
 import type { Database } from '@tracker/database'
+import type { Viewer } from '../../account/limit/team-limit.ts'
 import type { OpenTools } from '../chat/open-tools.ts'
 import { readFileNames } from '../files/file-list.ts'
 import { findDocTitles } from './find-titles.ts'
@@ -17,7 +18,7 @@ import { writeQuestion } from './write-question.ts'
 
 type Described = {
   database: Database
-  organizationId: string
+  viewer: Viewer
   messages: BetaMessageParam[]
   tools: OpenTools
   asksFirst: boolean
@@ -58,9 +59,9 @@ function describeStep(
 }
 
 export async function describeChat(chat: Described): Promise<AssistantChat> {
-  const { database, organizationId, messages, tools, asksFirst } = chat
+  const { database, viewer, messages, tools, asksFirst } = chat
   const calls = messages.flatMap(readCalls)
-  const docTitles = await findDocTitles(database, organizationId, calls)
+  const docTitles = await findDocTitles(database, viewer, calls)
   const results = new Map(
     messages
       .flatMap(readBlocks)
@@ -94,7 +95,7 @@ export async function describeChat(chat: Described): Promise<AssistantChat> {
   const asked = waiting.filter((call) => needsYes(tools, call, asksFirst))
   const questions = await Promise.all(
     asked.map((call) =>
-      writeQuestion({ call, title: tools.readTitle(call.name), database, organizationId }),
+      writeQuestion({ call, title: tools.readTitle(call.name), database, viewer }),
     ),
   )
   const isUnanswered =

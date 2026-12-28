@@ -52,8 +52,8 @@ export function addSortTools({ server, database, actor, loadPlace }: ToolKit) {
         const { id: teamId } = chooseTeam(place, team)
         requireSort(place, teamId)
         const [unsorted, holding] = await Promise.all([
-          listUnsorted(database, teamId),
-          countWaiting(database, actor.organizationId),
+          listUnsorted(database, actor.id, teamId),
+          countWaiting(database, actor),
         ])
         const open = unsorted.filter((issue) => !issue.suggestion)
         if (open.length === 0) return 'Nothing needs a suggestion.'
@@ -89,7 +89,7 @@ export function addSortTools({ server, database, actor, loadPlace }: ToolKit) {
         const place = await loadPlace()
         const ready = []
         for (const input of suggestions) {
-          const { id, teamId } = await findIssue(database, actor.organizationId, input.issue)
+          const { id, teamId } = await findIssue(database, actor, input.issue)
           requireSort(place, teamId)
           ready.push({ input, issueId: id, choice: readChoice(place, input) })
         }

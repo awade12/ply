@@ -35,13 +35,17 @@ export function useCommandRows(menu: Menu, moveCount: number) {
             },
           ]
         : []),
-      {
-        id: 'new-note',
-        name: 'New note',
-        mark: plus,
-        title: describe('New note'),
-        act: () => createDocument.mutate({ projectId: null, title }),
-      },
+      ...(workspace.isLimited
+        ? []
+        : [
+            {
+              id: 'new-note',
+              name: 'New note',
+              mark: plus,
+              title: describe('New note'),
+              act: () => createDocument.mutate({ projectId: null, title }),
+            },
+          ]),
       {
         id: 'new-doc',
         name: 'New doc',
@@ -79,13 +83,17 @@ export function useCommandRows(menu: Menu, moveCount: number) {
       title: 'Projects',
       act: goTo.openProjects,
     },
-    {
-      id: 'go-notes',
-      name: 'Notes',
-      mark: <Icon name="document" className="text-ink-muted" />,
-      title: 'Notes',
-      act: goTo.openNotes,
-    },
+    ...(workspace.isLimited
+      ? []
+      : [
+          {
+            id: 'go-notes',
+            name: 'Notes',
+            mark: <Icon name="document" className="text-ink-muted" />,
+            title: 'Notes',
+            act: goTo.openNotes,
+          },
+        ]),
     ...workspace.teams.flatMap(({ id, code, name, hasCycles, hasSort, hasRecap, hasRoadmap }) => [
       {
         id: `go-issues-${id}`,

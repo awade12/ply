@@ -1,3 +1,4 @@
+// Someone limited to some teams gets counts of only the issues they can see.
 import {
   and,
   type Database,
@@ -8,16 +9,21 @@ import {
   issue,
   project,
   sql,
+  team,
 } from '@tracker/database'
+import { isProjectSeen, isTeamSeen, type Viewer } from '../account/limit/team-limit.ts'
 
 const countIssues = (condition = sql`true`) =>
-  sql<number>`(count(${issue.id}) filter (where ${condition}))::int`
+  sql<number>`(count(${issue.id}) filter (where ${team.id} is not null and ${condition}))::int`
 
 const teamIds = sql<
   string[]
->`coalesce(json_agg(distinct ${issue.teamId}) filter (where ${issue.id} is not null), '[]')`
+>`coalesce(json_agg(distinct ${team.id}) filter (where ${team.id} is not null), '[]')`
 
-export function listProjects(database: Database, organizationId: string) {
+export function listProjects(
+  database: Database,
+  { id, organizationId }: Viewer | (Omit<Viewer, 'id'> & { id: null }),
+) {
   return database
     .select({
       ...getTableColumns(project),
@@ -28,7 +34,10 @@ export function listProjects(database: Database, organizationId: string) {
     })
     .from(project)
     .leftJoin(issue, and(eq(issue.projectId, project.id), isNull(issue.deletedAt)))
-    .where(and(eq(project.organizationId, organizationId), isNull(project.deletedAt)))
+    .leftJoin(team, and(eq(team.id, issue.teamId), isTeamSeen(id)))
+    .where(
+      and(eq(project.organizationId, organizationId), isNull(project.deletedAt), isProjectSeen(id)),
+    )
     .groupBy(project.id)
     .orderBy(desc(project.createdAt))
 }

@@ -24,7 +24,7 @@ export const projectShape = z
   .meta({ id: 'Project' })
 
 export async function readProjects({ database, actor }: Place) {
-  const rows = await listProjects(database, actor.organizationId)
+  const rows = await listProjects(database, actor)
   return rows.map((row) => ({ ...row, createdAt: formatMoment(row.createdAt) }))
 }
 

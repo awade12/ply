@@ -23,8 +23,9 @@ export function createTemplateRoutes(services: Services) {
     .use(requireUser(services))
     .get('/workspaces/:organizationId/templates', async (context) => {
       const organizationId = context.req.param('organizationId')
-      await requireMember(database, organizationId, context.var.user.id)
-      return context.json(await listTemplates(database, organizationId))
+      const { id } = context.var.user
+      await requireMember(database, organizationId, id)
+      return context.json(await listTemplates(database, { id, organizationId }))
     })
     .post(
       '/teams/:teamId/templates',

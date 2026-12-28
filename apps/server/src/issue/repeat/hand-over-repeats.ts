@@ -1,22 +1,32 @@
 // Issues keep coming back after the person who set them up has left, in the name of whoever let them go.
-import { and, eq, inArray, issue, issueRepeat, type Transaction, team } from '@tracker/database'
+import {
+  and,
+  eq,
+  inArray,
+  issue,
+  issueRepeat,
+  not,
+  type Transaction,
+  team,
+} from '@tracker/database'
 
 type Leaving = {
   organizationId: string
   actorId: string
   userId: string
   holderId: string | null
+  keptTeamIds?: string[]
 }
 
 export async function handOverRepeats(
   transaction: Transaction,
-  { organizationId, actorId, userId, holderId }: Leaving,
+  { organizationId, actorId, userId, holderId, keptTeamIds = [] }: Leaving,
 ) {
   const here = transaction
     .select({ id: issue.id })
     .from(issue)
     .innerJoin(team, eq(team.id, issue.teamId))
-    .where(eq(team.organizationId, organizationId))
+    .where(and(eq(team.organizationId, organizationId), not(inArray(team.id, keptTeamIds))))
   const isHere = inArray(issueRepeat.issueId, here)
   await transaction
     .update(issueRepeat)

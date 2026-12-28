@@ -24,7 +24,7 @@ export const issueParams = z.object({
 })
 
 export async function findIssueId({ database, actor }: Caller, issue: string) {
-  return isId(issue) ? issue : (await findIssue(database, actor.organizationId, issue)).id
+  return isId(issue) ? issue : (await findIssue(database, actor, issue)).id
 }
 
 const { position: _position, ...changes } = updateIssueInput.shape

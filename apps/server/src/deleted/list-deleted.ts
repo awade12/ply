@@ -11,11 +11,12 @@ import {
   sql,
   team,
 } from '@tracker/database'
+import { isProjectSeen, isTeamSeen, type Viewer } from '../account/limit/team-limit.ts'
 import { findPurgeTime } from './purge-deleted.ts'
 
 const parent = alias(issue, 'parent')
 
-export async function listDeleted(database: Database, organizationId: string) {
+export async function listDeleted(database: Database, { id, organizationId }: Viewer) {
   const limit = findPurgeTime()
   const [issues, projects] = await Promise.all([
     database
@@ -34,6 +35,7 @@ export async function listDeleted(database: Database, organizationId: string) {
       .where(
         and(
           eq(team.organizationId, organizationId),
+          isTeamSeen(id),
           gt(issue.deletedAt, limit),
           sql`${parent.deletedAt} is distinct from ${issue.deletedAt}`,
         ),
@@ -48,7 +50,13 @@ export async function listDeleted(database: Database, organizationId: string) {
         deleterId: project.deleterId,
       })
       .from(project)
-      .where(and(eq(project.organizationId, organizationId), gt(project.deletedAt, limit)))
+      .where(
+        and(
+          eq(project.organizationId, organizationId),
+          gt(project.deletedAt, limit),
+          isProjectSeen(id),
+        ),
+      )
       .orderBy(desc(project.deletedAt)),
   ])
   return { issues, projects }

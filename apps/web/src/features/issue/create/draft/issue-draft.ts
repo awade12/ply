@@ -31,6 +31,16 @@ export const startDraft = (start: Partial<TemplateIssue> = {}): IssueDraft => ({
   subIssues: (start.subIssues ?? []).map((part) => ({ ...part, key: createKey() })),
 })
 
+export function keepHolders(draft: IssueDraft, people: { id: string }[]): IssueDraft {
+  const keep = (holderId: string | null) =>
+    people.some(({ id }) => id === holderId) ? holderId : null
+  return {
+    ...draft,
+    holderId: keep(draft.holderId),
+    subIssues: draft.subIssues.map((part) => ({ ...part, holderId: keep(part.holderId) })),
+  }
+}
+
 export const listNamedParts = ({ subIssues }: IssueDraft) =>
   subIssues.filter(({ title }) => title.trim())
 

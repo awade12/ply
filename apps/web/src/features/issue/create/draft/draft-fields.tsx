@@ -62,6 +62,7 @@ export function DraftFields(props: DraftFieldsProps) {
       </div>
       {hasParts && (
         <DraftParts
+          teamId={teamId}
           parts={draft.subIssues}
           context={context}
           onChange={(subIssues) => onChange({ subIssues })}

@@ -36,7 +36,7 @@ export function CommentForm({ issue, context }: { issue: Issue; context: IssueCo
             ref={editor}
             label="Leave a comment"
             placeholder="Leave a comment, or type @ to ask someone"
-            people={listMentionable(context.workspace.people, context.userId)}
+            people={listMentionable(context.workspace.people, context.userId, issue.teamId)}
             uploadImage={(file) => uploadIssueImage(issue.teamId, file)}
             onChange={setText}
             onSubmit={submit}

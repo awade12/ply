@@ -10,7 +10,11 @@ type ReviewPromptProps = { issue?: Issue; context: IssueContext; onClose: () => 
 
 export function ReviewPrompt({ issue, context, onClose }: ReviewPromptProps) {
   const change = useChangeIssue()
-  const others = listHolders(context.workspace.people).filter(({ id }) => id !== issue?.holderId)
+  const others = issue
+    ? listHolders(context.workspace.people, [issue.teamId]).filter(
+        ({ id }) => id !== issue.holderId,
+      )
+    : []
 
   function pass(issueId: string, holderId: string) {
     change.mutate({ issueId, change: { holderId, nextStep: 'Please review this' } })

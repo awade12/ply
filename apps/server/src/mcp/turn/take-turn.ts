@@ -19,12 +19,13 @@ type Turn = Awaited<ReturnType<typeof findIssue>> & { passerId: string | null }
 
 export function takeTurn<Result>(
   database: Database,
-  { id, organizationId, agent: ownKey }: Actor,
+  actor: Actor,
   name: string,
   work: (transaction: Transaction, turn: Turn) => Promise<Result>,
 ) {
   return database.transaction(async (transaction) => {
-    const found = await findIssue(transaction, organizationId, name)
+    const { id, agent: ownKey } = actor
+    const found = await findIssue(transaction, actor, name)
     const [locked] = await transaction
       .select({ holderId: issue.holderId, passerId: issue.passerId })
       .from(issue)

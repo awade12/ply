@@ -15,8 +15,8 @@ import { HTTPException } from 'hono/http-exception'
 import { requireMember } from '../account/access.ts'
 import { requireUser, type SignedIn } from '../account/session.ts'
 import { keyInUse } from '../api-key/key-in-use.ts'
-import { openStream } from '../live/open-stream.ts'
 import { appName } from '../live/record-event.ts'
+import { openStream } from '../live/stream/open-stream.ts'
 import type { Services } from '../services.ts'
 import { loadChat, removeChat } from './chat/chat-store.ts'
 import { openTools } from './chat/open-tools.ts'
@@ -55,7 +55,7 @@ async function readChat({ database, environment, storage }: Services, person: Pe
   const tools = await openTools({ database, storage, address: environment.APP_URL, actor })
   const { asksFirst } = await readChoices(database, person)
   const { messages } = chat
-  return describeChat({ database, organizationId, messages, tools, asksFirst }).finally(tools.close)
+  return describeChat({ database, viewer: actor, messages, tools, asksFirst }).finally(tools.close)
 }
 
 async function dropChat(services: Services, person: Person) {

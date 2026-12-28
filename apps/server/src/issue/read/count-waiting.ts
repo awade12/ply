@@ -10,9 +10,10 @@ import {
   sql,
   team,
 } from '@tracker/database'
+import { isTeamSeen, type Viewer } from '../../account/limit/team-limit.ts'
 import { isWaiting } from '../wait/waits-on.ts'
 
-export function countWaiting(database: Database, organizationId: string) {
+export function countWaiting(database: Database, { id, organizationId }: Viewer) {
   return database
     .select({
       holderId: issue.holderId,
@@ -26,6 +27,7 @@ export function countWaiting(database: Database, organizationId: string) {
     .where(
       and(
         eq(team.organizationId, organizationId),
+        isTeamSeen(id),
         ne(issue.status, 'done'),
         isNotNull(issue.holderId),
         isNull(issue.deletedAt),

@@ -2,7 +2,12 @@ import { type FormEvent, type RefObject, useState } from 'react'
 import { Button } from '../../shared/ui/button.tsx'
 import { ChipMenu } from '../issue/create/chip-menu.tsx'
 import { DraftFields } from '../issue/create/draft/draft-fields.tsx'
-import { type IssueDraft, listNamedParts, startDraft } from '../issue/create/draft/issue-draft.ts'
+import {
+  type IssueDraft,
+  keepHolders,
+  listNamedParts,
+  startDraft,
+} from '../issue/create/draft/issue-draft.ts'
 import { FirstMove } from '../issue/create/first-move.tsx'
 import type { IssueContext } from '../issue/data/issue-context.ts'
 import { listHolders } from '../person/describe-person.ts'
@@ -31,6 +36,11 @@ export function TemplateForm({ start, context, nameField, onDone }: TemplateForm
   const isBusy = save.isPending || remove.isPending
   const error = save.error ?? remove.error
   const change = (next: Partial<IssueDraft>) => setDraft((current) => ({ ...current, ...next }))
+
+  function chooseTeam(id: string) {
+    setTeamId(id)
+    setDraft((current) => keepHolders(current, listHolders(people, [id])))
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -77,14 +87,14 @@ export function TemplateForm({ start, context, nameField, onDone }: TemplateForm
                   label: team.name,
                   mark: <TeamAvatar id={team.id} teams={teams} />,
                 }))}
-                onChange={setTeamId}
+                onChange={chooseTeam}
               />
             )
           }
         />
       </div>
       <FirstMove
-        people={listHolders(people)}
+        people={listHolders(people, [teamId])}
         userId={userId}
         value={draft.holderId}
         onChange={(holderId) => change({ holderId })}

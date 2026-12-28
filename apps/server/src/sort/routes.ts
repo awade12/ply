@@ -19,12 +19,13 @@ export function createSortRoutes(services: Services) {
     .get('/teams/:teamId/unsorted', teamPath, async (context) => {
       const { teamId } = context.req.valid('param')
       await requireTeam(database, teamId, context.var.user.id)
-      return context.json(await listUnsorted(database, teamId))
+      return context.json(await listUnsorted(database, context.var.user.id, teamId))
     })
     .get('/workspaces/:organizationId/unsorted', async (context) => {
       const organizationId = context.req.param('organizationId')
-      await requireMember(database, organizationId, context.var.user.id)
-      return context.json(await countUnsorted(database, organizationId))
+      const { id } = context.var.user
+      await requireMember(database, organizationId, id)
+      return context.json(await countUnsorted(database, { id, organizationId }))
     })
     .post('/issues/:issueId/sort', issuePath, zValidator('json', sortChoice), async (context) => {
       const { issueId } = context.req.valid('param')

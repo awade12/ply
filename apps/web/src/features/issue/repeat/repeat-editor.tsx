@@ -122,7 +122,7 @@ export function RepeatEditor({ issue, context, start, onChange, onStop }: Repeat
       )}
       {step === 'person' && (
         <div className="max-h-72 overflow-y-auto">
-          {listHolders(people).map((person) => (
+          {listHolders(people, [issue.teamId]).map((person) => (
             <RepeatOption key={person.id} onClick={() => save({ holderId: person.id })}>
               <Avatar person={person} />
               {nameHolder(person.id)}

@@ -16,6 +16,7 @@ import {
   type Transaction,
   team,
 } from '@tracker/database'
+import { isTeamSeen, type Viewer } from '../account/limit/team-limit.ts'
 import { selectIssues } from '../issue/read/select-issues.ts'
 
 const maxIssues = 1000
@@ -35,8 +36,12 @@ const startedFirst = desc(sql`array_position(
   array['backlog', 'todo', 'in-progress', 'in-review'], ${issue.status}::text
 )`)
 
-export async function listUnsorted(reader: Database | Transaction, teamId: string) {
-  const issues = await selectIssues(reader, and(eq(issue.teamId, teamId), isUnsorted))
+export async function listUnsorted(
+  reader: Database | Transaction,
+  viewerId: string,
+  teamId: string,
+) {
+  const issues = await selectIssues(reader, viewerId, and(eq(issue.teamId, teamId), isUnsorted))
     .orderBy(startedFirst, desc(issue.createdAt), desc(issue.number))
     .limit(maxIssues)
   if (issues.length === 0) return []
@@ -57,11 +62,11 @@ export async function listUnsorted(reader: Database | Transaction, teamId: strin
   })
 }
 
-export function countUnsorted(database: Database, organizationId: string) {
+export function countUnsorted(database: Database, { id, organizationId }: Viewer) {
   return database
     .select({ teamId: issue.teamId, count: sql<number>`count(*)::int` })
     .from(issue)
     .innerJoin(team, eq(team.id, issue.teamId))
-    .where(and(eq(team.organizationId, organizationId), team.hasSort, isUnsorted))
+    .where(and(eq(team.organizationId, organizationId), isTeamSeen(id), team.hasSort, isUnsorted))
     .groupBy(issue.teamId)
 }

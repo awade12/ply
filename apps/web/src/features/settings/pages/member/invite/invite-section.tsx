@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { formatDay } from '../../../../shared/date/days.ts'
-import { Button } from '../../../../shared/ui/button.tsx'
-import { Icon } from '../../../../shared/ui/icon.tsx'
-import type { Workspace } from '../../../team/workspace-queries.ts'
+import { formatDay } from '../../../../../shared/date/days.ts'
+import { Button } from '../../../../../shared/ui/button.tsx'
+import { Icon } from '../../../../../shared/ui/icon.tsx'
+import type { Team, Workspace } from '../../../../team/workspace-queries.ts'
+import { type Invite, invitesQuery, useInviteChanges } from '../member-queries.ts'
+import { nameRole } from '../role-menu.tsx'
+import { nameTeams } from '../teams-menu.tsx'
 import { InviteWindow } from './invite-window.tsx'
-import { type Invite, invitesQuery, useInviteChanges } from './member-queries.ts'
-import { nameRole } from './role-menu.tsx'
 
 export function InviteSection({ workspace }: { workspace: Workspace }) {
   const { data: invites = [], error } = useQuery(invitesQuery(workspace.id))
@@ -39,6 +40,7 @@ export function InviteSection({ workspace }: { workspace: Workspace }) {
               <InviteRow
                 key={invite.id}
                 invite={invite}
+                teams={workspace.teams}
                 isBusy={cancel.isPending}
                 onCancel={() => cancel.mutate(invite.id)}
               />
@@ -46,21 +48,17 @@ export function InviteSection({ workspace }: { workspace: Workspace }) {
           </ul>
         </section>
       )}
-      <InviteWindow
-        organizationId={workspace.id}
-        canGiveOwner={workspace.role === 'owner'}
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-      />
+      <InviteWindow workspace={workspace} isOpen={isOpen} onClose={() => setIsOpen(false)} />
     </>
   )
 }
 
-type InviteRowProps = { invite: Invite; isBusy: boolean; onCancel: () => void }
+type InviteRowProps = { invite: Invite; teams: Team[]; isBusy: boolean; onCancel: () => void }
 
-function InviteRow({ invite, isBusy, onCancel }: InviteRowProps) {
+function InviteRow({ invite, teams, isBusy, onCancel }: InviteRowProps) {
   const [copied, setCopied] = useState<string>()
-  const { email, role, expiresAt, link } = invite
+  const { email, role, teamIds, expiresAt, link } = invite
+  const access = teamIds ? `${nameRole(role)} in ${nameTeams(teams, teamIds)}` : nameRole(role)
 
   function copy() {
     navigator.clipboard.writeText(link).then(
@@ -74,7 +72,7 @@ function InviteRow({ invite, isBusy, onCancel }: InviteRowProps) {
       <div className="min-w-0 flex-1">
         <p className="truncate font-normal text-ink">{email}</p>
         <p className="truncate font-normal text-ink-muted">
-          {nameRole(role)}, works until {formatDay(new Date(expiresAt))}
+          {access}, works until {formatDay(new Date(expiresAt))}
         </p>
       </div>
       <Button look="bare" aria-label={`Copy the link for ${email}`} onClick={copy}>

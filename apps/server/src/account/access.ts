@@ -19,6 +19,7 @@ import {
 } from '@tracker/database'
 import { HTTPException } from 'hono/http-exception'
 import { isOutsideKey } from '../api-key/key-in-use.ts'
+import { findTeamLimit, isProjectSeen, isTeamSeen } from './limit/team-limit.ts'
 
 type Reader = Database | Transaction
 
@@ -37,6 +38,11 @@ export async function requireMember(reader: Reader, organizationId: string, user
   if (!(await isMember(reader, organizationId, userId))) throw notFound()
 }
 
+export async function requireEveryTeam(reader: Reader, organizationId: string, userId: string) {
+  await requireMember(reader, organizationId, userId)
+  if (await findTeamLimit(reader, { id: userId, organizationId })) throw notFound()
+}
+
 export async function requireAdmin(reader: Reader, organizationId: string, userId: string) {
   if (isOutsideKey(organizationId)) throw notFound()
   const [found] = await reader
@@ -51,9 +57,11 @@ export async function requireAdmin(reader: Reader, organizationId: string, userI
 }
 
 export async function requireTeam(reader: Reader, teamId: string, userId: string) {
-  const [found] = await reader.select().from(team).where(eq(team.id, teamId))
-  if (!found) throw notFound()
-  await requireMember(reader, found.organizationId, userId)
+  const [found] = await reader
+    .select()
+    .from(team)
+    .where(and(eq(team.id, teamId), isTeamSeen(userId)))
+  if (!found || isOutsideKey(found.organizationId)) throw notFound()
   return found
 }
 
@@ -76,9 +84,11 @@ export async function requireCycle(reader: Reader, cycleId: string, userId: stri
 }
 
 export async function requireProject(reader: Reader, projectId: string, userId: string) {
-  const [found] = await reader.select().from(project).where(eq(project.id, projectId))
-  if (!found || found.deletedAt) throw notFound()
-  await requireMember(reader, found.organizationId, userId)
+  const [found] = await reader
+    .select()
+    .from(project)
+    .where(and(eq(project.id, projectId), isProjectSeen(userId)))
+  if (!found || found.deletedAt || isOutsideKey(found.organizationId)) throw notFound()
   return found
 }
 
@@ -109,7 +119,7 @@ export async function requireDocument(reader: Reader, documentId: string, userId
   const [found] = await reader.select().from(document).where(eq(document.id, documentId))
   if (!found || found.deletedAt) throw notFound()
   if (!found.projectId) {
-    await requireMember(reader, found.organizationId, userId)
+    await requireEveryTeam(reader, found.organizationId, userId)
     return { document: found, project: null }
   }
   return { document: found, project: await requireProject(reader, found.projectId, userId) }

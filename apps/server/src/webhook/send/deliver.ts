@@ -104,7 +104,7 @@ async function deliver(
 ) {
   const { database, environment } = services
   const isThis = eq(webhookDelivery.id, delivery.id)
-  const actor = { organizationId: target.organizationId }
+  const actor = { id: null, organizationId: target.organizationId }
   const place = { database, address: environment.APP_URL, actor }
   const message = await buildMessage(place, delivery.id, delivery.type as MessageType, saved)
   if (!message) return database.delete(webhookDelivery).where(isThis)

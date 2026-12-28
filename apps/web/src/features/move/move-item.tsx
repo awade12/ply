@@ -72,7 +72,7 @@ export function MoveItem({ ref, move: { issue, teamCode }, context }: MoveItemPr
             {action}
           </Button>
           <PassPopover
-            people={listHolders(workspace.people).filter(({ id }) => id !== userId)}
+            people={listHolders(workspace.people, [issue.teamId]).filter(({ id }) => id !== userId)}
             onPass={(pass) => change.mutate({ issueId: issue.id, change: pass })}
           />
           <span className="ml-2 font-normal text-ink-muted">

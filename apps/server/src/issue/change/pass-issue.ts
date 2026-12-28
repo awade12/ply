@@ -12,7 +12,7 @@ export function passIssue(
 ) {
   return database.transaction(async (transaction) => {
     const { issue: before, team } = await requireIssue(transaction, issueId, actorId)
-    await requireLinks(transaction, team, { holderId })
+    await requireLinks(transaction, actorId, team, { holderId })
 
     const now = new Date()
     const [after] = await transaction

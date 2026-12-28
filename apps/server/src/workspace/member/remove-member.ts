@@ -9,42 +9,18 @@ import {
   eq,
   invitation,
   isNotNull,
-  isNull,
-  issue,
   member,
-  ne,
   session,
   type Transaction,
-  team,
 } from '@tracker/database'
 import { requireMember } from '../../account/access.ts'
 import { disconnectAgent } from '../../agent/change-agent.ts'
 import { disconnectApp, listConnections } from '../../connection/connections.ts'
-import { passIssue } from '../../issue/change/pass-issue.ts'
-import { handOverRepeats } from '../../issue/repeat/hand-over-repeats.ts'
 import { recordEvent } from '../../live/record-event.ts'
 import { findPerson, lockMembers, refuse, requireRoleAbove } from './member-rules.ts'
+import { letGo } from './teams/let-go.ts'
 
 type Leaving = { actorId: string; organizationId: string; userId: string }
-
-async function freeIssues(transaction: Transaction, { actorId, organizationId, userId }: Leaving) {
-  const held = await transaction
-    .select({ id: issue.id, nextStep: issue.nextStep })
-    .from(issue)
-    .innerJoin(team, eq(team.id, issue.teamId))
-    .where(
-      and(
-        eq(team.organizationId, organizationId),
-        eq(issue.holderId, userId),
-        ne(issue.status, 'done'),
-        isNull(issue.deletedAt),
-      ),
-    )
-  for (const { id, nextStep } of held) {
-    await passIssue(transaction, actorId, id, { holderId: null, nextStep: nextStep ?? undefined })
-  }
-  return held.length
-}
 
 async function closeAccess(transaction: Transaction, { actorId, organizationId, userId }: Leaving) {
   await transaction
@@ -104,9 +80,8 @@ export function removeMember(
 
     const leaving = { actorId, organizationId, userId }
     await transaction.delete(member).where(eq(member.id, person.id))
-    const freedCount = await freeIssues(transaction, leaving)
+    const freedCount = await letGo(transaction, leaving)
     await closeAccess(transaction, leaving)
-    await handOverRepeats(transaction, { ...leaving, holderId: null })
     await recordEvent(transaction, {
       organizationId,
       actorId,

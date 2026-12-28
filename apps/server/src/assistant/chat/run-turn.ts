@@ -110,9 +110,10 @@ async function addInput(work: Work, input: TakeTurnInput) {
 async function takeSteps(work: Work) {
   const { services, person, chat, tools, asksFirst, model, signal, send } = work
   const { database } = services
-  const { organizationId } = person
+  const { userId: id, organizationId } = person
+  const viewer = { id, organizationId }
   const sendChat = async () => {
-    const described = { database, organizationId, messages: chat.messages, tools, asksFirst }
+    const described = { database, viewer, messages: chat.messages, tools, asksFirst }
     await send({ chat: await describeChat(described) })
   }
 

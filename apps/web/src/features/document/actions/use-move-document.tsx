@@ -11,8 +11,10 @@ export function useMoveDocument({ documentId, projectId, workspace }: Moving) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const projects = useProjectChoices(workspace).filter(({ value }) => value !== null)
-  const notes = { value: null, label: 'Notes, for everyone', mark: <Icon name="document" /> }
-  const places = [notes, ...projects].filter(({ value }) => value !== projectId)
+  const notes = { value: null, label: 'Notes', mark: <Icon name="document" /> }
+  const places = [...(workspace.isLimited ? [] : [notes]), ...projects].filter(
+    ({ value }) => value !== projectId,
+  )
 
   const move = useMutation({
     mutationFn: (chosen: string | null) => arrangeDocument(documentId, { projectId: chosen }),

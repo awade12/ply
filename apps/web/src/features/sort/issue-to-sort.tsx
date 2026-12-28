@@ -76,6 +76,7 @@ export function IssueToSort({ issue, team, context, hasCycle, onAnswer }: IssueT
         {isGiving ? (
           <GiveChoices
             context={context}
+            teamId={team.id}
             suggested={gift}
             hasCycle={hasCycle}
             onGive={(chosen) => onAnswer({ answer: 'give', ...chosen })}

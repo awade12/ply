@@ -17,6 +17,7 @@ import {
   type team,
 } from '@tracker/database'
 import { HTTPException } from 'hono/http-exception'
+import { canSeeTeam, isProjectSeen } from '../../../account/limit/team-limit.ts'
 
 type Home = Pick<typeof team.$inferSelect, 'id' | 'organizationId'>
 type Links = Pick<UpdateIssueInput, 'projectId' | 'cycleId' | 'labelIds'> & {
@@ -26,15 +27,21 @@ type Links = Pick<UpdateIssueInput, 'projectId' | 'cycleId' | 'labelIds'> & {
 
 const refuse = (message: string) => new HTTPException(422, { message })
 
-export async function requireLinks(transaction: Transaction, home: Home, links: Links) {
+export async function requireLinks(
+  transaction: Transaction,
+  actorId: string,
+  home: Home,
+  links: Links,
+) {
   const { holderId, projectId, cycleId, parentId, labelIds = [] } = links
   if (holderId) {
     const [person] = await transaction
-      .select({ id: member.id })
+      .select({ teamIds: member.teamIds })
       .from(member)
       .where(and(eq(member.organizationId, home.organizationId), eq(member.userId, holderId)))
       .for('share')
     if (!person) throw refuse('That person is not in this workspace')
+    if (!canSeeTeam(person.teamIds, home.id)) throw refuse('That person can’t see this team')
     const [found] = await transaction
       .select({ keyHash: agent.keyHash })
       .from(agent)
@@ -51,6 +58,7 @@ export async function requireLinks(transaction: Transaction, home: Home, links: 
           eq(project.id, projectId),
           eq(project.organizationId, home.organizationId),
           isNull(project.deletedAt),
+          isProjectSeen(actorId),
         ),
       )
     if (!found) throw refuse('That project is not in this workspace')

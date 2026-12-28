@@ -13,10 +13,11 @@ export async function listMoves(database: Database, organizationId: string, user
       .select({ id: team.id, teamCode: team.code, stuckAfterDays: team.stuckAfterDays })
       .from(team)
       .where(eq(team.organizationId, organizationId)),
-    selectIssues(database, and(isYours, not(isWaiting))).orderBy(longestFirst),
-    selectIssues(database, and(isYours, isWaiting)).orderBy(longestFirst),
+    selectIssues(database, userId, and(isYours, not(isWaiting))).orderBy(longestFirst),
+    selectIssues(database, userId, and(isYours, isWaiting)).orderBy(longestFirst),
     selectIssues(
       database,
+      userId,
       and(isOpenHere, eq(issue.passerId, userId), ne(issue.holderId, userId)),
     ).orderBy(longestFirst),
     listMentions(database, organizationId, userId),

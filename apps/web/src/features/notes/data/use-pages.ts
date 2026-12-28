@@ -27,7 +27,7 @@ export function usePages(workspace: Workspace) {
   const navigate = useNavigate()
   const offerUndo = useOfferUndo()
   const openId = useOpenNote()
-  const { data: pages = none } = useQuery(query)
+  const { data: pages = none } = useQuery({ ...query, enabled: !workspace.isLimited })
 
   const change = useMutation({
     scope: { id: 'pages' },

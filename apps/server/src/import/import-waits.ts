@@ -3,6 +3,7 @@ import type { ImportWaitsInput } from '@tracker/contract'
 import { and, type Database, eq, inArray, isNull, issue, issueWait, team } from '@tracker/database'
 import { HTTPException } from 'hono/http-exception'
 import { requireMember } from '../account/access.ts'
+import { isTeamSeen } from '../account/limit/team-limit.ts'
 import { addWaits } from '../issue/wait/replace-waits.ts'
 import { announceChange } from '../live/record-event.ts'
 
@@ -22,6 +23,7 @@ export function importWaits(
       .where(
         and(
           eq(team.organizationId, organizationId),
+          isTeamSeen(actorId),
           inArray(team.id, teamIds),
           inArray(issue.importedFrom, keys),
           isNull(issue.deletedAt),
@@ -45,7 +47,7 @@ export function importWaits(
       if (!id || !waitsOnId || known.has(`${id} ${waitsOnId}`)) continue
       known.add(`${id} ${waitsOnId}`)
       try {
-        await addWaits(transaction, { id, organizationId }, [waitsOnId])
+        await addWaits(transaction, actorId, { id, organizationId }, [waitsOnId])
         addedCount += 1
       } catch (error) {
         const isCircle = error instanceof HTTPException && error.status === 422

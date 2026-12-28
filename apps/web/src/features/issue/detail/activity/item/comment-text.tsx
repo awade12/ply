@@ -46,7 +46,7 @@ function CommentEditor(props: Omit<CommentTextProps, 'isEditing'>) {
         label="Edit comment"
         startText={text}
         startsFocused
-        people={listMentionable(context.workspace.people, context.userId)}
+        people={listMentionable(context.workspace.people, context.userId, teamId)}
         uploadImage={(file) => uploadIssueImage(teamId, file)}
         onChange={setDraft}
         onSubmit={submit}

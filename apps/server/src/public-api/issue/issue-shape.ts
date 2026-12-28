@@ -1,7 +1,8 @@
 import { issuePriorities, issueStatuses, repeatRhythms } from '@tracker/contract'
-import { type Database, eq, issue, organization, team } from '@tracker/database'
+import { and, eq, issue, organization, team } from '@tracker/database'
 import { z } from 'zod'
 import { notFound } from '../../account/access.ts'
+import { isTeamSeen } from '../../account/limit/team-limit.ts'
 import { selectIssues } from '../../issue/read/select-issues.ts'
 import type { Place } from '../request/endpoint.ts'
 import { day, formatMoment, id, moment, personId } from '../request/shapes.ts'
@@ -57,7 +58,7 @@ export async function loadNames({ database, actor, address }: Place) {
     database
       .select({ id: team.id, code: team.code })
       .from(team)
-      .where(eq(team.organizationId, actor.organizationId)),
+      .where(and(eq(team.organizationId, actor.organizationId), isTeamSeen(actor.id))),
   ])
   if (!home) throw notFound()
   const url = new URL(home.slug, address).href
@@ -82,10 +83,10 @@ export function showIssue(row: Row, { url, codes }: Names): z.input<typeof issue
 }
 
 export async function readIssue(place: Place, issueId: string) {
-  const [[found], names] = await Promise.all([selectOwn(place.database, issueId), loadNames(place)])
+  const [[found], names] = await Promise.all([selectOwn(place, issueId), loadNames(place)])
   if (!found || !names.codes.has(found.teamId)) throw notFound()
   return showIssue(found, names)
 }
 
-const selectOwn = (database: Database, issueId: string) =>
-  selectIssues(database, eq(issue.id, issueId))
+const selectOwn = ({ database, actor }: Place, issueId: string) =>
+  selectIssues(database, actor.id, eq(issue.id, issueId))

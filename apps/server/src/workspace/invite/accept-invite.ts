@@ -9,7 +9,7 @@ export function acceptInvite(database: Database, userId: string, inviteId: strin
   return database.transaction(async (transaction) => {
     const { organizationId } = await findInvite(transaction, inviteId, userId)
     await lockMembers(transaction, organizationId)
-    const { role, slug } = await findInvite(transaction, inviteId, userId)
+    const { role, teamIds, slug } = await findInvite(transaction, inviteId, userId)
     await transaction
       .update(invitation)
       .set({ status: 'accepted' })
@@ -20,6 +20,7 @@ export function acceptInvite(database: Database, userId: string, inviteId: strin
         organizationId,
         userId,
         role: role ?? 'member',
+        teamIds,
         createdAt: new Date(),
       })
       await recordEvent(transaction, {

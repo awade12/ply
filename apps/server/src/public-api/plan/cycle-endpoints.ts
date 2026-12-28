@@ -1,6 +1,7 @@
 import { finishCycleInput, startCycleInput } from '@tracker/contract'
 import { and, cycle, desc, eq, getTableColumns, team } from '@tracker/database'
 import { z } from 'zod'
+import { isTeamSeen } from '../../account/limit/team-limit.ts'
 import { finishCycle } from '../../cycle/finish-cycle.ts'
 import { startCycle } from '../../cycle/start-cycle.ts'
 import { defineEndpoint } from '../request/endpoint.ts'
@@ -25,6 +26,7 @@ export const cycleEndpoints = [
         .where(
           and(
             eq(team.organizationId, actor.organizationId),
+            isTeamSeen(actor.id),
             teamId ? eq(cycle.teamId, teamId) : undefined,
           ),
         )

@@ -1,6 +1,7 @@
-import { agent, asc, eq, member, organization, team, user } from '@tracker/database'
+import { agent, and, asc, eq, member, organization, team, user } from '@tracker/database'
 import { z } from 'zod'
 import { notFound, requireImage } from '../../account/access.ts'
+import { isTeamSeen } from '../../account/limit/team-limit.ts'
 import { listMoves } from '../../issue/read/list-moves.ts'
 import { issueShape, loadNames, showIssue } from '../issue/issue-shape.ts'
 import { defineEndpoint } from '../request/endpoint.ts'
@@ -52,7 +53,7 @@ export const workspaceEndpoints = [
         await database
           .select({ id: team.id, code: team.code, name: team.name })
           .from(team)
-          .where(eq(team.organizationId, actor.organizationId))
+          .where(and(eq(team.organizationId, actor.organizationId), isTeamSeen(actor.id)))
           .orderBy(asc(team.createdAt), asc(team.id)),
       ),
   }),

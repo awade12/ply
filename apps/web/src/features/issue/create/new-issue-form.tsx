@@ -17,7 +17,13 @@ import { statusChoices } from '../marks/choices.tsx'
 import { ChipButton } from './chip-button.tsx'
 import { ChipMenu } from './chip-menu.tsx'
 import { DraftFields } from './draft/draft-fields.tsx'
-import { type IssueDraft, listNamedParts, startDraft, startFrom } from './draft/issue-draft.ts'
+import {
+  type IssueDraft,
+  keepHolders,
+  listNamedParts,
+  startDraft,
+  startFrom,
+} from './draft/issue-draft.ts'
 import { FirstMove } from './first-move.tsx'
 
 export type IssueStart = { team: Team } & Partial<
@@ -92,6 +98,7 @@ export function NewIssueForm({ context, start, titleField, onCreated }: NewIssue
     setTeamId(id)
     setCycleId(null)
     if (templateId) chooseTemplate(null)
+    setDraft((current) => keepHolders(current, listHolders(people, [id])))
   }
 
   function submit(event: FormEvent) {
@@ -176,7 +183,7 @@ export function NewIssueForm({ context, start, titleField, onCreated }: NewIssue
         />
       </div>
       <FirstMove
-        people={listHolders(people)}
+        people={listHolders(people, [teamId])}
         userId={userId}
         value={holderId}
         onChange={(next) => change({ holderId: next })}

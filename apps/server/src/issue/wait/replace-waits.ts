@@ -1,3 +1,4 @@
+// Waits on issues the person can't see stay, because they never learn which ones they are.
 // Only one person in a workspace adds waits at a time, so two changes can never close a circle together.
 import {
   and,
@@ -11,6 +12,7 @@ import {
   team,
 } from '@tracker/database'
 import { HTTPException } from 'hono/http-exception'
+import { isTeamSeen } from '../../account/limit/team-limit.ts'
 import { isWaiting } from './waits-on.ts'
 
 type Waiter = { id: string; organizationId: string }
@@ -28,6 +30,7 @@ async function readIsWaiting(transaction: Transaction, issueId: string) {
 
 export async function addWaits(
   transaction: Transaction,
+  actorId: string,
   { id, organizationId }: Waiter,
   waitsOnIds: string[],
 ) {
@@ -41,6 +44,7 @@ export async function addWaits(
       and(
         inArray(issue.id, waitsOnIds),
         eq(team.organizationId, organizationId),
+        isTeamSeen(actorId),
         isNull(issue.deletedAt),
       ),
     )
@@ -60,23 +64,29 @@ export async function addWaits(
     .values(waitsOnIds.map((waitsOnId) => ({ issueId: id, waitsOnId })))
 }
 
-export async function replaceWaits(transaction: Transaction, waiter: Waiter, wantedIds: string[]) {
+export async function replaceWaits(
+  transaction: Transaction,
+  actorId: string,
+  waiter: Waiter,
+  wantedIds: string[],
+) {
   const wanted = [...new Set(wantedIds)]
   const wasWaiting = await readIsWaiting(transaction, waiter.id)
   const saved = await transaction
-    .select({ id: issue.id })
+    .select({ id: issue.id, isSeen: isTeamSeen(actorId) })
     .from(issueWait)
     .innerJoin(issue, eq(issue.id, issueWait.waitsOnId))
+    .innerJoin(team, eq(team.id, issue.teamId))
     .where(and(eq(issueWait.issueId, waiter.id), isNull(issue.deletedAt)))
   const savedIds = saved.map(({ id }) => id)
-  const removed = savedIds.filter((id) => !wanted.includes(id))
+  const removed = saved.flatMap(({ id, isSeen }) => (isSeen && !wanted.includes(id) ? id : []))
   const added = wanted.filter((id) => !savedIds.includes(id))
   if (removed.length > 0) {
     await transaction
       .delete(issueWait)
       .where(and(eq(issueWait.issueId, waiter.id), inArray(issueWait.waitsOnId, removed)))
   }
-  await addWaits(transaction, waiter, added)
+  await addWaits(transaction, actorId, waiter, added)
   return {
     hasChanged: removed.length + added.length > 0,
     isFreed: wasWaiting && !(await readIsWaiting(transaction, waiter.id)),

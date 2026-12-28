@@ -1,6 +1,6 @@
 // A note belongs to a workspace, and can sit in one of its projects.
 import { and, type Database, document, eq, isNull, type Transaction } from '@tracker/database'
-import { requireMember, requireProject } from '../account/access.ts'
+import { requireEveryTeam, requireProject } from '../account/access.ts'
 
 export type DocumentPlace = { organizationId: string; projectId: string | null }
 export type ChosenPlace = { projectId: string } | { organizationId: string }
@@ -14,7 +14,7 @@ export async function requirePlace(
     const { id, organizationId } = await requireProject(reader, chosen.projectId, userId)
     return { organizationId, projectId: id }
   }
-  await requireMember(reader, chosen.organizationId, userId)
+  await requireEveryTeam(reader, chosen.organizationId, userId)
   return { organizationId: chosen.organizationId, projectId: null }
 }
 

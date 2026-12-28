@@ -63,7 +63,7 @@ export function createToolServer({ database, storage, address, actor }: ToolServ
     database,
     storage,
     actor,
-    loadPlace: () => loadPlace(database, actor.organizationId, address),
+    loadPlace: () => loadPlace(database, actor, address),
   }
   addIssueTools(kit)
   addCommentTools(kit)

@@ -25,10 +25,12 @@ export function useWaits(issue: Issue) {
       !waitsOnIds.includes(id) &&
       !waitsOn.some((blocker) => blocker.id === issue.id),
     waitOn: ({ id }: Issue) => save([...waitsOnIds, id]),
-    stopRows: findBlockers(issue).map(({ id, title }) => ({
-      id,
-      title: `Stop waiting on ${title}`,
-      act: () => save(waitsOnIds.filter((other) => other !== id)),
-    })),
+    stopRows: findBlockers(issue)
+      .filter(({ isHidden }) => !isHidden)
+      .map(({ id, title }) => ({
+        id,
+        title: `Stop waiting on ${title}`,
+        act: () => save(waitsOnIds.filter((other) => other !== id)),
+      })),
   }
 }

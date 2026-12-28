@@ -1,4 +1,5 @@
 import {
+  and,
   asc,
   type Database,
   eq,
@@ -7,9 +8,10 @@ import {
   type Transaction,
   team,
 } from '@tracker/database'
+import { isTeamSeen, type Viewer } from '../account/limit/team-limit.ts'
 import { keepLinks, loadLinks } from './keep-links.ts'
 
-export async function listTemplates(reader: Database | Transaction, organizationId: string) {
+export async function listTemplates(reader: Database | Transaction, viewer: Viewer) {
   const [saved, links] = await Promise.all([
     reader
       .select({
@@ -20,11 +22,14 @@ export async function listTemplates(reader: Database | Transaction, organization
       })
       .from(issueTemplate)
       .innerJoin(team, eq(team.id, issueTemplate.teamId))
-      .where(eq(team.organizationId, organizationId))
+      .where(and(eq(team.organizationId, viewer.organizationId), isTeamSeen(viewer.id)))
       .orderBy(asc(sql`lower(${issueTemplate.name})`)),
-    loadLinks(reader, organizationId),
+    loadLinks(reader, viewer),
   ])
-  return saved.map((template) => ({ ...template, issue: keepLinks(links, template.issue) }))
+  return saved.map((template) => ({
+    ...template,
+    issue: keepLinks(links, template.teamId, template.issue),
+  }))
 }
 
 export type Template = Awaited<ReturnType<typeof listTemplates>>[number]

@@ -32,12 +32,22 @@ export function useMemberChanges(organizationId: string) {
       ),
     onSuccess,
   })
+  const changeTeams = useMutation({
+    mutationFn: ({ userId, teamIds }: { userId: string; teamIds: string[] | null }) =>
+      readJson(
+        route.members[':userId'].teams.$put({
+          param: { organizationId, userId },
+          json: { teamIds },
+        }),
+      ),
+    onSuccess,
+  })
   const remove = useMutation({
     mutationFn: (userId: string) =>
       readJson(route.members[':userId'].$delete({ param: { organizationId, userId } })),
     onSuccess,
   })
-  return { changeRole, remove }
+  return { changeRole, changeTeams, remove }
 }
 
 export function useInviteChanges(organizationId: string) {

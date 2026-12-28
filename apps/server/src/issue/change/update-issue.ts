@@ -40,7 +40,7 @@ export function updateIssue(
       throw new HTTPException(422, { message: 'An issue can’t go under itself' })
     }
     if (parentId) await requireNoSubIssues(transaction, issueId)
-    await requireLinks(transaction, team, {
+    await requireLinks(transaction, actorId, team, {
       parentId,
       projectId: input.projectId === before.projectId ? null : input.projectId,
       cycleId: input.cycleId === before.cycleId ? null : input.cycleId,
@@ -69,7 +69,7 @@ export function updateIssue(
       fields.push('repeat')
     }
     const waiter = { id: issueId, organizationId: team.organizationId }
-    const waits = waitsOnIds && (await replaceWaits(transaction, waiter, waitsOnIds))
+    const waits = waitsOnIds && (await replaceWaits(transaction, actorId, waiter, waitsOnIds))
     if (waits?.isFreed) await freeIssues(transaction, actorId, [issueId], { how: 'cleared' })
     else if (waits?.hasChanged) fields.push('issues it waits on')
     const ongoingId =

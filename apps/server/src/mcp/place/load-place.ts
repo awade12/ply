@@ -12,11 +12,18 @@ import {
   team,
   user,
 } from '@tracker/database'
+import { isTeamSeen, type Viewer } from '../../account/limit/team-limit.ts'
 import { listProjects } from '../../project/list-projects.ts'
 import { listTemplates } from '../../template/list-templates.ts'
 import { findByName, refuse } from './find-by-name.ts'
 
-export async function loadPlace(database: Database, organizationId: string, address: string) {
+export async function loadPlace(
+  database: Database,
+  { id, organizationId }: Viewer,
+  address: string,
+) {
+  const viewer = { id, organizationId }
+  const isSeen = and(eq(team.organizationId, organizationId), isTeamSeen(id))
   const [[home], teams, cycles, people, labels, projects, templates] = await Promise.all([
     database
       .select({ name: organization.name, slug: organization.slug })
@@ -31,7 +38,7 @@ export async function loadPlace(database: Database, organizationId: string, addr
         hasRecap: team.hasRecap,
       })
       .from(team)
-      .where(eq(team.organizationId, organizationId)),
+      .where(isSeen),
     database
       .select({
         id: cycle.id,
@@ -45,7 +52,7 @@ export async function loadPlace(database: Database, organizationId: string, addr
       })
       .from(cycle)
       .innerJoin(team, eq(team.id, cycle.teamId))
-      .where(eq(team.organizationId, organizationId))
+      .where(isSeen)
       .orderBy(desc(cycle.number)),
     database
       .select({ id: user.id, name: user.name, agentId: agent.userId })
@@ -57,11 +64,11 @@ export async function loadPlace(database: Database, organizationId: string, addr
       .select({ id: label.id, name: label.name, color: label.color })
       .from(label)
       .where(eq(label.organizationId, organizationId)),
-    listProjects(database, organizationId),
-    listTemplates(database, organizationId),
+    listProjects(database, viewer),
+    listTemplates(database, viewer),
   ])
   return {
-    organizationId,
+    viewer,
     name: home?.name,
     home: `${address}/${home?.slug}`,
     teams,

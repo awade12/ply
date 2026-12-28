@@ -10,6 +10,7 @@ import {
   sql,
   team,
 } from '@tracker/database'
+import { isTeamSeen } from '../../account/limit/team-limit.ts'
 import { isShown } from '../comment/deleted-comments.ts'
 
 export const listMentions = (database: Database, organizationId: string, userId: string) =>
@@ -33,6 +34,7 @@ export const listMentions = (database: Database, organizationId: string, userId:
         eq(mention.userId, userId),
         isNull(mention.doneAt),
         eq(team.organizationId, organizationId),
+        isTeamSeen(userId),
         isNull(issue.deletedAt),
         isShown,
       ),

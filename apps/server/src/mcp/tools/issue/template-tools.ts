@@ -17,7 +17,7 @@ export function addTemplateTools({ server, database, actor, loadPlace }: ToolKit
     },
     ({ issue, name: wanted }) =>
       answer(async () => {
-        const { id } = await findIssue(database, actor.organizationId, issue)
+        const { id } = await findIssue(database, actor, issue)
         const saved = await saveAsTemplate(database, actor.id, id, wanted)
         return `Saved as the template ${saved.name}.`
       }),

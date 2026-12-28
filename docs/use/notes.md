@@ -2,7 +2,7 @@
 
 Notes can live in two places:
 
-- **For everyone:** choose Notes in the sidebar. This is the place for meeting notes, ideas and how you work.
+- **For everyone:** choose Notes in the sidebar. People who [see only some teams](people.md#choose-which-teams-someone-sees) don't have these. This is the place for meeting notes, ideas and how you work.
 - **In a project:** open the project and choose Docs. Keep plans and decisions here, next to the work.
 
 ## Write

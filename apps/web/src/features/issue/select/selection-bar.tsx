@@ -15,9 +15,10 @@ export function SelectionBar({ context }: { context: IssueContext }) {
   const { workspace, userId } = context
   const { selected, clear } = useSelection()
   const update = useChangeIssues()
-  const people = listHolders(workspace.people).toSorted(
-    (one, other) => Number(one.id === userId) - Number(other.id === userId),
-  )
+  const people = listHolders(
+    workspace.people,
+    selected.map(({ teamId }) => teamId),
+  ).toSorted((one, other) => Number(one.id === userId) - Number(other.id === userId))
   const shared = workspace.labels
     .map(({ id }) => id)
     .filter((id) => selected.every(({ labelIds }) => labelIds.includes(id)))

@@ -18,6 +18,7 @@ import {
   team,
   user,
 } from '@tracker/database'
+import { isTeamSeen } from '../../account/limit/team-limit.ts'
 import { isWaiting } from '../../issue/wait/waits-on.ts'
 
 const freshMilliseconds = 3 * 3_600_000
@@ -49,6 +50,7 @@ export async function loadDue(database: Database, userId: string, today: string,
         isNull(issue.deletedAt),
         not(isWaiting),
         isNull(agent.userId),
+        isTeamSeen(user.id),
         sql`coalesce(${issue.heldSince} < ${freshSince}::timestamptz, true)`,
       ),
     )

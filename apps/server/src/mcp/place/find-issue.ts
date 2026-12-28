@@ -1,21 +1,22 @@
 import { and, type Database, eq, isNull, issue, type Transaction, team } from '@tracker/database'
 import { HTTPException } from 'hono/http-exception'
+import { isTeamSeen, type Viewer } from '../../account/limit/team-limit.ts'
 
 const issuePattern = /^([A-Z][A-Z0-9]*)-(\d{1,9})$/
 
 export async function findIssueIds(
   reader: Database | Transaction,
-  organizationId: string,
+  viewer: Viewer,
   names: string[],
 ) {
   const ids: string[] = []
-  for (const name of names) ids.push((await findIssue(reader, organizationId, name)).id)
+  for (const name of names) ids.push((await findIssue(reader, viewer, name)).id)
   return ids
 }
 
 export async function findIssue(
   reader: Database | Transaction,
-  organizationId: string,
+  { id, organizationId }: Viewer,
   name: string,
 ) {
   const [, code = '', number = 0] = name.trim().toUpperCase().match(issuePattern) ?? []
@@ -31,6 +32,7 @@ export async function findIssue(
     .where(
       and(
         eq(team.organizationId, organizationId),
+        isTeamSeen(id),
         eq(team.code, code),
         eq(issue.number, Number(number)),
         isNull(issue.deletedAt),

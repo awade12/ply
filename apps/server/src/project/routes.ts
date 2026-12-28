@@ -16,8 +16,9 @@ export function createProjectRoutes(services: Services) {
     .use(requireUser(services))
     .get('/workspaces/:organizationId/projects', async (context) => {
       const organizationId = context.req.param('organizationId')
-      await requireMember(database, organizationId, context.var.user.id)
-      return context.json(await listProjects(database, organizationId))
+      const { id } = context.var.user
+      await requireMember(database, organizationId, id)
+      return context.json(await listProjects(database, { id, organizationId }))
     })
     .post(
       '/workspaces/:organizationId/projects',

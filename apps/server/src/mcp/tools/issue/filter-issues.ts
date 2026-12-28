@@ -39,6 +39,7 @@ export function filterIssues(
   const labelId = label && findByName(place.labels, 'label', label).id
   return selectIssues(
     database,
+    actor.id,
     and(
       eq(team.organizationId, actor.organizationId),
       home && eq(issue.teamId, home.id),

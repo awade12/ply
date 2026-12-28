@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { quick } from '../../../shared/motion/transitions.ts'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { useLinkableIssues } from '../../document/editor/blocks/use-linkable-issues.ts'
-import { describeHolder } from '../../issue/data/describe-holder.ts'
+import { describeHolder, describeMissing } from '../../issue/data/describe-holder.ts'
 import { findTeamOf, type IssueContext } from '../../issue/data/issue-context.ts'
 import type { Issue } from '../../issue/data/issue-queries.ts'
 import { StatusMark } from '../../issue/marks/status-mark.tsx'
@@ -62,7 +62,7 @@ function CardList({ cards, context }: { cards: Card[]; context: IssueContext }) 
         ) : (
           <>
             <p className="min-h-0 flex-1 overflow-hidden text-ink-soft">{card.title}</p>
-            {issues && <p className="text-ink-muted text-xs">This issue was deleted.</p>}
+            {issues && <p className="text-ink-muted text-xs">{describeMissing(context)}</p>}
           </>
         )}
       </motion.div>

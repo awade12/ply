@@ -22,6 +22,7 @@ import {
   team,
   user,
 } from '@tracker/database'
+import { isTeamSeen } from '../../account/limit/team-limit.ts'
 import { isWaiting } from '../../issue/wait/waits-on.ts'
 
 const later = alias(event, 'later')
@@ -69,6 +70,7 @@ export async function loadMoves(database: Database, eventIds: number[]) {
         isNull(issue.deletedAt),
         not(isWaiting),
         isNull(agent.userId),
+        isTeamSeen(user.id),
       ),
     )
     .orderBy(asc(event.id))

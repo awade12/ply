@@ -29,7 +29,7 @@ export function PassStep({ menu, issue }: IssueStepProps) {
   const noteField = useRef<HTMLTextAreaElement>(null)
   const change = useChangeIssue()
   const { data: counts } = useQuery(waitingCountsQuery(workspace.id))
-  const others = listHolders(workspace.people).filter(
+  const others = listHolders(workspace.people, [issue.teamId]).filter(
     ({ id }) => id !== userId && id !== issue.holderId,
   )
 

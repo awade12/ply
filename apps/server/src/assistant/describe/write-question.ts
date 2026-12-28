@@ -1,9 +1,10 @@
 import type { ChatQuestion } from '@tracker/contract'
 import type { Database } from '@tracker/database'
+import type { Viewer } from '../../account/limit/team-limit.ts'
 import { findDocTitles, findIssueTitle } from './find-titles.ts'
 import { type Call, readFields } from './read-messages.ts'
 
-type Asked = { call: Call; title: string; database: Database; organizationId: string }
+type Asked = { call: Call; title: string; database: Database; viewer: Viewer }
 
 const maxDetail = 600
 
@@ -23,14 +24,14 @@ const describeFields = (fields: Record<string, unknown>, left: string[]) =>
     .map(([field, value]) => ({ label: spellOut(field), text: writeValue(value) }))
 
 export async function writeQuestion(asked: Asked): Promise<ChatQuestion> {
-  const { call, title, database, organizationId } = asked
+  const { call, title, database, viewer } = asked
   const { id, name } = call
   const fields = readFields(call)
   const readField = (field: string) => String(fields[field] ?? '')
   const issueName = readField('issue').trim().toUpperCase()
-  const issueTitle = issueName && (await findIssueTitle(database, organizationId, issueName))
+  const issueTitle = issueName && (await findIssueTitle(database, viewer, issueName))
   const fullIssue = issueTitle ? `${issueName}, “${issueTitle}”` : issueName
-  const docTitle = (await findDocTitles(database, organizationId, [call])).get(readField('doc'))
+  const docTitle = (await findDocTitles(database, viewer, [call])).get(readField('doc'))
   const isDone = name === 'update_issue' && fields.status === 'done'
 
   if (name === 'delete_issue') {

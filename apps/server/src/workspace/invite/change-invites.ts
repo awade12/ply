@@ -5,6 +5,7 @@ import { and, type Database, desc, eq, invitation, member, user } from '@tracker
 import { notFound, requireAdmin, requireMember } from '../../account/access.ts'
 import { recordEvent } from '../../live/record-event.ts'
 import { lockMembers, refuse, requireRoleAbove } from '../member/member-rules.ts'
+import { requireOwnTeams } from '../member/teams/change-teams.ts'
 import { isPending } from './find-invite.ts'
 
 const inviteDays = 7
@@ -17,6 +18,7 @@ export async function listInvites(database: Database, actorId: string, organizat
       id: invitation.id,
       email: invitation.email,
       role: invitation.role,
+      teamIds: invitation.teamIds,
       expiresAt: invitation.expiresAt,
     })
     .from(invitation)
@@ -28,7 +30,7 @@ export function saveInvite(
   database: Database,
   actorId: string,
   organizationId: string,
-  { email, role }: SendInviteInput,
+  { email, role, teamIds: chosen }: SendInviteInput,
 ) {
   return database.transaction(async (transaction) => {
     await requireMember(transaction, organizationId, actorId)
@@ -42,7 +44,9 @@ export function saveInvite(
       .where(and(eq(member.organizationId, organizationId), eq(user.email, email)))
     if (already) throw refuse('They are already here')
 
-    const values = { role, inviterId: actorId, expiresAt: findExpiry() }
+    const teamIds = role === 'member' ? chosen : null
+    await requireOwnTeams(transaction, organizationId, teamIds)
+    const values = { role, teamIds, inviterId: actorId, expiresAt: findExpiry() }
     const [renewed] = await transaction
       .update(invitation)
       .set(values)

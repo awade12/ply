@@ -24,7 +24,7 @@ export function HolderMenu({ issue, context, onPass }: HolderMenuProps) {
   return (
     <ChoiceMenu
       selected={issue.holderId}
-      choices={chooseHolder(people, userId)}
+      choices={chooseHolder(people, userId, issue.teamId)}
       onChoose={onPass}
       trigger={
         <button

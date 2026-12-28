@@ -2,6 +2,7 @@ import { documentKinds } from '@tracker/contract'
 import { z } from 'zod'
 import { arrangeDocument, deleteDocument } from '../../../document/change-document.ts'
 import { listDeletedDocuments } from '../../../document/deleted/restore-document.ts'
+import { requirePlace } from '../../../document/document-place.ts'
 import { restoreDoc } from '../../docs/restore-doc.ts'
 import { requireOwnDoc } from '../../docs/write-doc.ts'
 import { findByName } from '../../place/find-by-name.ts'
@@ -82,8 +83,11 @@ export function addArrangeTools({ server, database, actor, loadPlace }: ToolKit)
     ({ project }) =>
       answer(async () => {
         const { projects, people } = await loadPlace()
-        const projectId = project ? findByName(projects, 'project', project).id : null
-        const place = { organizationId: actor.organizationId, projectId }
+        const { organizationId } = actor
+        const chosen = project
+          ? { projectId: findByName(projects, 'project', project).id }
+          : { organizationId }
+        const place = await requirePlace(database, chosen, actor.id)
         const deleted = await listDeletedDocuments(database, place)
         return {
           deleted: deleted.map(({ id, title, kind, deletedAt, deleterId }) => ({

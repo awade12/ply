@@ -20,7 +20,7 @@ export function addComment(
       detail: { text },
     })
     await answerMentions(transaction, issueId, actorId)
-    await saveMentions(transaction, { commentId, actorId, text }, team.organizationId)
+    await saveMentions(transaction, { commentId, actorId, text }, team)
     return commentId
   })
 }

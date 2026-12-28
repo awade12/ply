@@ -8,7 +8,7 @@ import { InputProblem, type Problem } from './answer-errors.ts'
 export type Place = {
   database: Database
   address: string
-  actor: Pick<Actor, 'organizationId'>
+  actor: { id: string | null; organizationId: string }
 }
 
 export type Caller = Place & {

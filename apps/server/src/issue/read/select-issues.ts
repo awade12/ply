@@ -1,4 +1,6 @@
-// Deleted issues never leave here, and a deleted project reads as no project.
+// The viewer is the person who will read them, so issues of teams they can't see never leave here.
+// Only Ply's own work, like copying an issue or telling a webhook, reads without one.
+// Deleted issues never leave here either, and a deleted project reads as no project.
 // The joins are always there: without one, Drizzle drops table names and the inner queries break.
 import {
   alias,
@@ -16,7 +18,8 @@ import {
   type Transaction,
   team,
 } from '@tracker/database'
-import { waitsOn } from '../wait/waits-on.ts'
+import { isTeamSeen } from '../../account/limit/team-limit.ts'
+import { readWaitsOn } from '../wait/waits-on.ts'
 
 type SubIssueCounts = { issueCount: number; activeCount: number; doneCount: number }
 
@@ -39,7 +42,11 @@ const subIssueCounts = sql<SubIssueCounts>`(
   from ${issue} as ${child} where ${child.parentId} = ${issue.id} and ${child.deletedAt} is null
 )`
 
-export function selectIssues(reader: Database | Transaction, condition?: SQL) {
+export function selectIssues(
+  reader: Database | Transaction,
+  viewerId: string | null,
+  condition?: SQL,
+) {
   return reader
     .select({
       ...columns,
@@ -47,7 +54,7 @@ export function selectIssues(reader: Database | Transaction, condition?: SQL) {
       parentTitle: parent.title,
       labelIds,
       subIssueCounts,
-      waitsOn,
+      waitsOn: readWaitsOn(viewerId),
       repeat: {
         every: issueRepeat.every,
         nextOn: issueRepeat.nextOn,
@@ -61,5 +68,5 @@ export function selectIssues(reader: Database | Transaction, condition?: SQL) {
     .leftJoin(parent, eq(parent.id, issue.parentId))
     .leftJoin(issueRepeat, eq(issueRepeat.issueId, issue.id))
     .leftJoin(project, and(eq(project.id, issue.projectId), isNull(project.deletedAt)))
-    .where(and(isNull(issue.deletedAt), condition))
+    .where(and(isNull(issue.deletedAt), isTeamSeen(viewerId), condition))
 }

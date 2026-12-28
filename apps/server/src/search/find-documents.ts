@@ -2,6 +2,7 @@
 import { listBoardWords, type SearchPlace } from '@tracker/contract'
 import { and, type Database, desc, document, eq, isNull, project, sql } from '@tracker/database'
 import { z } from 'zod'
+import { isDocumentSeen, type Viewer } from '../account/limit/team-limit.ts'
 import { hasEveryWord } from './match-words.ts'
 
 const maxFound = { everywhere: 6, notes: 30 }
@@ -43,7 +44,7 @@ function findLine(content: unknown, words: string[]) {
 
 export async function findDocuments(
   database: Database,
-  organizationId: string,
+  { id, organizationId }: Viewer,
   words: string[],
   place: SearchPlace = 'everywhere',
 ) {
@@ -65,6 +66,7 @@ export async function findDocuments(
         eq(document.organizationId, organizationId),
         isNull(document.deletedAt),
         isNull(project.deletedAt),
+        isDocumentSeen(id),
         place === 'notes' ? isNull(document.projectId) : undefined,
         hasEveryWord(allText, words),
       ),

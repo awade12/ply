@@ -37,7 +37,7 @@ export async function saveRepeat(
   if (nextOn <= findToday(timeZone)) {
     throw new HTTPException(422, { message: 'Choose a day after today for the next one' })
   }
-  await requireLinks(transaction, home, { holderId })
+  await requireLinks(transaction, actorId, home, { holderId })
   const values = {
     ...wanted,
     startsOn: findFirstDay(repeat, [before?.startsOn, dueOn]),

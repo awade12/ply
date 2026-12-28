@@ -50,6 +50,7 @@ export const project = pgTable(
     color: projectColor().default('pink').notNull(),
     status: projectStatus().default('planned').notNull(),
     leadId: personId(),
+    creatorId: personId(),
     dueOn: date({ mode: 'string' }),
     createdAt: moment().defaultNow().notNull(),
     deletedAt: moment(),

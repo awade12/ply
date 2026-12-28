@@ -1,6 +1,7 @@
 // Its issues stay in their team and keep the link, so restoring the project gathers them again.
 import { and, type Database, eq, gt, project } from '@tracker/database'
 import { notFound, requireMember, requireProject } from '../account/access.ts'
+import { isProjectSeen } from '../account/limit/team-limit.ts'
 import { recordEvent } from '../live/record-event.ts'
 import { findPurgeTime } from './purge-deleted.ts'
 
@@ -20,7 +21,13 @@ export function restoreProject(database: Database, actorId: string, projectId: s
     const [found] = await transaction
       .select({ organizationId: project.organizationId })
       .from(project)
-      .where(and(eq(project.id, projectId), gt(project.deletedAt, findPurgeTime())))
+      .where(
+        and(
+          eq(project.id, projectId),
+          gt(project.deletedAt, findPurgeTime()),
+          isProjectSeen(actorId),
+        ),
+      )
     if (!found) throw notFound()
     const { organizationId } = found
     await requireMember(transaction, organizationId, actorId)

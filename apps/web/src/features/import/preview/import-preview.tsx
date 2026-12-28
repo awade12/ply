@@ -32,7 +32,10 @@ export function ImportPreview(props: ImportPreviewProps) {
   const pickedCodes = new Set(pickedTeams.map(({ code }) => code))
   const chosen = source.filter(({ teamCode }) => pickedCodes.has(teamCode))
   const matches = useMatches(chosen, workspace.id)
-  const { readStatus, readPerson } = matches
+  const { readStatus } = matches
+  const holders = listHolders(people, pickedTeams.map(teamMatches.readTeam))
+  const readPerson = (name: string) =>
+    holders.find(({ id }) => id === matches.readPerson(name))?.id ?? null
   const plan = planImport(chosen, { readStatus, readPerson })
   const send = useImport(workspace.id)
   if (send.data) return <ImportResult results={send.data} workspace={workspace} />
@@ -60,7 +63,7 @@ export function ImportPreview(props: ImportPreviewProps) {
     'Comments, files, cycles and estimates don’t come along.',
   ].filter(Boolean)
   const personChoices = [
-    ...listHolders(people).map((person) => ({
+    ...holders.map((person) => ({
       value: person.id,
       label: person.name,
       mark: <Avatar person={person} />,

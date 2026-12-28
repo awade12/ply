@@ -22,7 +22,7 @@ export function useLiveUpdates(organizationId: string) {
       if (/^(issue|project)-(deleted|restored)$/.test(kind)) void reloadAfterDeleting(queryClient)
       else if (kind === 'agent-seen') reload(['agents'])
       else if (kind.startsWith('agent-')) reload(['workspaces'], ['agents'])
-      else if (kind.startsWith('member-')) reload(['workspaces'], ['members'], ['invites'])
+      else if (kind.startsWith('member-')) void reloadWork(queryClient)
       else if (kind === 'invite-changed') reload(['invites'])
       else if (kind.startsWith('team-') || kind === 'workspace-edited') reload(['workspaces'])
       else if (kind.startsWith('label-')) reload(['workspaces'], ['issues'], ['issue'], ['moves'])

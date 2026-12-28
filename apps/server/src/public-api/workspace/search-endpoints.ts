@@ -27,8 +27,8 @@ export const searchEndpoints = [
       const { database, actor } = caller
       const words = splitWords(query.words)
       const [issues, docs, names] = await Promise.all([
-        findIssues(database, actor.organizationId, words),
-        findDocuments(database, actor.organizationId, words),
+        findIssues(database, actor, words),
+        findDocuments(database, actor, words),
         loadNames(caller),
       ])
       return { issues: issues.map((issue) => showIssue(issue, names)), docs }

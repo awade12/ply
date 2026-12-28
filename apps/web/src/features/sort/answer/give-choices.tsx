@@ -14,18 +14,20 @@ export type Gift = { holderId: string; isInCycle: boolean }
 
 type GiveChoicesProps = {
   context: IssueContext
+  teamId: string
   suggested?: Gift
   hasCycle: boolean
   onGive: (gift: Gift) => void
   onBack: () => void
 }
 
-export function GiveChoices({ context, suggested, hasCycle, onGive, onBack }: GiveChoicesProps) {
+export function GiveChoices(props: GiveChoicesProps) {
+  const { context, teamId, suggested, hasCycle, onGive, onBack } = props
   const { workspace, userId } = context
   const { data: holding } = useQuery(holdingQuery(workspace.id))
   const [isInCycle, setIsInCycle] = useState(suggested?.isInCycle ?? false)
   const isSuggested = (id: string) => id === suggested?.holderId
-  const people = listHolders(workspace.people).toSorted(
+  const people = listHolders(workspace.people, [teamId]).toSorted(
     (one, other) => Number(isSuggested(other.id)) - Number(isSuggested(one.id)),
   )
   const give = (index: number) => {

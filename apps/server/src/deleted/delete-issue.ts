@@ -28,7 +28,8 @@ export function deleteIssue(database: Database | Transaction, actorId: string, i
     const place = { organizationId: team.organizationId, teamId: team.id, actorId }
     for (const { id, title, status } of deleted) {
       await recordEvent(transaction, { ...place, issueId: id, kind: 'issue-deleted' })
-      if (status !== 'done') await freeWaitingOn(transaction, actorId, { id, title }, 'deleted')
+      if (status !== 'done')
+        await freeWaitingOn(transaction, actorId, { id, title, teamId: team.id }, 'deleted')
     }
   })
 }

@@ -12,6 +12,7 @@ import {
   team,
 } from '@tracker/database'
 import { notFound, requireDocument } from '../../account/access.ts'
+import { isTeamSeen } from '../../account/limit/team-limit.ts'
 import { createDocument } from '../../document/change-document.ts'
 import type { DocumentPlace } from '../../document/document-place.ts'
 import { saveDocument } from '../../document/save-document.ts'
@@ -32,7 +33,7 @@ function listBlocks(content: JSONContent, type: string) {
 
 async function nameIssues(
   reader: Database | Transaction,
-  { organizationId }: Actor,
+  { id: actorId, organizationId }: Actor,
   ids: string[],
 ) {
   if (ids.length === 0) return new Map<string, string>()
@@ -40,7 +41,9 @@ async function nameIssues(
     .select({ id: issue.id, code: team.code, number: issue.number })
     .from(issue)
     .innerJoin(team, eq(team.id, issue.teamId))
-    .where(and(inArray(issue.id, ids), eq(team.organizationId, organizationId)))
+    .where(
+      and(inArray(issue.id, ids), eq(team.organizationId, organizationId), isTeamSeen(actorId)),
+    )
   return new Map(rows.map(({ id, code, number }) => [id, `${code}-${number}`]))
 }
 
@@ -95,7 +98,7 @@ type Before = { content: JSONContent; names: Map<string, string>; projectId: str
 
 async function buildContent(
   transaction: Transaction,
-  { organizationId }: Actor,
+  actor: Actor,
   text: string,
   { content, names, projectId }: Before,
 ) {
@@ -108,7 +111,7 @@ async function buildContent(
   for (const { attrs } of listBlocks(parsed, 'issueBlock')) {
     const name = String(attrs?.issueId)
     if (known.has(name)) continue
-    const found = await findIssue(transaction, organizationId, name)
+    const found = await findIssue(transaction, actor, name)
     if (projectId && found.projectId !== projectId) {
       throw refuse(`${name} is not in this project, so write its name without the brackets`)
     }

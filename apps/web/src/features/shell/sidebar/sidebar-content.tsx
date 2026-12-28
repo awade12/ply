@@ -68,7 +68,7 @@ export function SidebarContent({ workspace, onLeave }: SidebarContentProps) {
         >
           All projects
         </SidebarLink>
-        <NotesLink workspace={workspace.slug} onLeave={onLeave} />
+        {!workspace.isLimited && <NotesLink workspace={workspace.slug} onLeave={onLeave} />}
       </div>
       {team && (
         <>

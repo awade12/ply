@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { mergeAttributes, Node } from '@tiptap/core'
 import { NodeViewWrapper, type ReactNodeViewProps, ReactNodeViewRenderer } from '@tiptap/react'
 import { createContext, use } from 'react'
+import { describeMissing } from '../../../issue/data/describe-holder.ts'
 import { findTeamOf, type IssueContext } from '../../../issue/data/issue-context.ts'
 import type { Issue } from '../../../issue/data/issue-queries.ts'
 import { IssueFacts } from './issue-facts.tsx'
@@ -45,7 +46,7 @@ function LinkedIssue({ issueId, projectId, context }: BlockContext & { issueId: 
   if (inProject) return <IssueLine issue={inProject} context={context} />
   if (own && projectId) return <LinkedIssue issueId={issueId} projectId={null} context={context} />
   return (
-    <p className="px-3.5 py-2.5 text-ink-muted">{own ? 'This issue was deleted.' : 'Loading…'}</p>
+    <p className="px-3.5 py-2.5 text-ink-muted">{own ? describeMissing(context) : 'Loading…'}</p>
   )
 }
 

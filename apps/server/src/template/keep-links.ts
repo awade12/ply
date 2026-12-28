@@ -13,11 +13,17 @@ import {
   project,
   type Transaction,
 } from '@tracker/database'
+import { canSeeTeam, isProjectSeen, type Viewer } from '../account/limit/team-limit.ts'
 
-export async function loadLinks(reader: Database | Transaction, organizationId: string) {
+type Links = { ids: Set<string>; people: Map<string, string[] | null> }
+
+export async function loadLinks(
+  reader: Database | Transaction,
+  { id: viewerId, organizationId }: Viewer,
+): Promise<Links> {
   const [people, labels, projects] = await Promise.all([
     reader
-      .select({ id: member.userId })
+      .select({ id: member.userId, teamIds: member.teamIds })
       .from(member)
       .leftJoin(agent, eq(agent.userId, member.userId))
       .where(
@@ -30,21 +36,34 @@ export async function loadLinks(reader: Database | Transaction, organizationId: 
     reader
       .select({ id: project.id })
       .from(project)
-      .where(and(eq(project.organizationId, organizationId), isNull(project.deletedAt))),
+      .where(
+        and(
+          eq(project.organizationId, organizationId),
+          isNull(project.deletedAt),
+          isProjectSeen(viewerId),
+        ),
+      ),
   ])
-  return new Set([...people, ...labels, ...projects].map(({ id }) => id))
+  return {
+    ids: new Set([...labels, ...projects].map(({ id }) => id)),
+    people: new Map(people.map(({ id, teamIds }) => [id, teamIds])),
+  }
 }
 
-export function keepLinks(links: Set<string>, issue: TemplateIssue): TemplateIssue {
-  const keep = (id: string | null) => (id && links.has(id) ? id : null)
+export function keepLinks(
+  { ids, people }: Links,
+  teamId: string,
+  issue: TemplateIssue,
+): TemplateIssue {
+  const canHold = (id: string) => people.has(id) && canSeeTeam(people.get(id) ?? null, teamId)
   const clean = <Part extends Pick<TemplateIssue, 'holderId' | 'labelIds'>>(part: Part) => ({
     ...part,
-    holderId: keep(part.holderId),
-    labelIds: part.labelIds.filter((id) => links.has(id)),
+    holderId: part.holderId && canHold(part.holderId) ? part.holderId : null,
+    labelIds: part.labelIds.filter((id) => ids.has(id)),
   })
   return {
     ...clean(issue),
-    projectId: keep(issue.projectId),
+    projectId: issue.projectId && ids.has(issue.projectId) ? issue.projectId : null,
     subIssues: issue.subIssues.map(clean),
   }
 }

@@ -26,7 +26,7 @@ export function createIssue(
   return database.transaction(async (transaction) => {
     const home = await requireTeam(transaction, teamId, actorId)
     const { organizationId } = home
-    await requireLinks(transaction, home, { ...input, labelIds })
+    await requireLinks(transaction, actorId, home, { ...input, labelIds })
 
     const [counted] = await transaction
       .update(team)
@@ -55,7 +55,9 @@ export function createIssue(
       await transaction.insert(issueLabel).values(chosen)
     }
 
-    await addWaits(transaction, { id: created.id, organizationId }, [...new Set(waitsOnIds)])
+    await addWaits(transaction, actorId, { id: created.id, organizationId }, [
+      ...new Set(waitsOnIds),
+    ])
 
     await recordEvent(transaction, {
       organizationId,

@@ -71,7 +71,7 @@ export function editIssue(
       }),
       ...(cycle && { cycleId: cycle === 'none' ? null : requireOpenCycle(place, teamId).id }),
       ...(parent !== undefined && {
-        parentId: parent && (await findIssue(transaction, actor.organizationId, parent)).id,
+        parentId: parent && (await findIssue(transaction, actor, parent)).id,
       }),
       ...(repeat !== undefined && {
         repeat: repeat && {
@@ -80,7 +80,7 @@ export function editIssue(
         },
       }),
       ...(waitingOn && {
-        waitsOnIds: await findIssueIds(transaction, actor.organizationId, waitingOn),
+        waitsOnIds: await findIssueIds(transaction, actor, waitingOn),
       }),
     }),
   )

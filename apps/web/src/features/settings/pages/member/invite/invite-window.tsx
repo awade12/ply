@@ -1,14 +1,15 @@
 import type { MemberRole } from '@tracker/contract'
 import { type FormEvent, type RefObject, useRef, useState } from 'react'
-import { CopyText } from '../../../../shared/text/copy-text.tsx'
-import { Button } from '../../../../shared/ui/button.tsx'
-import { DialogWindow } from '../../../../shared/window/dialog-window.tsx'
-import { useInviteChanges } from './member-queries.ts'
-import { RoleMenu } from './role-menu.tsx'
+import { CopyText } from '../../../../../shared/text/copy-text.tsx'
+import { Button } from '../../../../../shared/ui/button.tsx'
+import { DialogWindow } from '../../../../../shared/window/dialog-window.tsx'
+import type { Workspace } from '../../../../team/workspace-queries.ts'
+import { useInviteChanges } from '../member-queries.ts'
+import { RoleMenu } from '../role-menu.tsx'
+import { TeamsMenu } from '../teams-menu.tsx'
 
 type InviteWindowProps = {
-  organizationId: string
-  canGiveOwner: boolean
+  workspace: Workspace
   isOpen: boolean
   onClose: () => void
 }
@@ -26,14 +27,15 @@ type InviteFormProps = Omit<InviteWindowProps, 'isOpen'> & {
   field: RefObject<HTMLInputElement | null>
 }
 
-function InviteForm({ organizationId, canGiveOwner, field, onClose }: InviteFormProps) {
+function InviteForm({ workspace, field, onClose }: InviteFormProps) {
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<MemberRole>('member')
-  const { send } = useInviteChanges(organizationId)
+  const [teamIds, setTeamIds] = useState<string[] | null>(null)
+  const { send } = useInviteChanges(workspace.id)
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (!send.isPending) send.mutate({ email, role })
+    if (!send.isPending) send.mutate({ email, role, teamIds: role === 'member' ? teamIds : null })
   }
 
   if (send.data) {
@@ -74,11 +76,29 @@ function InviteForm({ organizationId, canGiveOwner, field, onClose }: InviteForm
           {send.error.message}
         </p>
       )}
-      <div className="mt-6 flex items-center justify-between">
-        <div className="-ml-3">
-          <RoleMenu label="Role" role={role} canGiveOwner={canGiveOwner} onChoose={setRole} />
+      <div className="mt-6 flex items-center justify-between gap-3">
+        <div className="-ml-3 flex min-w-0">
+          <RoleMenu
+            label="Role"
+            role={role}
+            canGiveOwner={workspace.role === 'owner'}
+            onChoose={setRole}
+          />
+          {role === 'member' && workspace.teams.length > 1 && (
+            <TeamsMenu
+              label="Teams they see"
+              teams={workspace.teams}
+              value={teamIds}
+              onChoose={setTeamIds}
+            />
+          )}
         </div>
-        <Button type="submit" look="main" disabled={!email.trim() || send.isPending}>
+        <Button
+          type="submit"
+          look="main"
+          className="shrink-0"
+          disabled={!email.trim() || send.isPending}
+        >
           Send invite
         </Button>
       </div>

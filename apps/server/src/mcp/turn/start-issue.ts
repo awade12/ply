@@ -42,7 +42,7 @@ export async function startIssue(
 ) {
   const { labels, project, inCurrentCycle, team, parent, template: wanted, ...others } = input
   const { waitingOn, giveTo, nextStep: note, ...rest } = others
-  const waitsOnIds = await findIssueIds(database, actor.organizationId, waitingOn)
+  const waitsOnIds = await findIssueIds(database, actor, waitingOn)
   const people = place.people.filter(({ agentId }) => !agentId)
   const holder = giveTo ? findPerson(people, giveTo) : undefined
   if (parent && wanted) throw refuse('A sub-issue can’t start from a template')

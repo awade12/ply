@@ -14,20 +14,21 @@ type RoleMenuProps = {
   label: string
   role: string
   canGiveOwner: boolean
+  className?: string
   isDisabled?: boolean
   onChoose: (role: MemberRole) => void
   onRemove?: () => void
 }
 
 export function RoleMenu(props: RoleMenuProps) {
-  const { label, role, canGiveOwner, isDisabled, onChoose, onRemove } = props
+  const { label, role, canGiveOwner, className = '', isDisabled, onChoose, onRemove } = props
   const roles = memberRoles.filter((each) => each !== 'owner' || canGiveOwner)
   return (
     <ChoiceMenu<string>
       trigger={
         <Button
           look="bare"
-          className="-mr-3 font-normal"
+          className={`shrink-0 font-normal ${className}`}
           disabled={isDisabled}
           aria-label={`${label}: ${nameRole(role)}`}
         >

@@ -20,8 +20,7 @@ export const templateEndpoints = [
     about: 'Lists every template by name',
     group,
     answer: listOf(templateShape),
-    run: async ({ database, actor }) =>
-      everything(await listTemplates(database, actor.organizationId)),
+    run: async ({ database, actor }) => everything(await listTemplates(database, actor)),
   }),
   defineEndpoint({
     method: 'post',

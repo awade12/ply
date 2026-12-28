@@ -1,6 +1,7 @@
 import { shortenName } from '../../person/describe-person.ts'
 import type { Person } from '../../team/workspace-queries.ts'
 import { isWaiting } from '../wait/use-waits.ts'
+import type { IssueContext } from './issue-context.ts'
 import type { Issue } from './issue-queries.ts'
 
 const dayMilliseconds = 86_400_000
@@ -16,6 +17,9 @@ export function describeDays(days: number) {
 }
 
 type Context = { holder?: Person; userId: string; stuckAfterDays: number | null }
+
+export const describeMissing = ({ workspace }: IssueContext) =>
+  workspace.isLimited ? 'You can’t see this issue.' : 'This issue was deleted.'
 
 export function describeHolder(issue: Issue, { holder, userId, stuckAfterDays }: Context) {
   if (!holder || !issue.heldSince) return { text: 'No one yet', tone: 'text-ink-muted' }

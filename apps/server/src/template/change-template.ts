@@ -33,9 +33,14 @@ const shown = {
   issue: issueTemplate.issue,
 }
 
-async function requireAllLinks(transaction: Transaction, home: Home, wanted: TemplateIssue) {
-  await requireLinks(transaction, home, wanted)
-  for (const part of wanted.subIssues) await requireLinks(transaction, home, part)
+async function requireAllLinks(
+  transaction: Transaction,
+  actorId: string,
+  home: Home,
+  wanted: TemplateIssue,
+) {
+  await requireLinks(transaction, actorId, home, wanted)
+  for (const part of wanted.subIssues) await requireLinks(transaction, actorId, home, part)
 }
 
 async function requireFreeName(transaction: Transaction, home: Home, name: string, ownId?: string) {
@@ -69,7 +74,7 @@ export function createTemplate(
   return database.transaction(async (transaction) => {
     const home = await requireTeam(transaction, teamId, actorId)
     await requireFreeName(transaction, home, name)
-    await requireAllLinks(transaction, home, wanted)
+    await requireAllLinks(transaction, actorId, home, wanted)
     const [created] = await transaction
       .insert(issueTemplate)
       .values({ teamId, name, issue: wanted })
@@ -88,13 +93,13 @@ export function saveAsTemplate(
 ) {
   return database.transaction(async (transaction) => {
     const { team: home } = await requireIssue(transaction, issueId, actorId)
-    const [source] = await selectIssues(transaction, eq(issue.id, issueId))
-    const parts = await selectIssues(transaction, eq(issue.parentId, issueId)).orderBy(
+    const [source] = await selectIssues(transaction, null, eq(issue.id, issueId))
+    const parts = await selectIssues(transaction, null, eq(issue.parentId, issueId)).orderBy(
       asc(issue.number),
     )
     if (!source) throw new Error('The issue disappeared')
-    const links = await loadLinks(transaction, home.organizationId)
-    const copy = keepLinks(links, copyIssue(source, parts))
+    const links = await loadLinks(transaction, { id: actorId, organizationId: home.organizationId })
+    const copy = keepLinks(links, home.id, copyIssue(source, parts))
     return createTemplate(transaction, actorId, home.id, { name, issue: copy })
   })
 }
@@ -108,7 +113,7 @@ export function updateTemplate(
   return database.transaction(async (transaction) => {
     const { template: before, team: home } = await requireTemplate(transaction, templateId, actorId)
     if (input.name) await requireFreeName(transaction, home, input.name, templateId)
-    if (input.issue) await requireAllLinks(transaction, home, input.issue)
+    if (input.issue) await requireAllLinks(transaction, actorId, home, input.issue)
     const [after] = await transaction
       .update(issueTemplate)
       .set({ ...input, updatedAt: new Date() })
@@ -116,8 +121,8 @@ export function updateTemplate(
       .returning(shown)
     if (!after) throw new Error('The template disappeared')
     await record(transaction, home, actorId, 'template-saved', input.name ?? before.name)
-    const links = await loadLinks(transaction, home.organizationId)
-    return { ...after, issue: keepLinks(links, after.issue) }
+    const links = await loadLinks(transaction, { id: actorId, organizationId: home.organizationId })
+    return { ...after, issue: keepLinks(links, home.id, after.issue) }
   })
 }
 

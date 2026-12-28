@@ -24,6 +24,7 @@ export async function findInvite(
       id: invitation.id,
       email: invitation.email,
       role: invitation.role,
+      teamIds: invitation.teamIds,
       organizationId: invitation.organizationId,
       workspaceName: organization.name,
       slug: organization.slug,

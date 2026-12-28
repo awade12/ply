@@ -76,7 +76,7 @@ export function AddSubIssue({ parent, context, onStop }: AddSubIssueProps) {
       <div className="flex flex-wrap items-center">
         <ChoiceMenu
           selected={holderId}
-          choices={chooseHolder(workspace.people, userId)}
+          choices={chooseHolder(workspace.people, userId, parent.teamId)}
           onChoose={setHolderId}
           nextField={titleField}
           trigger={

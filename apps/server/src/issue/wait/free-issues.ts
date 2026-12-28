@@ -17,7 +17,7 @@ import {
 import { recordEvent } from '../../live/record-event.ts'
 import { isWaiting } from './waits-on.ts'
 
-type Reason = { how: 'finished' | 'deleted'; title: string } | { how: 'cleared' }
+type Reason = { how: 'finished' | 'deleted'; title: string; teamId: string } | { how: 'cleared' }
 
 export async function freeIssues(
   transaction: Transaction,
@@ -57,7 +57,7 @@ export async function freeIssues(
 export async function freeWaitingOn(
   transaction: Transaction,
   actorId: string,
-  { id, title }: { id: string; title: string },
+  { id, title, teamId }: { id: string; title: string; teamId: string },
   how: 'finished' | 'deleted',
 ) {
   const waiting = await transaction
@@ -65,5 +65,5 @@ export async function freeWaitingOn(
     .from(issueWait)
     .where(eq(issueWait.waitsOnId, id))
   const issueIds = waiting.map((found) => found.id)
-  await freeIssues(transaction, actorId, issueIds, { how, title })
+  await freeIssues(transaction, actorId, issueIds, { how, title, teamId })
 }

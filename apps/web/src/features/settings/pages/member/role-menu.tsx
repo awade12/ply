@@ -17,11 +17,13 @@ type RoleMenuProps = {
   className?: string
   isDisabled?: boolean
   onChoose: (role: MemberRole) => void
+  onChangeEmail?: () => void
   onRemove?: () => void
 }
 
 export function RoleMenu(props: RoleMenuProps) {
-  const { label, role, canGiveOwner, className = '', isDisabled, onChoose, onRemove } = props
+  const { label, role, canGiveOwner, className = '', isDisabled, onChoose } = props
+  const { onChangeEmail, onRemove } = props
   const roles = memberRoles.filter((each) => each !== 'owner' || canGiveOwner)
   return (
     <ChoiceMenu<string>
@@ -38,11 +40,13 @@ export function RoleMenu(props: RoleMenuProps) {
       selected={role}
       choices={[
         ...roles.map((value) => ({ value, label: nameRole(value), mark: null })),
+        ...(onChangeEmail ? [{ value: 'email', label: 'Change email…', mark: null }] : []),
         ...(onRemove ? [{ value: 'remove', label: 'Remove…', mark: null }] : []),
       ]}
       onChoose={(value) => {
         const chosen = roles.find((each) => each === value)
         if (chosen && chosen !== role) onChoose(chosen)
+        else if (value === 'email') onChangeEmail?.()
         else if (value === 'remove') onRemove?.()
       }}
     />

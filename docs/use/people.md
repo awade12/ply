@@ -35,6 +35,14 @@ They still see the names of everyone in the workspace, and its labels.
 
 When you take a team away, the open issues they and their agents hold there go back to nobody. A team they make themselves is added to the ones they see.
 
+## Change someone's email
+
+Open Settings, then Members, choose their role, and then **Change email**. Ply sends a link to the new address, and their email changes when they open it. The link works for 1 hour. Their old address gets a message too, so nobody is surprised.
+
+Everything they have stays the same: their work, keys, apps and passkeys. From then on, they sign in with the new address.
+
+Only an owner can do this for another owner. People who are also in another workspace change it themselves, under Profile.
+
 ## When someone leaves
 
 Remove them in Settings, under Members. Their open issues go back to nobody, with their next step kept, so they show up as work to pick up. Their API keys and connected apps stop working, and so do the agents they added. A key they shared for the Ply agent is deleted.

@@ -50,6 +50,14 @@ export function useMemberChanges(organizationId: string) {
   return { changeRole, changeTeams, remove }
 }
 
+export const useMemberEmail = (organizationId: string) =>
+  useMutation({
+    mutationFn: ({ userId, email }: { userId: string; email: string }) =>
+      readJson(
+        route.members[':userId'].email.$put({ param: { organizationId, userId }, json: { email } }),
+      ),
+  })
+
 export function useInviteChanges(organizationId: string) {
   const queryClient = useQueryClient()
   const onSuccess = () => queryClient.invalidateQueries(invitesQuery(organizationId))

@@ -1,10 +1,12 @@
 import type { InferResponseType } from 'hono/client'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import type { api } from '../../../../shared/api/client.ts'
 import { Avatar } from '../../../../shared/ui/avatar.tsx'
 import { Button } from '../../../../shared/ui/button.tsx'
 import type { IssueContext } from '../../../issue/data/issue-context.ts'
 import type { useMemberChanges } from './member-queries.ts'
+import { EmailQuestion } from './question/email-question.tsx'
+import { MemberQuestion } from './question/member-question.tsx'
 import { nameRole, RoleMenu } from './role-menu.tsx'
 import { nameTeams, TeamsMenu } from './teams-menu.tsx'
 
@@ -27,6 +29,7 @@ export function MemberRow({ member, context, changes }: MemberRowProps) {
   const { changeRole, changeTeams, remove } = changes
   const { teams } = workspace
   const [isRemoving, setIsRemoving] = useState(false)
+  const [isChangingEmail, setIsChangingEmail] = useState(false)
   const [wanted, setWanted] = useState<string[]>()
   const isYou = id === userId
   const isOwner = workspace.role === 'owner'
@@ -68,6 +71,7 @@ export function MemberRow({ member, context, changes }: MemberRowProps) {
               className="-mr-3"
               isDisabled={isBusy}
               onChoose={(next) => changeRole.mutate({ userId: id, role: next })}
+              onChangeEmail={isYou ? undefined : () => setIsChangingEmail(true)}
               onRemove={isYou ? undefined : () => setIsRemoving(true)}
             />
           </div>
@@ -75,6 +79,13 @@ export function MemberRow({ member, context, changes }: MemberRowProps) {
           <span className="font-normal text-ink-soft">{nameRole(role)}</span>
         )}
       </div>
+      {isChangingEmail && (
+        <EmailQuestion
+          person={member}
+          organizationId={workspace.id}
+          onClose={() => setIsChangingEmail(false)}
+        />
+      )}
       {wanted && (
         <MemberQuestion
           text={`${name} will only see ${nameTeams(teams, wanted)}, and no workspace notes. Open issues they and their agents hold in other teams go back to nobody.`}
@@ -115,17 +126,3 @@ export function MemberRow({ member, context, changes }: MemberRowProps) {
     </li>
   )
 }
-
-type MemberQuestionProps = { text: string; yes: ReactNode; no: string; onNo: () => void }
-
-const MemberQuestion = ({ text, yes, no, onNo }: MemberQuestionProps) => (
-  <div className="mb-3 pl-11.5">
-    <p className="leading-5 font-normal wrap-anywhere text-ink-soft">{text}</p>
-    <div className="mt-2 flex gap-2">
-      {yes}
-      <Button look="bare" className="shrink-0" onClick={onNo}>
-        {no}
-      </Button>
-    </div>
-  </div>
-)

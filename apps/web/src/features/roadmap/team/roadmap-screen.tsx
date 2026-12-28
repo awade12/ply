@@ -47,7 +47,7 @@ export function RoadmapScreen({ team, context }: { team: Team; context: IssueCon
             variants={rise}
             className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4"
           >
-            <div>
+            <div className="min-w-0">
               <h1 className="text-2xl font-semibold tracking-tight @3xl:text-title">Roadmap</h1>
               <p className="mt-1 text-[15px] leading-6 font-normal text-ink-soft">
                 What {team.name} is making, and what comes after.
@@ -77,7 +77,7 @@ export function RoadmapScreen({ team, context }: { team: Team; context: IssueCon
           ) : (
             <motion.div
               variants={rise}
-              className="grid gap-x-10 gap-y-10 @4xl:grid-cols-[4fr_3.5fr_3fr]"
+              className="grid grid-cols-1 gap-x-10 gap-y-10 @4xl:grid-cols-[minmax(0,4fr)_minmax(0,3.5fr)_minmax(0,3fr)]"
             >
               <StageColumn stage="now" issues={roadmap.now} {...column} />
               <StageColumn stage="next" issues={roadmap.next} {...column} />

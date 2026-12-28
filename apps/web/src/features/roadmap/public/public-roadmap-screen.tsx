@@ -41,7 +41,7 @@ export function PublicRoadmapScreen({ roadmap }: { roadmap: PublicRoadmap }) {
         <motion.header variants={rise}>
           <p className="flex items-center gap-2.5 text-sm font-semibold">
             <TeamArt place={avatar} className="size-6" />
-            {workspace}
+            <span className="min-w-0 flex-1">{workspace}</span>
           </p>
           <h1 className="mt-20 max-w-[800px] font-display text-[44px] leading-[1.05] font-semibold tracking-tight text-balance wrap-anywhere sm:mt-28 sm:text-[72px]">
             What’s next for {team}

@@ -20,13 +20,13 @@ export function FirstMove({ people, userId, value, onChange }: FirstMoveProps) {
     { id: null, label: 'Decide later', person: undefined },
   ]
   return (
-    <fieldset className="border-t border-line-strong px-6 pt-4 pb-5">
+    <fieldset className="min-w-0 border-t border-line-strong px-6 pt-4 pb-5">
       <legend className="float-left mb-3 w-full">Who has the first move?</legend>
       <div className="clear-both flex flex-wrap gap-2">
         {choices.map(({ id, label, person }) => (
           <label
             key={id ?? 'later'}
-            className="relative flex h-8.5 cursor-pointer items-center gap-2 rounded-full bg-chip px-3 text-ink-soft has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            className="relative flex h-8.5 max-w-full cursor-pointer items-center gap-2 rounded-full bg-chip px-3 text-ink-soft has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
           >
             <input
               type="radio"
@@ -42,7 +42,7 @@ export function FirstMove({ people, userId, value, onChange }: FirstMoveProps) {
               />
             )}
             {person && <Avatar person={person} />}
-            <span className="relative">{label}</span>
+            <span className="relative truncate">{label}</span>
           </label>
         ))}
       </div>

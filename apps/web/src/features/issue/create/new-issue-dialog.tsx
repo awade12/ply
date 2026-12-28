@@ -12,7 +12,7 @@ type NewIssueDialogProps = {
 }
 
 export function NewIssueDialog({ context, start, onClose, onCreated }: NewIssueDialogProps) {
-  const titleField = useRef<HTMLInputElement>(null)
+  const titleField = useRef<HTMLTextAreaElement>(null)
   return (
     <DialogWindow
       title={start?.parentId ? 'New sub-issue' : 'New issue'}

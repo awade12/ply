@@ -51,8 +51,12 @@ export function MoveItem({ ref, move: { issue, teamCode }, context }: MoveItemPr
       <Avatar person={passer ?? workspace.people.find(({ id }) => id === userId)} size="large" />
       <div className="min-w-0 flex-1">
         <p className="flex justify-between gap-4 text-ink-soft">
-          {isOwnPick ? 'You picked this up' : `${shortenName(passer)} passed this to you`}
-          <span>{issue.heldSince && describeDays(countDays(issue.heldSince))}</span>
+          <span className="min-w-0 truncate">
+            {isOwnPick ? 'You picked this up' : `${shortenName(passer)} passed this to you`}
+          </span>
+          <span className="shrink-0">
+            {issue.heldSince && describeDays(countDays(issue.heldSince))}
+          </span>
         </p>
         <h2 className="mt-1 flex items-center gap-2.5 text-base leading-6 font-semibold">
           <span className="min-w-0 wrap-anywhere">{issue.title}</span>
@@ -63,7 +67,7 @@ export function MoveItem({ ref, move: { issue, teamCode }, context }: MoveItemPr
             {issue.nextStep || stripMarkdown(issue.description)}
           </p>
         )}
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button look="main" onClick={act} disabled={change.isPending}>
             {action}
           </Button>

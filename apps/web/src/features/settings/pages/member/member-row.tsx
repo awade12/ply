@@ -59,13 +59,13 @@ export function MemberRow({ member, context, changes }: MemberRowProps) {
           </p>
           <div className="mt-2 flex gap-2">
             <Button
-              className="text-danger!"
+              className="min-w-0 text-danger!"
               disabled={remove.isPending}
               onClick={() => remove.mutate(id, { onError: () => setIsRemoving(false) })}
             >
-              Remove {name}
+              <span className="truncate">Remove {name}</span>
             </Button>
-            <Button look="bare" onClick={() => setIsRemoving(false)}>
+            <Button look="bare" className="shrink-0" onClick={() => setIsRemoving(false)}>
               Keep them
             </Button>
           </div>

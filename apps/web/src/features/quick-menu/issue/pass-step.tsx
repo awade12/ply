@@ -94,8 +94,8 @@ export function PassStep({ menu, issue }: IssueStepProps) {
                 className="mt-1 block w-full resize-none bg-transparent text-sm outline-none placeholder:text-ink-muted"
               />
             </label>
-            <Button look="main" onClick={active.act}>
-              {firstName ? `Pass to ${firstName}` : 'Pass'}
+            <Button look="main" className="max-w-1/2 min-w-0" onClick={active.act}>
+              <span className="truncate">{firstName ? `Pass to ${firstName}` : 'Pass'}</span>
             </Button>
           </div>
         )

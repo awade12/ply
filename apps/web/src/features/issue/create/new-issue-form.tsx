@@ -27,7 +27,7 @@ export type IssueStart = { team: Team } & Partial<
 type NewIssueFormProps = {
   context: IssueContext
   start: IssueStart
-  titleField: RefObject<HTMLInputElement | null>
+  titleField: RefObject<HTMLTextAreaElement | null>
   onCreated: (issue: CreatedIssue) => void
 }
 
@@ -187,8 +187,8 @@ export function NewIssueForm({ context, start, titleField, onCreated }: NewIssue
             {create.error.message}
           </p>
         )}
-        <Button type="submit" look="main" layout disabled={create.isPending}>
-          {action}
+        <Button type="submit" look="main" layout disabled={create.isPending} className="min-w-0">
+          <span className="truncate">{action}</span>
         </Button>
       </div>
     </form>

@@ -16,7 +16,7 @@ export function PublicSection<Item extends { title: string }>(props: PublicSecti
     <motion.section
       variants={rise}
       aria-label={title}
-      className="grid gap-x-10 gap-y-5 md:grid-cols-[220px_minmax(0,1fr)]"
+      className="grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-[220px_minmax(0,1fr)]"
     >
       <h2 className="font-display text-xl leading-7 font-semibold tracking-tight text-ink-soft">
         {title}

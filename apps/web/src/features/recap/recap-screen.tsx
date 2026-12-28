@@ -68,7 +68,7 @@ export function RecapScreen({ team, context, week }: RecapScreenProps) {
             )}
           </motion.header>
           <div
-            className={`grid gap-x-18 gap-y-10 ${hasMoves && hasGraphs ? '@4xl:grid-cols-[3fr_2fr]' : '@4xl:grid-cols-2'}`}
+            className={`grid grid-cols-1 gap-x-18 gap-y-10 ${hasMoves && hasGraphs ? '@4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : '@4xl:grid-cols-2'}`}
           >
             {hasGraphs && (
               <motion.div variants={rise}>

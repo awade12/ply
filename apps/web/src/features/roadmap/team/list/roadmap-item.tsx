@@ -63,12 +63,14 @@ export function RoadmapItem({ issue, stage, context, onHide }: RoadmapItemProps)
             <span className="mt-2 flex items-center gap-2 text-xs font-normal text-ink-muted">
               {holder && <Avatar person={holder} />}
               {holder && (
-                <span className={isYours ? 'text-accent' : ''}>
+                <span className={`min-w-0 truncate ${isYours ? 'text-accent' : ''}`}>
                   {isYours ? 'Your move' : shortenName(holder)}
                 </span>
               )}
               {subIssueCounts.issueCount > 0 && (
-                <span className={holder ? 'ml-2' : ''}>{describeCounts(subIssueCounts)}</span>
+                <span className={`shrink-0 ${holder ? 'ml-2' : ''}`}>
+                  {describeCounts(subIssueCounts)}
+                </span>
               )}
             </span>
           )}

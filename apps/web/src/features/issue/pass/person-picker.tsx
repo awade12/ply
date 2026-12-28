@@ -17,7 +17,7 @@ export function PersonPicker({ people, value, onChange }: PersonPickerProps) {
       {people.map((person) => (
         <label
           key={person.id}
-          className="relative flex h-8.5 cursor-pointer items-center gap-2 rounded-full bg-chip px-3 text-ink-soft has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-accent"
+          className="relative flex h-8.5 max-w-full cursor-pointer items-center gap-2 rounded-full bg-chip px-3 text-ink-soft has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-accent"
         >
           <input
             type="radio"
@@ -33,7 +33,7 @@ export function PersonPicker({ people, value, onChange }: PersonPickerProps) {
             />
           )}
           <Avatar person={person} />
-          <span className="relative">{shortenName(person)}</span>
+          <span className="relative truncate">{shortenName(person)}</span>
         </label>
       ))}
     </div>

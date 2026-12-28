@@ -9,7 +9,7 @@ const looks = {
 const sizes = {
   large: 'h-11 px-5 rounded-[9px] text-sm',
   small: 'h-8 px-3 rounded-[7px]',
-  icon: 'size-7 rounded-[7px]',
+  icon: 'size-7 shrink-0 rounded-[7px]',
 }
 
 type ButtonProps = HTMLMotionProps<'button'> & {
@@ -22,7 +22,7 @@ export function Button({ look = 'quiet', size = 'small', className = '', ...prop
     <motion.button
       type="button"
       whileTap={{ scale: 0.97 }}
-      className={`inline-flex items-center justify-center gap-2 transition-colors ${looks[look]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors ${looks[look]} ${sizes[size]} ${className}`}
       {...props}
     />
   )

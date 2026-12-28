@@ -82,7 +82,7 @@ export function DocumentEditor(props: DocumentEditorProps) {
   }
 
   const focusNew = useCallback(
-    (field: HTMLInputElement | null) => {
+    (field: HTMLTextAreaElement | null) => {
       if (isNew) field?.focus()
     },
     [isNew],
@@ -127,19 +127,20 @@ export function DocumentEditor(props: DocumentEditorProps) {
           </Button>
         </div>
       )}
-      <input
+      <textarea
         ref={focusNew}
+        rows={1}
         aria-label="Title"
         placeholder="Untitled"
         value={title}
         maxLength={200}
-        onChange={(event) => changeTitle(event.target.value)}
+        onChange={(event) => changeTitle(event.target.value.replace(/\n/g, ' '))}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
           event.preventDefault()
           editor.commands.focus('start')
         }}
-        className={`w-full bg-transparent outline-none placeholder:text-ink-muted ${page ? 'text-[44px] leading-[52px] font-bold tracking-[-0.03em] @max-xl:text-[32px] @max-xl:leading-10' : 'mb-5 text-title font-semibold'}`}
+        className={`block w-full field-sizing-content resize-none bg-transparent outline-none placeholder:text-ink-muted ${page ? 'text-[44px] leading-[52px] font-bold tracking-[-0.03em] @max-xl:text-[32px] @max-xl:leading-10' : 'mb-5 text-title font-semibold'}`}
       />
       {page?.below}
       <IssueBlockContext value={{ projectId, context }}>

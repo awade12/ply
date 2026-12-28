@@ -52,15 +52,17 @@ export function CycleScreen({ team, context, search, onSearch }: CycleScreenProp
       }
       header={
         <>
-          <span className="text-ink-soft">{team.name}</span>
-          <span className="text-ink-muted">›</span>
-          <h1 className="flex-1">{cycle ? `Cycle ${cycle.number}` : 'Cycles'}</h1>
+          <span className="truncate text-ink-soft @max-md:hidden">{team.name}</span>
+          <span className="text-ink-muted @max-md:hidden">›</span>
+          <h1 className="flex-1 whitespace-nowrap">{cycle ? `Cycle ${cycle.number}` : 'Cycles'}</h1>
           {cycleIssues.length > 0 && (
             <ViewButtons context={context} search={search} onChange={onSearch} />
           )}
           {cycle && (
-            <Button look="bare" onClick={() => setIsAdding(true)}>
-              Add issues
+            <Button look="bare" aria-label="Add issues" onClick={() => setIsAdding(true)}>
+              <span>
+                Add<span className="@max-md:hidden"> issues</span>
+              </span>
             </Button>
           )}
           <Button

@@ -17,7 +17,7 @@ type DraftFieldsProps = {
   hasParts: boolean
   titleHint: string
   isTitleRequired?: boolean
-  titleField?: RefObject<HTMLInputElement | null>
+  titleField?: RefObject<HTMLTextAreaElement | null>
   teamId: string
   context: IssueContext
   firstChips?: ReactNode
@@ -32,15 +32,22 @@ export function DraftFields(props: DraftFieldsProps) {
   const projectChoices = useProjectChoices(workspace)
   return (
     <>
-      <input
+      <textarea
         ref={titleField}
+        rows={1}
         aria-label="Title"
         placeholder={titleHint}
         value={draft.title}
-        onChange={(event) => onChange({ title: event.target.value })}
+        onChange={(event) => onChange({ title: event.target.value.replace(/\n/g, ' ') })}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+          if (event.metaKey || event.ctrlKey) return
+          event.preventDefault()
+          event.currentTarget.form?.requestSubmit()
+        }}
         maxLength={200}
         required={isTitleRequired}
-        className="w-full bg-transparent text-xl font-semibold tracking-tight outline-none placeholder:text-ink-muted"
+        className="block max-h-[30vh] w-full field-sizing-content resize-none bg-transparent text-xl font-semibold tracking-tight outline-none placeholder:text-ink-muted"
       />
       <div className="scroll-fade mt-3 max-h-[40vh] overflow-y-auto [&_img]:max-h-48">
         <MarkdownEditor

@@ -63,7 +63,7 @@ function PassForm({ people, onPass }: PassFormProps) {
         className="w-full resize-none rounded-[9px] border border-line-strong bg-raised p-3 text-sm font-normal outline-none transition-colors placeholder:text-ink-muted focus:border-accent"
       />
       <Button type="submit" look="main">
-        Pass to {holder && shortenName(holder)}
+        <span className="truncate">Pass to {holder && shortenName(holder)}</span>
       </Button>
     </form>
   )

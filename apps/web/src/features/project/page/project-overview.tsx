@@ -46,7 +46,7 @@ export function ProjectOverview({ project, context }: { project: Project; contex
         variants={cascade}
         initial="hidden"
         animate="shown"
-        className="mx-auto grid max-w-[1120px] items-start gap-x-14 gap-y-8 px-5 pt-10 pb-16 @5xl:grid-cols-[minmax(0,1fr)_272px]"
+        className="mx-auto grid max-w-[1120px] grid-cols-1 items-start gap-x-14 gap-y-8 px-5 pt-10 pb-16 @5xl:grid-cols-[minmax(0,1fr)_272px]"
       >
         <div className="flex min-w-0 flex-col gap-8">
           <motion.div variants={rise} className="flex flex-col gap-1">

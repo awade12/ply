@@ -47,12 +47,12 @@ export function IssuePage({ number, team, context }: IssuePageProps) {
           <Link
             to="/$workspace/$team"
             params={{ workspace: workspace.slug, team: team.code }}
-            className="text-ink-soft hover:text-ink"
+            className="truncate text-ink-soft hover:text-ink"
           >
             {team.name}
           </Link>
           <span className="text-ink-muted">›</span>
-          <span className="flex-1">
+          <span className="flex-1 whitespace-nowrap">
             {team.code}-{issue.number}
           </span>
           {remove.error && (

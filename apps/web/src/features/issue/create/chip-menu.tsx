@@ -20,7 +20,7 @@ export function ChipMenu<Value extends string | null>(props: ChipMenuProps<Value
       trigger={
         <ChipButton aria-label={`${name}: ${current?.label}`}>
           {current?.mark}
-          {current?.label}
+          <span className="truncate">{current?.label}</span>
         </ChipButton>
       }
     />

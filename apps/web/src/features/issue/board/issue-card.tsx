@@ -88,7 +88,7 @@ function CardBody({ issue, context }: { issue: Issue; context: IssueContext }) {
         </div>
       )}
       {!isDone && hasDetails && (
-        <div className="mt-2 flex min-h-4 items-center gap-2.5">
+        <div className="mt-2 flex min-h-4 flex-wrap items-center gap-x-2.5 gap-y-1.5">
           {issue.priority !== 'none' && <PriorityMark priority={issue.priority} />}
           <LabelNames workspace={workspace} labelIds={issue.labelIds} limit={2} />
           <span className="ml-auto flex">

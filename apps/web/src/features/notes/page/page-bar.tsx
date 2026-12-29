@@ -20,12 +20,17 @@ export function PageBar(props: PageBarProps) {
   const { page, pages, workspace, onStatusSlot, onTitleSlot } = props
   const layout = useLayout(workspace)
   if (!page) return <h1 className="flex-1">Notes</h1>
+  const above = listAbove(pages.pages, page)
+  const isLong = above.length > 3
+  const shown = isLong
+    ? above.filter((_, index) => index === 0 || index === above.length - 1)
+    : above
   const isFavorite = layout.favorites.includes(page.id)
   const action = isFavorite ? 'Remove from favorites' : 'Add to favorites'
   return (
     <>
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        {listAbove(pages.pages, page).map(({ id, title }) => (
+        {shown.map(({ id, title }, index) => (
           <Fragment key={id}>
             <Link
               to="/$workspace/notes"
@@ -35,16 +40,30 @@ export function PageBar(props: PageBarProps) {
             >
               {title || 'Untitled'}
             </Link>
-            <Icon name="next" className="size-3 text-ink-muted @max-xl:hidden" />
+            <Icon name="next" className="size-3 shrink-0 text-ink-muted @max-xl:hidden" />
+            {isLong && index === 0 && (
+              <>
+                <span
+                  title={above
+                    .slice(1, -1)
+                    .map((each) => each.title || 'Untitled')
+                    .join(' › ')}
+                  className="font-normal text-ink-muted @max-xl:hidden"
+                >
+                  …
+                </span>
+                <Icon name="next" className="size-3 shrink-0 text-ink-muted @max-xl:hidden" />
+              </>
+            )}
           </Fragment>
         ))}
         {page.isBoard ? (
-          <div ref={onTitleSlot} className="flex min-w-0 flex-1" />
+          <div ref={onTitleSlot} className="flex min-w-0 flex-1 @xl:min-w-32" />
         ) : (
           <h1 className="truncate">{page.title || 'Untitled'}</h1>
         )}
       </div>
-      <div ref={onStatusSlot} className="[&_*]:text-ink-soft" />
+      <div ref={onStatusSlot} className="shrink-0 [&_*]:text-ink-soft" />
       <Button
         look="bare"
         size="icon"

@@ -37,7 +37,7 @@ export function ProjectGroup(props: ProjectGroupProps) {
         {({ id, name, color }) => (
           <div
             data-glide
-            className="group/place relative hover:[&>a]:pr-9 pointer-coarse:[&>a]:pr-9"
+            className="group/place relative focus-within:[&>a]:pr-9 hover:[&>a]:pr-9 has-data-popup-open:[&>a]:pr-9 pointer-coarse:[&>a]:pr-9"
           >
             <SidebarLink
               mark={<ProjectMark color={color} />}

@@ -68,7 +68,7 @@ export function LabelPicker({ workspace, value, searchField, onChange }: LabelPi
     'aria-selected': isChosen,
     onMouseMove: () => setIndex(index),
     onClick: () => choose(index),
-    className: `flex h-8 w-full items-center gap-2 rounded-[7px] px-2 text-left ${index === active ? 'bg-chip' : ''}`,
+    className: `flex h-8 w-full items-center gap-2 rounded-[7px] pr-9 pl-2 text-left ${index === active ? 'bg-chip' : ''}`,
   })
 
   const edited = labels.find(({ id }) => id === editedId)
@@ -123,7 +123,7 @@ export function LabelPicker({ workspace, value, searchField, onChange }: LabelPi
             <button {...readRow(index, chosen.includes(label.id))}>
               <LabelMark color={label.color} />
               <span className="min-w-0 flex-1 truncate">{label.name}</span>
-              {chosen.includes(label.id) && <Icon name="check" className="mr-7" />}
+              {chosen.includes(label.id) && <Icon name="check" />}
             </button>
             <button
               type="button"

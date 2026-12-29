@@ -26,6 +26,7 @@ export function FavoritePages({ pages, layout, workspace, onLeave }: FavoritePag
               params={{ workspace: workspace.slug }}
               search={{ doc: page.id }}
               isCurrent={false}
+              title={page.title || 'Untitled'}
               onClick={onLeave}
             >
               <span className="truncate text-ink">{page.title || 'Untitled'}</span>

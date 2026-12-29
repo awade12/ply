@@ -1,3 +1,4 @@
+// Deep pages move in less, so their names keep some room.
 import { useDraggable } from '@dnd-kit/react'
 import type { ReactNode } from 'react'
 import { Button } from '../../../shared/ui/button.tsx'
@@ -7,7 +8,8 @@ import type { Page } from '../data/page-tree.ts'
 import { PageMark } from '../look/page-mark.tsx'
 import type { Drop } from './find-drop.ts'
 
-const step = 18
+const findIndent = (depth: number) =>
+  10 + Math.min(depth, 3) * 18 + Math.min(Math.max(depth - 3, 0), 6) * 5
 
 type PageRowProps = {
   page: Page
@@ -31,8 +33,8 @@ export function PageRow(props: PageRowProps) {
   const isInside = drop && drop.parentId === page.id && drop.edge === 'bottom'
   const lineDepth = drop?.parentId === null ? 0 : depth + (isInside ? 1 : 0)
   const tools = hasInside
-    ? 'group-hover/page:[&>a]:pr-20 group-focus-within/page:[&>a]:pr-20 pointer-coarse:[&>a]:pr-20 [&>a]:pr-8'
-    : 'hover:[&>a]:pr-15 focus-within:[&>a]:pr-15 pointer-coarse:[&>a]:pr-15'
+    ? '[--tools:2rem] hover:[--tools:5rem] focus-within:[--tools:5rem] has-data-popup-open:[--tools:5rem] pointer-coarse:[--tools:5rem]'
+    : '[--tools:0.625rem] hover:[--tools:3.75rem] focus-within:[--tools:3.75rem] has-data-popup-open:[--tools:3.75rem] pointer-coarse:[--tools:3.75rem]'
 
   return (
     <div
@@ -48,7 +50,8 @@ export function PageRow(props: PageRowProps) {
         search={{ doc: page.id }}
         isCurrent={isOpen}
         draggable={false}
-        style={{ paddingLeft: 10 + depth * step }}
+        title={name}
+        style={{ paddingLeft: findIndent(depth), paddingRight: 'var(--tools)' }}
         onClick={onLeave}
       >
         <span className="truncate">{name}</span>
@@ -86,7 +89,7 @@ export function PageRow(props: PageRowProps) {
       {isOver && drop.edge && (
         <span
           aria-hidden="true"
-          style={{ left: 10 + lineDepth * step }}
+          style={{ left: findIndent(lineDepth) }}
           className={`pointer-events-none absolute right-2 z-10 h-0.5 rounded-full bg-ink ${drop.edge === 'top' ? '-top-0.5' : '-bottom-0.5'}`}
         />
       )}

@@ -16,7 +16,7 @@ export function IssueFacts({ issue, context }: { issue: Issue; context: IssueCon
         {code}-{issue.number}
       </span>
       <span className="min-w-0 flex-1 truncate">{issue.title}</span>
-      <span className={`text-xs ${tone}`}>{text}</span>
+      <span className={`max-w-2/5 shrink-0 truncate text-xs ${tone}`}>{text}</span>
       <Avatar person={holder} />
     </>
   )

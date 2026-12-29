@@ -24,7 +24,7 @@ export function TurnBar({ turn: { turn, isMine, isChanging, ask, pass }, ...rest
     >
       {isMine ? (
         <>
-          <p>
+          <p className="min-w-0 truncate">
             <span className="font-medium text-ink">{nameOf(turn.askerId)}</span> would like a turn.
           </p>
           <button type="button" disabled={isChanging} onClick={pass} className={button}>
@@ -33,7 +33,7 @@ export function TurnBar({ turn: { turn, isMine, isChanging, ask, pass }, ...rest
         </>
       ) : (
         <>
-          <p>
+          <p className="min-w-0 truncate">
             <span className="font-medium text-ink">It’s {nameOf(turn.holderId)}’s turn.</span>{' '}
             <span className="@max-xl:hidden">{next ?? 'You can look around.'}</span>
           </p>

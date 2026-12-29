@@ -40,7 +40,7 @@ type SettingRowProps = { label: string; hint?: ReactNode; children: ReactNode }
 export function SettingRow({ label, hint, children }: SettingRowProps) {
   return (
     <div className="grid items-start gap-x-8 gap-y-1 py-3 @2xl:grid-cols-2">
-      <div className="py-1">
+      <div className="min-w-0 py-1 wrap-anywhere">
         <p className="text-sm leading-6">{label}</p>
         {hint && <div className="font-normal text-ink-muted">{hint}</div>}
       </div>

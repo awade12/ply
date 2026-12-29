@@ -26,6 +26,7 @@ export function FoundNotes({ words, workspace, onLeave }: FoundNotesProps) {
               search={{ doc: page.id }}
               onClick={onLeave}
               data-glide
+              title={page.title || 'Untitled'}
               className="flex gap-2.5 rounded-lg px-2.5 py-1.5"
             >
               <span className="grid size-5 shrink-0 place-items-center text-ink-muted">

@@ -203,7 +203,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
         )}
         <AnimatePresence mode="popLayout" initial={false}>
           {noteIssues.made && (
-            <motion.div key="made" {...arriving}>
+            <motion.div key="made" {...arriving} className="max-w-[min(100%,36rem)]">
               <MadeIssues
                 made={noteIssues.made}
                 isBusy={noteIssues.isUndoing}
@@ -212,7 +212,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
             </motion.div>
           )}
           {turn.isWatching || (turn.isMine && turn.turn?.askerId) ? (
-            <motion.div key="turn" {...arriving}>
+            <motion.div key="turn" {...arriving} className="max-w-[min(100%,36rem)]">
               <TurnBar turn={turn} people={workspace.people} userId={userId} />
             </motion.div>
           ) : null}

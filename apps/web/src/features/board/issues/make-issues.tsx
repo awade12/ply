@@ -60,10 +60,10 @@ export function MadeIssues({ made: { issueIds, team }, isBusy, onUndo }: MadeIss
       role="status"
       className="flex items-center gap-3 rounded-2xl bg-selected py-1.5 pr-1.5 pl-4 font-normal text-ink-soft shadow-2xl shadow-black/40"
     >
-      <span>
+      <span className="min-w-0 wrap-anywhere">
         {describeCount(issueIds.length)} made in {team.name}. {team.hasSort && waiting}
       </span>
-      <Button disabled={isBusy} onClick={onUndo}>
+      <Button className="shrink-0" disabled={isBusy} onClick={onUndo}>
         Undo
       </Button>
     </div>

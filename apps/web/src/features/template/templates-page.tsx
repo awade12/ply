@@ -40,7 +40,7 @@ export function TemplatesPage({ context }: { context: IssueContext }) {
                 >
                   <TeamAvatar id={team.id} teams={teams} className="size-5" />
                   <span className="min-w-0 truncate">{template.name}</span>
-                  <span className="flex-1 truncate font-normal text-ink-muted">
+                  <span className="flex-1 truncate font-normal text-ink-muted @2xl:min-w-32">
                     {describeParts(template)}
                   </span>
                   <span className="truncate font-normal text-ink-muted @max-2xl:hidden">

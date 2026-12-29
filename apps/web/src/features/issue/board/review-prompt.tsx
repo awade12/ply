@@ -36,9 +36,15 @@ export function ReviewPrompt({ issue, context, onClose }: ReviewPromptProps) {
             Who checks {findTeamOf(context, issue).code}-{issue.number}?
           </p>
           {others.map((person) => (
-            <Button key={person.id} onClick={() => pass(issue.id, person.id)}>
+            <Button
+              key={person.id}
+              className="max-w-full"
+              onClick={() => pass(issue.id, person.id)}
+            >
               <Avatar person={person} />
-              {person.id === context.userId ? 'You' : shortenName(person)}
+              <span className="truncate">
+                {person.id === context.userId ? 'You' : shortenName(person)}
+              </span>
             </Button>
           ))}
           <Button look="bare" onClick={onClose}>

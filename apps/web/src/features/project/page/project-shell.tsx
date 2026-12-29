@@ -31,11 +31,11 @@ export function ProjectShell(props: ProjectShellProps) {
             <Link
               to="/$workspace/projects"
               params={{ workspace: workspace.slug }}
-              className="text-ink-soft hover:text-ink"
+              className="text-ink-soft hover:text-ink @max-md:hidden"
             >
               Projects
             </Link>
-            <span className="text-ink-muted">›</span>
+            <span className="text-ink-muted @max-md:hidden">›</span>
             <ProjectMark color={project.color} />
             <span className="min-w-0 truncate">{project.name}</span>
           </div>

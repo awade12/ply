@@ -21,6 +21,8 @@ import { IssueCards } from '../issues/issue-cards.tsx'
 import { MadeIssues, MakeIssues } from '../issues/make-issues.tsx'
 import { useNoteIssues } from '../issues/use-note-issues.ts'
 import { useOpenCard } from '../issues/use-open-card.ts'
+import { LockBar } from '../lock/lock-bar.tsx'
+import { useBoardLock } from '../lock/use-board-lock.ts'
 import { LookWindow } from '../look/look-window.tsx'
 import { BoardMenu, type MenuPlace } from '../menu/board-menu.tsx'
 import { savePicture } from '../menu/save-picture.ts'
@@ -48,6 +50,8 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
   const [menuPlace, setMenuPlace] = useState<MenuPlace>()
   const [isLookOpen, setIsLookOpen] = useState(false)
   const [isNew] = useState(board.version === 1 && board.title === '')
+  const lock = useBoardLock(isNew)
+  const isLocked = turn.isWatching || lock.isLocked
   const [start] = useState(() => ({
     elements: readElements(board),
     appState: {
@@ -69,6 +73,13 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
     if (hasOwnWindow(appState)) api?.updateScene({ appState: closed })
     tools.follow(elements, appState)
     drawing.change(elements)
+  }
+
+  function changeLock(shouldLock: boolean) {
+    api?.updateScene({ appState: { selectedElementIds: {}, selectedGroupIds: {} } })
+    setIsLookOpen(false)
+    tools.chooseTool('selection')
+    lock.change(shouldLock)
   }
 
   async function keepPicture(file: File) {
@@ -98,14 +109,14 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
           event.target instanceof HTMLElement && event.target.closest('button, a')
         )
         const isUndo = event.key === 'z' && (event.metaKey || event.ctrlKey) && !event.shiftKey
-        if (isUndo && !isTyping && noteIssues.made) {
+        if (isUndo && !isTyping && !lock.isLocked && noteIssues.made) {
           event.stopPropagation()
           return noteIssues.undo()
         }
         if (event.key === 'Enter' && !isTyping && isOnCanvas && cards.openPicked()) {
           return event.stopPropagation()
         }
-        if (event.key !== 'n' || isTyping || hasCommand || turn.isWatching) return
+        if (event.key !== 'n' || isTyping || hasCommand || isLocked) return
         event.stopPropagation()
         tools.chooseTool('note')
       }}
@@ -123,7 +134,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
         createPortal(
           <BoardTitle
             title={title}
-            isLocked={turn.isWatching}
+            isLocked={isLocked}
             isNew={isNew}
             onChange={drawing.rename}
             onDone={() => tools.chooseTool('selection')}
@@ -137,7 +148,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
         initialData={start}
         theme="light"
         name={title}
-        viewModeEnabled={turn.isWatching}
+        viewModeEnabled={isLocked}
         zenModeEnabled={false}
         gridModeEnabled={false}
         objectsSnapModeEnabled
@@ -152,7 +163,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
         }}
       />
       <IssueCards api={api} context={context} />
-      {!turn.isWatching && (
+      {!isLocked && (
         <div className="absolute bottom-6 left-3 z-10 flex @max-xl:hidden">
           <ToolButton icon="undo" name="Undo" onClick={() => pressKey(holder.current, 'z', true)} />
           <ToolButton
@@ -180,7 +191,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
           place={menuPlace}
           nextField={canvas}
           look={look}
-          isWatching={turn.isWatching}
+          isWatching={isLocked}
           onClose={() => {
             canvas.current = holder.current?.querySelector<HTMLElement>('.excalidraw') ?? null
             setMenuPlace(undefined)
@@ -202,7 +213,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
           </p>
         )}
         <AnimatePresence mode="popLayout" initial={false}>
-          {noteIssues.made && (
+          {noteIssues.made && !lock.isLocked && (
             <motion.div key="made" {...arriving} className="max-w-[min(100%,36rem)]">
               <MadeIssues
                 made={noteIssues.made}
@@ -216,7 +227,12 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
               <TurnBar turn={turn} people={workspace.people} userId={userId} />
             </motion.div>
           ) : null}
-          {!turn.isWatching && look && (
+          {lock.isLocked && !turn.isWatching && (
+            <motion.div key="lock" {...arriving} className="max-w-[min(100%,36rem)]">
+              <LockBar onUnlock={() => changeLock(false)} />
+            </motion.div>
+          )}
+          {!isLocked && look && (
             <motion.div key="tools" {...arriving} className="flex flex-col items-center gap-2">
               <ChoiceBar
                 look={look}
@@ -268,6 +284,7 @@ export default function BoardSpace({ board, context, slots }: BoardSpaceProps) {
                 tool={look.tool}
                 onChoose={tools.chooseTool}
                 onUndo={() => pressKey(holder.current, 'z', true)}
+                onLock={() => changeLock(true)}
               />
             </motion.div>
           )}

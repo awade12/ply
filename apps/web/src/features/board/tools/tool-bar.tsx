@@ -1,9 +1,14 @@
 import { ToolButton } from './tool-button.tsx'
 import { listVariants, type Tool, toolChoices } from './tools.ts'
 
-type ToolBarProps = { tool: string; onChoose: (tool: Tool) => void; onUndo: () => void }
+type ToolBarProps = {
+  tool: string
+  onChoose: (tool: Tool) => void
+  onUndo: () => void
+  onLock: () => void
+}
 
-export function ToolBar({ tool, onChoose, onUndo }: ToolBarProps) {
+export function ToolBar({ tool, onChoose, onUndo, onLock }: ToolBarProps) {
   return (
     <div
       role="toolbar"
@@ -24,6 +29,7 @@ export function ToolBar({ tool, onChoose, onUndo }: ToolBarProps) {
         />
       ))}
       <ToolButton icon="undo" name="Undo" onClick={onUndo} className="@xl:hidden" />
+      <ToolButton icon="lock" name="Lock the board" onClick={onLock} />
     </div>
   )
 }

@@ -1,10 +1,8 @@
 import { useRouterState } from '@tanstack/react-router'
+import { type EventGroup, groupEvents, type IssueContext, type IssueEvent } from '@tracker/client'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { UnfoldItem } from '../../../../shared/motion/unfold-item.tsx'
-import type { IssueContext } from '../../data/issue-context.ts'
-import type { IssueEvent } from '../../data/issue-queries.ts'
-import { type EventGroup, groupEvents } from './group-events.ts'
 import { ActivityItem } from './item/activity-item.tsx'
 
 const recentCount = 8

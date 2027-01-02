@@ -1,8 +1,8 @@
+import type { IssueContext } from '@tracker/client'
 import { type LinearIssue, readLinearExport } from '@tracker/contract'
 import { AnimatePresence, motion } from 'motion/react'
 import { type ChangeEvent, useRef, useState } from 'react'
 import { Button } from '../../shared/ui/button.tsx'
-import type { IssueContext } from '../issue/data/issue-context.ts'
 import { SettingsPage } from '../settings/settings-page.tsx'
 import { ImportPreview } from './preview/import-preview.tsx'
 

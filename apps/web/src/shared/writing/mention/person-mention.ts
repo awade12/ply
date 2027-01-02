@@ -1,5 +1,5 @@
 import { Node } from '@tiptap/core'
-import { readMention, writeMention } from '@tracker/contract'
+import { mentionMarkdown } from '@tracker/client/markdown'
 
 const nameOf = (attrs: Record<string, unknown>) => `@${attrs.name}`
 
@@ -22,15 +22,5 @@ export const PersonMention = Node.create({
   parseHTML: () => [{ tag: 'span[data-person-id]' }],
   renderHTML: ({ node, HTMLAttributes }) => ['span', HTMLAttributes, nameOf(node.attrs)],
   renderText: ({ node }) => nameOf(node.attrs),
-  markdownTokenizer: {
-    name: 'personMention',
-    level: 'inline',
-    start: (source) => source.indexOf('[@'),
-    tokenize: (source) => {
-      const found = readMention(source)
-      return found && { type: 'personMention', ...found }
-    },
-  },
-  parseMarkdown: ({ attrs }) => ({ type: 'personMention', attrs }),
-  renderMarkdown: ({ attrs }) => writeMention(attrs),
+  ...mentionMarkdown,
 })

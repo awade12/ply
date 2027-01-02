@@ -1,5 +1,6 @@
+// A browser has keys to lock its messages with. A phone has a session instead, and signing out ends both.
 import { boolean, date, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
-import { user } from './account/sign-in.ts'
+import { session, user } from './account/sign-in.ts'
 
 const userId = () =>
   text()
@@ -12,8 +13,9 @@ export const pushDevice = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     userId: userId(),
     endpoint: text().notNull().unique(),
-    publicKey: text().notNull(),
-    secret: text().notNull(),
+    publicKey: text(),
+    secret: text(),
+    sessionId: text().references(() => session.id, { onDelete: 'cascade' }),
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index().on(table.userId)],

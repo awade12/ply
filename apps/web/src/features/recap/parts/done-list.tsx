@@ -1,10 +1,9 @@
 import { Link } from '@tanstack/react-router'
+import type { IssueContext, Team } from '@tracker/client'
 import { useState } from 'react'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { Button } from '../../../shared/ui/button.tsx'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
 import { StatusMark } from '../../issue/marks/status-mark.tsx'
-import type { Team } from '../../team/workspace-queries.ts'
 import type { Recap } from '../data/recap-query.ts'
 
 const firstShown = 12

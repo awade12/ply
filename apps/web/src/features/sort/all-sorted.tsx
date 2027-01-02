@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { type SortChoice, sortAgainMonths } from '@tracker/contract'
+import {
+  countSorted,
+  findBusiest,
+  type IssueContext,
+  type SortedIssue,
+  type Team,
+} from '@tracker/client'
 import { motion } from 'motion/react'
 import { cascade, rise } from '../../shared/motion/transitions.ts'
-import type { IssueContext } from '../issue/data/issue-context.ts'
-import type { Team } from '../team/workspace-queries.ts'
 import { unsortedCountsQuery } from './data/sort-queries.ts'
-import type { SortedIssue } from './data/use-sorting.ts'
 
 type AllSortedProps = {
   team: Team
@@ -18,33 +21,9 @@ type AllSortedProps = {
 export function AllSorted({ team, context, sorted, hasCycle }: AllSortedProps) {
   const { workspace, userId } = context
   const { data: counts = [] } = useQuery(unsortedCountsQuery(workspace.id))
-  const [busiest] = counts
-    .filter(({ teamId }) => teamId !== team.id)
-    .toSorted((one, other) => other.count - one.count)
+  const busiest = findBusiest(counts, team.id)
   const nextTeam = workspace.teams.find(({ id }) => id === busiest?.teamId)
-  const count = (answer: SortChoice['answer']) =>
-    sorted.filter(({ choice }) => choice.answer === answer).length
-  const yours = sorted.filter(
-    ({ choice }) => choice.answer === 'give' && choice.holderId === userId,
-  ).length
-  const lines = [
-    {
-      label: 'Given to someone',
-      count: count('give'),
-      note: yours > 0 ? `${yours} to you` : 'It’s their move now',
-    },
-    {
-      label: hasCycle ? 'In this cycle' : 'Left open',
-      count: count('ready'),
-      note: 'For anyone to pick up',
-    },
-    {
-      label: 'In the backlog',
-      count: count('backlog'),
-      note: `Sort asks again in ${sortAgainMonths} months`,
-    },
-    { label: 'Closed', count: count('close'), note: 'You can still open them again' },
-  ].filter((line) => line.count > 0)
+  const lines = countSorted(sorted, userId, hasCycle)
 
   return (
     <motion.div variants={cascade} initial="hidden" animate="shown">

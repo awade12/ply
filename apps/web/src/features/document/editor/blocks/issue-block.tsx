@@ -1,10 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { mergeAttributes, Node } from '@tiptap/core'
 import { NodeViewWrapper, type ReactNodeViewProps, ReactNodeViewRenderer } from '@tiptap/react'
+import { describeMissing, findTeamOf, type Issue, type IssueContext } from '@tracker/client'
 import { createContext, use } from 'react'
-import { describeMissing } from '../../../issue/data/describe-holder.ts'
-import { findTeamOf, type IssueContext } from '../../../issue/data/issue-context.ts'
-import type { Issue } from '../../../issue/data/issue-queries.ts'
 import { IssueFacts } from './issue-facts.tsx'
 import { useLinkableIssues } from './use-linkable-issues.ts'
 

@@ -1,8 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { describeMoment } from '../../../shared/date/days.ts'
-import { shortenName } from '../../person/describe-person.ts'
-import type { Workspace } from '../../team/workspace-queries.ts'
-import { listUnder, type Page } from '../data/page-tree.ts'
+import { describeMoment, listUnder, type Page, shortenName, type Workspace } from '@tracker/client'
 import { PageMark } from '../look/page-mark.tsx'
 
 type InsidePagesProps = { page: Page; pages: Page[]; workspace: Workspace }

@@ -1,4 +1,5 @@
 // The server sends to these addresses by itself, so only the push services of real browsers are allowed.
+// An iPhone gives a code instead of an address. Builds made by hand use Apple's test service.
 import { z } from 'zod'
 import { timeZoneName } from '../time/time-zone.ts'
 
@@ -12,6 +13,11 @@ const endpoint = z
 export const addDeviceInput = z.object({
   endpoint,
   keys: z.object({ p256dh: z.string().min(1).max(200), auth: z.string().min(1).max(100) }),
+})
+
+export const addPhoneInput = z.object({
+  token: z.string().regex(/^[0-9a-f]{64,200}$/),
+  isTest: z.boolean(),
 })
 
 export const forgetDeviceInput = z.object({ endpoint })

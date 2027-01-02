@@ -5,9 +5,10 @@ import { extname, join, relative } from 'node:path'
 const root = join(import.meta.dirname, '..')
 const maxLines = 500
 const maxFiles = 5
-const skippedFolders = new Set(['node_modules', 'dist', 'migrations', 'changelog'])
+const skippedFolders = new Set(['node_modules', 'dist', 'migrations', 'changelog', 'ios'])
+const placedByExpo = new Set(['expo-env.d.ts', 'eas.json'])
 const codeExtensions = new Set(['.ts', '.tsx', '.css'])
-const fileName = /^(_{0,2}|\$)[a-z0-9]+([.-][a-z0-9$]+)*$/
+const fileName = /^(_{0,2}|\+|\$)[a-z0-9]+([.-][a-z0-9$]+)*$/
 const commentLine = /^\s*(\/\/|\/\*|\{\/\*)/
 const trailingComment = /[;,){}\]\w'"]\s+\/\/\s/
 
@@ -31,7 +32,7 @@ function checkFile(path: string, name: string) {
 
 function checkFolder(folder: string) {
   const entries = readdirSync(folder, { withFileTypes: true }).filter(
-    (entry) => !entry.name.startsWith('.') && !entry.name.includes('.gen.'),
+    ({ name }) => !name.startsWith('.') && !name.includes('.gen.') && !placedByExpo.has(name),
   )
   const files = entries.filter((entry) => entry.isFile())
   if (folder !== root && files.length > maxFiles) {

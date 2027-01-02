@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
+import { readJson } from '@tracker/client'
 import type { NotificationInput } from '@tracker/contract'
-import { api, readJson } from '../../shared/api/client.ts'
+import { api } from '../../shared/api/client.ts'
 import { canPush, findSubscription, turnOffDevice, turnOnDevice, usesKey } from './push-device.ts'
 
 const route = api.notifications

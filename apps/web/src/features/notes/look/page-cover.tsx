@@ -1,4 +1,5 @@
 // The cover sits behind the top bar and the title, and dims as the words scroll over it.
+import { type DocumentSummary, readLightKey } from '@tracker/client'
 import {
   AnimatePresence,
   type MotionValue,
@@ -6,8 +7,7 @@ import {
   useReducedMotion,
   useTransform,
 } from 'motion/react'
-import type { DocumentSummary } from '../../document/documents-query.ts'
-import { PageLight, readLightKey } from './page-light.tsx'
+import { PageLight } from './page-light.tsx'
 
 type PageCoverProps = { page?: DocumentSummary; scrolled: MotionValue<number> }
 

@@ -1,4 +1,4 @@
-import type { Workspace } from '../workspace-queries.ts'
+import type { Workspace } from '@tracker/client'
 
 type WorkspaceLogoProps = {
   workspace: Pick<Workspace, 'name' | 'logoId'>

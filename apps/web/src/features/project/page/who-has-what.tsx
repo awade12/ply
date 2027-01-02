@@ -1,17 +1,10 @@
+import { countHeld, type Issue, type IssueContext } from '@tracker/client'
 import { PanelSection } from '../../../shared/panel/panel-section.tsx'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
-import type { Issue } from '../../issue/data/issue-queries.ts'
 
 export function WhoHasWhat({ issues, context }: { issues: Issue[]; context: IssueContext }) {
   const { workspace, userId } = context
-  const open = issues.filter(({ status }) => status !== 'done')
-  const rows = [...workspace.people, undefined]
-    .map((person) => ({
-      person,
-      count: open.filter(({ holderId }) => holderId === (person?.id ?? null)).length,
-    }))
-    .filter(({ count }) => count > 0)
+  const rows = countHeld(issues, workspace.people)
 
   return (
     <PanelSection title="Whose move">

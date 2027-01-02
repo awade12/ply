@@ -1,9 +1,9 @@
 import { Menu } from '@base-ui/react/menu'
 import { useMatch, useNavigate } from '@tanstack/react-router'
+import type { Team, Workspace } from '@tracker/client'
 import { Icon } from '../../../../shared/ui/icon.tsx'
 import { MenuPopup, menuRow } from '../../../../shared/window/menu-popup.tsx'
 import { TeamAvatar } from '../../../team/avatar/team-avatar.tsx'
-import type { Team, Workspace } from '../../../team/workspace-queries.ts'
 
 type TeamSwitcherProps = { team: Team; workspace: Workspace; onLeave: () => void }
 

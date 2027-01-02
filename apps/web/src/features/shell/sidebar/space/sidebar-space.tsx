@@ -1,8 +1,8 @@
+import type { Workspace } from '@tracker/client'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { unfold } from '../../../../shared/motion/transitions.ts'
 import { useGlide } from '../../../../shared/motion/use-glide.ts'
 import { NotesSidebar } from '../../../notes/sidebar/notes-sidebar.tsx'
-import type { Workspace } from '../../../team/workspace-queries.ts'
 import { SidebarContent } from '../sidebar-content.tsx'
 import type { Space } from './use-space.ts'
 

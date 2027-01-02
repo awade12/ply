@@ -1,10 +1,9 @@
 import { Link } from '@tanstack/react-router'
+import { listAbove, type Page, type Workspace } from '@tracker/client'
 import { Fragment } from 'react'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { useLayout } from '../../shell/sidebar/arrange/use-layout.ts'
-import type { Workspace } from '../../team/workspace-queries.ts'
-import { listAbove, type Page } from '../data/page-tree.ts'
 import type { Pages } from '../data/use-pages.ts'
 import { PageOptions } from './page-options.tsx'
 

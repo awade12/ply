@@ -1,11 +1,11 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { findOpenCycle, type IssueContext, type Team } from '@tracker/client'
 import type { IssueStatus } from '@tracker/contract'
 import { useState } from 'react'
 import { Button } from '../../shared/ui/button.tsx'
 import { Icon } from '../../shared/ui/icon.tsx'
 import { NewIssueDialog } from '../issue/create/new-issue-dialog.tsx'
 import type { IssueStart } from '../issue/create/new-issue-form.tsx'
-import type { IssueContext } from '../issue/data/issue-context.ts'
 import { issuesQuery } from '../issue/data/issue-queries.ts'
 import { useCreateShortcut } from '../issue/use-create-shortcut.ts'
 import { ActiveFilters } from '../issue/view/filter/active-filters.tsx'
@@ -13,7 +13,6 @@ import { IssueView } from '../issue/view/issue-view.tsx'
 import { ViewButtons } from '../issue/view/view-buttons.tsx'
 import { hasFilters, type ViewSearch } from '../issue/view/view-search.ts'
 import { AppShell } from '../shell/app-shell.tsx'
-import type { Team } from '../team/workspace-queries.ts'
 import { cyclesQuery } from './cycles-query.ts'
 import { AddIssuesDialog } from './parts/add-issues-dialog.tsx'
 import { CycleSummary } from './parts/cycle-summary.tsx'
@@ -30,7 +29,7 @@ type CycleScreenProps = {
 export function CycleScreen({ team, context, search, onSearch }: CycleScreenProps) {
   const { data: issues } = useSuspenseQuery(issuesQuery(team.id))
   const { data: cycles } = useSuspenseQuery(cyclesQuery(team.id))
-  const cycle = cycles.find(({ finishedAt }) => !finishedAt)
+  const cycle = findOpenCycle(cycles)
   const pastCycles = cycles.filter(({ finishedAt }) => finishedAt)
   const cycleIssues = issues.filter(({ cycleId }) => cycle && cycleId === cycle.id)
   const isBoard = search.layout === 'board' && cycleIssues.length > 0

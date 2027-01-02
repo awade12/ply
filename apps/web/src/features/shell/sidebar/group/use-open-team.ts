@@ -1,8 +1,8 @@
 // The sidebar shows the team of the page you're on. Pages without a team keep the last one.
+
 import { useParams } from '@tanstack/react-router'
+import type { Project, Workspace } from '@tracker/client'
 import { useEffect } from 'react'
-import type { Project } from '../../../project/projects-query.ts'
-import type { Workspace } from '../../../team/workspace-queries.ts'
 
 export function useOpenTeam({ id: workspaceId, teams }: Workspace, projects: Project[]) {
   const params = useParams({ strict: false })

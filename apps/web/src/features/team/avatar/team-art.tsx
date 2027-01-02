@@ -1,4 +1,4 @@
-import { palettes, shapes } from './avatar-art.ts'
+import { palettes, shapes } from '@tracker/client'
 
 export function TeamArt({ place, className }: { place: number; className: string }) {
   const round = Math.floor(place / shapes.length)

@@ -1,8 +1,10 @@
 // The sidebar changes at once and is saved behind it. Saves wait for each other, so the last one wins.
+
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { readJson, type Workspace } from '@tracker/client'
 import type { SidebarLayout } from '@tracker/contract'
-import { api, readJson } from '../../../../shared/api/client.ts'
-import { type Workspace, workspacesQuery } from '../../../team/workspace-queries.ts'
+import { api } from '../../../../shared/api/client.ts'
+import { workspacesQuery } from '../../../team/workspace-queries.ts'
 
 const toggle = (ids: string[], id: string) =>
   ids.includes(id) ? ids.filter((each) => each !== id) : [...ids, id]

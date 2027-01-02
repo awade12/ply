@@ -43,6 +43,10 @@ const environmentSchema = z
     STORAGE_ACCESS_KEY: optionalText,
     STORAGE_SECRET_KEY: optionalText,
     MAX_FILE_MB: orUsual(z.coerce.number().positive().default(100)),
+    APPLE_TEAM_ID: optionalText,
+    APPLE_PUSH_KEY_ID: optionalText,
+    APPLE_PUSH_KEY: optionalText,
+    APPLE_APP_ID: orUsual(z.string().default('com.wadeholdings.ply')),
     GITHUB_CLIENT_ID: optionalText,
     GITHUB_CLIENT_SECRET: optionalText,
   })
@@ -54,6 +58,15 @@ const environmentSchema = z
     path: ['STORAGE_URL'],
     error: 'Storage needs STORAGE_ACCESS_KEY and STORAGE_SECRET_KEY too',
   })
+  .refine(
+    ({ APPLE_TEAM_ID, APPLE_PUSH_KEY_ID, APPLE_PUSH_KEY }) =>
+      Boolean(APPLE_TEAM_ID) === Boolean(APPLE_PUSH_KEY) &&
+      Boolean(APPLE_PUSH_KEY_ID) === Boolean(APPLE_PUSH_KEY),
+    {
+      path: ['APPLE_PUSH_KEY'],
+      error: 'Notifications on iPhones need APPLE_TEAM_ID, APPLE_PUSH_KEY_ID and APPLE_PUSH_KEY',
+    },
+  )
 
 export type Environment = z.infer<typeof environmentSchema>
 

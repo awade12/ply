@@ -1,23 +1,8 @@
+import { type Progress, splitProgress } from '@tracker/client'
 import { motion } from 'motion/react'
 
-const maxBlocks = 40
-
-type Progress = { doneCount: number; activeCount: number; issueCount: number }
-
-export function ProgressBlocks({ doneCount, activeCount, issueCount }: Progress) {
-  const toGo = issueCount - doneCount - activeCount
-  const parts = [
-    { name: 'done', count: doneCount, color: 'bg-accent' },
-    { name: 'being worked on', count: activeCount, color: 'bg-progress' },
-    { name: 'to go', count: toGo, color: 'bg-chip' },
-  ]
-  const scale = Math.max(1, issueCount / maxBlocks)
-  const blocks = parts.flatMap(({ name, count, color }) =>
-    Array.from({ length: Math.ceil(count / scale) }, (_, index) => ({
-      key: `${name}-${index}`,
-      color,
-    })),
-  )
+export function ProgressBlocks(progress: Progress) {
+  const { parts, blocks } = splitProgress(progress)
   return (
     <div>
       <div aria-hidden="true" className="flex h-2 gap-[3px]">

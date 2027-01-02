@@ -1,7 +1,7 @@
+import type { Team } from '@tracker/client'
 import { Button } from '../../../../shared/ui/button.tsx'
 import { Icon } from '../../../../shared/ui/icon.tsx'
 import { TeamAvatar } from '../../../team/avatar/team-avatar.tsx'
-import type { Team } from '../../../team/workspace-queries.ts'
 import { MatchGroup, MatchRow } from './match-row.tsx'
 import { newTeam, type useTeamMatches } from './use-team-matches.ts'
 

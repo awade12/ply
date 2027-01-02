@@ -1,25 +1,20 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { describeEditor, type Project, pickDocs, type Workspace } from '@tracker/client'
 import { PageMark } from '../../notes/look/page-mark.tsx'
-import type { Project } from '../../project/projects-query.ts'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { documentsQuery } from '../documents-query.ts'
-import { describeEditor } from './document-list.tsx'
-
-const maxDocs = 5
 
 export function RecentDocs({ project, workspace }: { project: Project; workspace: Workspace }) {
   const { data: documents } = useSuspenseQuery(
     documentsQuery({ organizationId: workspace.id, projectId: project.id }),
   )
-  const pinned = documents.filter(({ isPinned }) => isPinned)
-  const shown = (pinned.length > 0 ? pinned : documents).slice(0, maxDocs)
+  const { title, shown } = pickDocs(documents)
   const params = { workspace: workspace.slug, project: project.id }
   const docs = '/$workspace/projects/$project/docs' as const
   return (
     <section>
       <h2 className="mb-1.5 flex justify-between text-[15px] leading-6 font-semibold">
-        {pinned.length > 0 ? 'Pinned docs' : 'Docs'}
+        {title}
         <Link
           to={docs}
           params={params}

@@ -1,9 +1,13 @@
+import {
+  findTeamOf,
+  type Issue,
+  type IssueContext,
+  listHolders,
+  shortenName,
+} from '@tracker/client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { Button } from '../../../shared/ui/button.tsx'
-import { listHolders, shortenName } from '../../person/describe-person.ts'
-import { findTeamOf, type IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
 import { useChangeIssue } from '../data/use-change-issue.ts'
 
 type ReviewPromptProps = { issue?: Issue; context: IssueContext; onClose: () => void }

@@ -1,16 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
+import {
+  describeHolding,
+  type Gift,
+  type IssueContext,
+  listReceivers,
+  shortenName,
+} from '@tracker/client'
 import { useState } from 'react'
 import { CheckBox } from '../../../shared/list/check-box.tsx'
 import { useHighlight } from '../../../shared/list/use-highlight.ts'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { Button } from '../../../shared/ui/button.tsx'
-import { countDays, describeDays } from '../../issue/data/describe-holder.ts'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
-import { listHolders, shortenName } from '../../person/describe-person.ts'
 import { holdingQuery } from '../data/sort-queries.ts'
 import { useSortKeys } from '../data/use-sort-keys.ts'
-
-export type Gift = { holderId: string; isInCycle: boolean }
 
 type GiveChoicesProps = {
   context: IssueContext
@@ -26,10 +28,7 @@ export function GiveChoices(props: GiveChoicesProps) {
   const { workspace, userId } = context
   const { data: holding } = useQuery(holdingQuery(workspace.id))
   const [isInCycle, setIsInCycle] = useState(suggested?.isInCycle ?? false)
-  const isSuggested = (id: string) => id === suggested?.holderId
-  const people = listHolders(workspace.people, [teamId]).toSorted(
-    (one, other) => Number(isSuggested(other.id)) - Number(isSuggested(one.id)),
-  )
+  const people = listReceivers(workspace.people, teamId, suggested?.holderId)
   const give = (index: number) => {
     const person = people[index]
     if (person) onGive({ holderId: person.id, isInCycle: hasCycle && isInCycle })
@@ -46,15 +45,6 @@ export function GiveChoices(props: GiveChoicesProps) {
     else return false
     return true
   })
-
-  function describeHolding(personId: string) {
-    const found = holding?.find(({ holderId }) => holderId === personId)
-    if (!holding) return ''
-    if (!found) return 'Holding nothing'
-    const days = found.oldest ? countDays(found.oldest) : 0
-    const count = `Holding ${found.issueCount}`
-    return days > 0 ? `${count}, longest ${describeDays(days)}` : count
-  }
 
   return (
     <div>
@@ -79,8 +69,8 @@ export function GiveChoices(props: GiveChoicesProps) {
               {person.id === userId ? 'You' : shortenName(person)}
             </span>
             <span className="min-w-0 flex-1 truncate font-normal text-ink-muted">
-              {describeHolding(person.id)}
-              {isSuggested(person.id) && ', suggested'}
+              {describeHolding(holding, person.id)}
+              {person.id === suggested?.holderId && ', suggested'}
             </span>
             {index < 9 && (
               <kbd className="hidden font-sans font-normal text-ink-muted @3xl:block">

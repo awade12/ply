@@ -1,6 +1,6 @@
 // The graphs stay put while you look around in recent weeks, and only move for older ones.
+import { addDays, describeToday, formatDay, readDay } from '@tracker/client'
 import { findMonday, moveWeeks, recapWeeks } from '@tracker/contract'
-import { addDays, describeToday, formatDay, readDay } from '../../../shared/date/days.ts'
 
 export const readThisWeek = () => findMonday(describeToday())
 export const readLastWeek = () => moveWeeks(readThisWeek(), -1)

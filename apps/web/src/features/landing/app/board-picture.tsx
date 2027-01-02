@@ -1,8 +1,9 @@
+import { statusLabels } from '@tracker/client'
 import { motion } from 'motion/react'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { PriorityMark } from '../../issue/marks/priority-mark.tsx'
-import { StatusMark, statusLabels } from '../../issue/marks/status-mark.tsx'
+import { StatusMark } from '../../issue/marks/status-mark.tsx'
 import { AppWindow } from './app-window.tsx'
 import { draggedIssue, issues, moodColors, people, type SampleIssue } from './sample.ts'
 

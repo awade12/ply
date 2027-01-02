@@ -1,7 +1,7 @@
+import { type IconName, palettes, shapes } from '@tracker/client'
 import type { ReactNode } from 'react'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
-import { Icon, type IconName } from '../../../shared/ui/icon.tsx'
-import { palettes, shapes } from '../../team/avatar/avatar-art.ts'
+import { Icon } from '../../../shared/ui/icon.tsx'
 import { WorkspaceLogo } from '../../team/avatar/workspace-logo.tsx'
 import { mapProject, people, rideProject } from './sample.ts'
 

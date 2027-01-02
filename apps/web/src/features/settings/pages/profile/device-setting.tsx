@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { formatDay } from '../../../../shared/date/days.ts'
+import { formatDay } from '@tracker/client'
 import { Button } from '../../../../shared/ui/button.tsx'
 import { useSignOut } from '../../../account/use-sign-out.ts'
 import { SettingRow, settingText } from '../../settings-page.tsx'

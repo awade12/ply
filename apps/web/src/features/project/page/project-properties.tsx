@@ -1,16 +1,20 @@
+import {
+  countDaysUntil,
+  describeDistance,
+  formatDay,
+  type Person,
+  type Project,
+  readDay,
+} from '@tracker/client'
 import { type ProjectColor, projectColors, type UpdateProjectInput } from '@tracker/contract'
-import { countDaysUntil, formatDay, readDay } from '../../../shared/date/days.ts'
 import { PanelButton } from '../../../shared/panel/panel-row.tsx'
 import { PanelSection } from '../../../shared/panel/panel-section.tsx'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { ChoiceMenu } from '../../../shared/ui/choice-menu.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
-import { describeDistance } from '../../issue/due/describe-due.ts'
 import { DueMenu } from '../../issue/due/due-menu.tsx'
-import type { Person } from '../../team/workspace-queries.ts'
 import { projectStatusChoices } from '../project-choices.tsx'
 import { ProjectMark } from '../project-tag.tsx'
-import type { Project } from '../projects-query.ts'
 
 const colorNames: Record<ProjectColor, string> = {
   pink: 'Pink',

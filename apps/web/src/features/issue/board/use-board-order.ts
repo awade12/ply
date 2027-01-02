@@ -1,10 +1,11 @@
 // While a card is held, and until the server has answered, the board shows the order made by hand.
 // A drop keeps the order on screen. Working it out again on release could move the card once more.
+
 import { move } from '@dnd-kit/helpers'
 import type { DragEndEvent, DragOverEvent } from '@dnd-kit/react'
+import type { Issue } from '@tracker/client'
 import { type IssueStatus, issueStatuses } from '@tracker/contract'
 import { useRef, useState } from 'react'
-import type { Issue } from '../data/issue-queries.ts'
 import { useChangeIssue } from '../data/use-change-issue.ts'
 
 type Order = Record<IssueStatus, string[]>

@@ -1,8 +1,6 @@
 import { Link } from '@tanstack/react-router'
+import { describeBlockers, type IssueContext, type Move } from '@tracker/client'
 import { AnimatePresence, motion } from 'motion/react'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
-import { describeBlockers } from '../../issue/wait/use-waits.ts'
-import type { Move } from '../moves-query.ts'
 
 export function NotYetList({ moves, context }: { moves: Move[]; context: IssueContext }) {
   return (

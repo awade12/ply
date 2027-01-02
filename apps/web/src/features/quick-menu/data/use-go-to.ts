@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import type { SavedView } from '@tracker/client'
 import { documentsQuery } from '../../document/documents-query.ts'
-import type { SavedView } from '../../team/workspace-queries.ts'
 import type { Menu } from '../menu-context.ts'
 
 export function useGoTo({ context, close }: Menu) {

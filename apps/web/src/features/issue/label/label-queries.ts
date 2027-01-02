@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { readJson } from '@tracker/client'
 import type { CreateLabelInput, UpdateLabelInput } from '@tracker/contract'
-import { api, readJson } from '../../../shared/api/client.ts'
+import { api } from '../../../shared/api/client.ts'
 
 const route = api.labels[':labelId']
 

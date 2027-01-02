@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import type { Workspace } from '@tracker/client'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { useProjectChoices } from '../../project/project-tag.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { arrangeDocument, documentsQuery } from '../documents-query.ts'
 
 type Moving = { documentId: string; projectId: string | null; workspace: Workspace }

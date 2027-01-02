@@ -2,7 +2,13 @@
   {
     "title": "Start",
     "folder": "start",
-    "pages": ["welcome", "host-it-yourself", "update-and-back-up", "import-from-linear"]
+    "pages": [
+      "welcome",
+      "host-it-yourself",
+      "update-and-back-up",
+      "import-from-linear",
+      "iphone-app"
+    ]
   },
   {
     "title": "Use Ply",

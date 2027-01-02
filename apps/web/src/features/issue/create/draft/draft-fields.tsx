@@ -1,7 +1,7 @@
+import type { IssueContext } from '@tracker/client'
 import type { ReactNode, RefObject } from 'react'
 import { MarkdownEditor } from '../../../../shared/writing/markdown/markdown-editor.tsx'
 import { useProjectChoices } from '../../../project/project-tag.tsx'
-import type { IssueContext } from '../../data/issue-context.ts'
 import { uploadIssueImage } from '../../data/issue-queries.ts'
 import { LabelMark, LabelNames } from '../../label/label-mark.tsx'
 import { LabelMenu } from '../../label/label-menu.tsx'

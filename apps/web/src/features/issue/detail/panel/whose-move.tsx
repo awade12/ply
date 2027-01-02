@@ -1,14 +1,19 @@
+import {
+  countDays,
+  describeDays,
+  describeHolder,
+  findTeamOf,
+  type Issue,
+  type IssueContext,
+  isWaiting,
+  listHolders,
+} from '@tracker/client'
 import { AnimatePresence, motion } from 'motion/react'
 import { PanelSection } from '../../../../shared/panel/panel-section.tsx'
 import { Avatar } from '../../../../shared/ui/avatar.tsx'
 import { Button } from '../../../../shared/ui/button.tsx'
-import { listHolders } from '../../../person/describe-person.ts'
-import { countDays, describeDays, describeHolder } from '../../data/describe-holder.ts'
-import { findTeamOf, type IssueContext } from '../../data/issue-context.ts'
-import type { Issue } from '../../data/issue-queries.ts'
 import { useChangeIssue } from '../../data/use-change-issue.ts'
 import { PassPopover } from '../../pass/pass-popover.tsx'
-import { isWaiting } from '../../wait/use-waits.ts'
 import { WaitLines } from '../../wait/wait-lines.tsx'
 
 const describeHeld = (days: number) => (days < 1 ? 'Since today' : `For ${describeDays(days)}`)

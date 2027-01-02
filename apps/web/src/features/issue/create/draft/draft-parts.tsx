@@ -1,3 +1,4 @@
+import type { IssueContext } from '@tracker/client'
 import { AnimatePresence } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { UnfoldItem } from '../../../../shared/motion/unfold-item.tsx'
@@ -6,7 +7,6 @@ import { Button } from '../../../../shared/ui/button.tsx'
 import { ChoiceMenu } from '../../../../shared/ui/choice-menu.tsx'
 import { Icon } from '../../../../shared/ui/icon.tsx'
 import { chooseHolder } from '../../../person/holder-choices.tsx'
-import type { IssueContext } from '../../data/issue-context.ts'
 import { createPart, type DraftPart } from './issue-draft.ts'
 
 type DraftPartsProps = {

@@ -1,0 +1,61 @@
+@source "..";
+
+@theme {
+  --color-canvas: #08090a;
+  --color-panel: #0f1011;
+  --color-raised: #141518;
+  --color-popup: #17181b;
+  --color-selected: #1b1c1f;
+  --color-chip: #222327;
+
+  --color-line: #1e1f23;
+  --color-line-strong: #2b2c31;
+  --color-bar: #646873;
+
+  --color-ink: #f0f1f3;
+  --color-ink-soft: #b4b7be;
+  --color-ink-muted: #8b8f98;
+
+  --color-accent: #cde24e;
+  --color-accent-ink: #14160a;
+  --color-stuck: #f0b04a;
+  --color-progress: #e3b341;
+  --color-review: #4fb286;
+  --color-urgent: #ec7a4b;
+  --color-danger: #f08a80;
+
+  --color-added: #a9e3cb;
+  --color-added-fill: #18362b;
+  --color-removed: #e5a3a9;
+  --color-removed-fill: #3b2024;
+
+  --color-tag-pink: #d96a9f;
+  --color-tag-coral: #d9705f;
+  --color-tag-amber: #cf9a3c;
+  --color-tag-teal: #3fa593;
+  --color-tag-blue: #5b9be0;
+  --color-tag-violet: #a183e6;
+
+  --color-note-sun: #f5ce74;
+  --color-note-pink: #f59bb9;
+  --color-note-aqua: #8adbd2;
+  --color-note-violet: #b9a5f0;
+
+  --color-art-rose: #ff5c8a;
+  --color-art-sun: #ffd166;
+  --color-art-plum: #7a1fa2;
+  --color-art-blue: #2f6bff;
+  --color-art-aqua: #7cf0e6;
+  --color-art-navy: #1b2a8f;
+  --color-art-violet: #7c4dff;
+  --color-art-pink: #ff8ad0;
+  --color-art-blush: #ffe1f3;
+  --color-art-orange: #ff8a2b;
+  --color-art-brick: #b3261e;
+  --color-art-sand: #ffd9a0;
+  --color-art-green: #12a586;
+  --color-art-sea: #0b4f8a;
+  --color-art-lime: #c9f26b;
+  --color-art-paper: #fff8ea;
+  --color-art-pencil: #b9855a;
+}

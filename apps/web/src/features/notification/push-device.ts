@@ -1,4 +1,5 @@
-import { api, readJson } from '../../shared/api/client.ts'
+import { readJson } from '@tracker/client'
+import { api } from '../../shared/api/client.ts'
 
 const workerPath = '/notifications.js'
 const route = api.notifications.devices

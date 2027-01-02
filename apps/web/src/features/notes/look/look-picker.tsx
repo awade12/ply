@@ -1,12 +1,12 @@
 import { useMutation } from '@tanstack/react-query'
+import type { Page } from '@tracker/client'
 import { type ArrangeDocumentInput, isImageType, maxImageBytes, pageIcons } from '@tracker/contract'
 import { type ReactNode, useRef } from 'react'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { PopoverWindow } from '../../../shared/window/popover-window.tsx'
 import { uploadImage } from '../../document/documents-query.ts'
-import type { Page } from '../data/page-tree.ts'
+import { IconArt } from './icon-art.tsx'
 import { IconLight } from './page-light.tsx'
-import { IconArt } from './page-mark.tsx'
 
 type LookPickerProps = {
   page: Page

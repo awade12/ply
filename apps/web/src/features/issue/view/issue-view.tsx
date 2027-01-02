@@ -1,7 +1,6 @@
+import type { Issue, IssueContext } from '@tracker/client'
 import type { IssueStatus } from '@tracker/contract'
 import { IssueBoard } from '../board/issue-board.tsx'
-import type { IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
 import { IssueList } from '../list/issue-list.tsx'
 import { SelectionBar } from '../select/selection-bar.tsx'
 import { SelectionProvider, useSelection } from '../select/selection-context.tsx'

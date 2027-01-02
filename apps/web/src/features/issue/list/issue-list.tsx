@@ -1,10 +1,9 @@
+import { type Issue, type IssueContext, statusLabels } from '@tracker/client'
 import { type IssueStatus, issueStatuses } from '@tracker/contract'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
-import type { IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
-import { StatusMark, statusLabels } from '../marks/status-mark.tsx'
+import { StatusMark } from '../marks/status-mark.tsx'
 import { IssueRow } from './issue-row.tsx'
 
 type IssueListProps = {

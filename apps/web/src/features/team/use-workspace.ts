@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
-import { type Workspace, workspacesQuery } from './workspace-queries.ts'
+import type { Workspace } from '@tracker/client'
+import { workspacesQuery } from './workspace-queries.ts'
 
 export function findWorkspace(workspaces: Workspace[], slug: string) {
   const workspace = workspaces.find((candidate) => candidate.slug === slug)

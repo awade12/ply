@@ -1,11 +1,10 @@
 import { queryOptions } from '@tanstack/react-query'
+import { readJson } from '@tracker/client'
 import type { CreateIssueInput } from '@tracker/contract'
-import { api, readJson } from '../../../shared/api/client.ts'
+import { api } from '../../../shared/api/client.ts'
 
 const loadIssues = (teamId: string) =>
   readJson(api.teams[':teamId'].issues.$get({ param: { teamId } }))
-
-export type Issue = Awaited<ReturnType<typeof loadIssues>>[number]
 
 export const issuesQuery = (teamId: string) =>
   queryOptions({ queryKey: ['issues', teamId], queryFn: () => loadIssues(teamId) })
@@ -18,9 +17,6 @@ export const projectIssuesQuery = (projectId: string) =>
 
 const loadIssue = (teamId: string, number: string) =>
   readJson(api.teams[':teamId'].issues[':number'].$get({ param: { teamId, number } }))
-
-export type IssueDetail = Awaited<ReturnType<typeof loadIssue>>
-export type IssueEvent = IssueDetail['events'][number]
 
 export const issueQuery = (teamId: string, number: string) =>
   queryOptions({

@@ -14,7 +14,7 @@ export function TextField({
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="h-11 w-full rounded-[9px] border border-line-strong bg-raised px-3.5 text-sm font-normal text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent"
+        className="h-11 w-full rounded-[9px] border border-line-strong bg-raised px-3.5 text-sm font-normal text-ink outline-none transition-colors pointer-coarse:text-base placeholder:text-ink-muted focus:border-accent"
         {...props}
       />
       {hint && (

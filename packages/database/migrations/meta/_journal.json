@@ -253,6 +253,13 @@
       "when": 1798498675701,
       "tag": "0035_curved_calypso",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798861227776,
+      "tag": "0036_square_lady_bullseye",
+      "breakpoints": true
     }
   ]
 }

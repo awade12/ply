@@ -1,13 +1,12 @@
 import { Link } from '@tanstack/react-router'
+import { findTeamOf, type Issue, type IssueContext, statusLabels } from '@tracker/client'
 import { UnfoldItem } from '../../../shared/motion/unfold-item.tsx'
 import { ChoiceMenu } from '../../../shared/ui/choice-menu.tsx'
-import { findTeamOf, type IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
 import { useChangeIssue } from '../data/use-change-issue.ts'
 import { DueText } from '../due/due-text.tsx'
 import { HolderMenu } from '../list/holder-menu.tsx'
 import { statusChoices } from '../marks/choices.tsx'
-import { StatusMark, statusLabels } from '../marks/status-mark.tsx'
+import { StatusMark } from '../marks/status-mark.tsx'
 
 export function SubIssueRow({ issue, context }: { issue: Issue; context: IssueContext }) {
   const change = useChangeIssue()

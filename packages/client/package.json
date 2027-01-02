@@ -1,0 +1,27 @@
+{
+  "name": "@tracker/client",
+  "private": true,
+  "license": "FSL-1.1-ALv2",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./markdown": "./src/writing/markdown/index.ts",
+    "./theme.css": "./src/look/theme.css"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@tracker/server": "workspace:*",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@tanstack/query-core": "^5.108.9",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/markdown": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tracker/contract": "workspace:*",
+    "hono": "^5.0.3"
+  }
+}

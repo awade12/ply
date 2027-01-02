@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { ApiError } from '@tracker/client'
 import { motion } from 'motion/react'
-import { ApiError } from '../../../shared/api/client.ts'
 import { cascade, rise } from '../../../shared/motion/transitions.ts'
 import { EntryPage } from '../../../shared/page/entry-page.tsx'
 import { Button } from '../../../shared/ui/button.tsx'

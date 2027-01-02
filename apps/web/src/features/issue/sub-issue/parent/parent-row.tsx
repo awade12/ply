@@ -1,8 +1,7 @@
+import type { Issue, IssueContext } from '@tracker/client'
 import { useState } from 'react'
 import { PanelButton } from '../../../../shared/panel/panel-row.tsx'
 import { Icon } from '../../../../shared/ui/icon.tsx'
-import type { IssueContext } from '../../data/issue-context.ts'
-import type { Issue } from '../../data/issue-queries.ts'
 import { useChangeIssue } from '../../data/use-change-issue.ts'
 import { ParentDialog } from './parent-dialog.tsx'
 

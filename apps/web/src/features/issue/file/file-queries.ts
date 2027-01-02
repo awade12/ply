@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import { api, readJson } from '../../../shared/api/client.ts'
-import type { IssueDetail } from '../data/issue-queries.ts'
+import { type IssueDetail, readJson } from '@tracker/client'
+import { api } from '../../../shared/api/client.ts'
 
 export type IssueFile = IssueDetail['files'][number]
 

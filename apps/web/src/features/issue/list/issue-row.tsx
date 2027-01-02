@@ -1,19 +1,24 @@
 import { Link } from '@tanstack/react-router'
+import {
+  describeBlockers,
+  findTeamOf,
+  type Issue,
+  type IssueContext,
+  isWaiting,
+  statusLabels,
+} from '@tracker/client'
 import { motion } from 'motion/react'
 import { ChoiceMenu } from '../../../shared/ui/choice-menu.tsx'
 import { ProjectTag } from '../../project/project-tag.tsx'
-import { findTeamOf, type IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
 import { useChangeIssue } from '../data/use-change-issue.ts'
 import { DueText } from '../due/due-text.tsx'
 import { LabelNames } from '../label/label-mark.tsx'
 import { statusChoices } from '../marks/choices.tsx'
 import { PriorityMark } from '../marks/priority-mark.tsx'
-import { StatusMark, statusLabels } from '../marks/status-mark.tsx'
+import { StatusMark } from '../marks/status-mark.tsx'
 import { SelectButton } from '../select/select-button.tsx'
 import { useSelection } from '../select/selection-context.tsx'
 import { describeCounts } from '../sub-issue/sub-issue-counts.tsx'
-import { describeBlockers, isWaiting } from '../wait/use-waits.ts'
 import { HolderMenu } from './holder-menu.tsx'
 
 export function IssueRow({ issue, context }: { issue: Issue; context: IssueContext }) {

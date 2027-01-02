@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import type { Workspace } from '@tracker/client'
 import { motion } from 'motion/react'
 import { type FormEvent, useState } from 'react'
 import { cascade, rise } from '../../shared/motion/transitions.ts'
@@ -7,7 +8,7 @@ import { Button } from '../../shared/ui/button.tsx'
 import { TextField } from '../../shared/ui/text-field.tsx'
 import { createTeam, createWorkspace } from './create-workspace.ts'
 import { StuckPicker } from './stuck-picker.tsx'
-import { type Workspace, workspacesQuery } from './workspace-queries.ts'
+import { workspacesQuery } from './workspace-queries.ts'
 
 const maxSuggestedCode = 3
 const suggestCode = (name: string) =>

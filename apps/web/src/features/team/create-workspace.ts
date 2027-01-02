@@ -1,6 +1,7 @@
+import { readJson } from '@tracker/client'
 import type { CreateTeamInput } from '@tracker/contract'
 import { authClient } from '../../shared/api/auth-client.ts'
-import { api, readJson } from '../../shared/api/client.ts'
+import { api } from '../../shared/api/client.ts'
 
 const slugSuffixLength = 5
 

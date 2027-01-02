@@ -1,9 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter } from '@tanstack/react-router'
-import { findTeamOf, type IssueContext } from '../issue/data/issue-context.ts'
-import { type Issue, issueQuery } from '../issue/data/issue-queries.ts'
-import type { Project } from '../project/projects-query.ts'
-import type { Workspace } from '../team/workspace-queries.ts'
+import {
+  findTeamOf,
+  type Issue,
+  type IssueContext,
+  type Project,
+  type Workspace,
+} from '@tracker/client'
+import { issueQuery } from '../issue/data/issue-queries.ts'
 import {
   deleteIssue,
   deleteProject,

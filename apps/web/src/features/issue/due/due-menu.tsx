@@ -1,5 +1,5 @@
+import { formatDay, readDay } from '@tracker/client'
 import { type ReactElement, type RefObject, useRef, useState } from 'react'
-import { formatDay, readDay } from '../../../shared/date/days.ts'
 import { PopoverWindow } from '../../../shared/window/popover-window.tsx'
 import { DueCalendar } from './due-calendar.tsx'
 import { findDueChoices, readDueWords } from './read-due-words.ts'

@@ -1,20 +1,5 @@
+import { litBars, priorityBars, priorityLabels } from '@tracker/client'
 import type { IssuePriority } from '@tracker/contract'
-
-export const priorityLabels: Record<IssuePriority, string> = {
-  none: 'No priority',
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-  urgent: 'Urgent',
-}
-
-const bars = [
-  { x: 2.5, height: 4 },
-  { x: 6.5, height: 7 },
-  { x: 10.5, height: 10 },
-]
-
-const litBars: Record<IssuePriority, number> = { none: 0, low: 1, medium: 2, high: 3, urgent: 3 }
 
 export function PriorityMark({ priority }: { priority: IssuePriority }) {
   return (
@@ -35,7 +20,7 @@ export function PriorityMark({ priority }: { priority: IssuePriority }) {
           />
         </>
       ) : (
-        bars.map(({ x, height }, index) => (
+        priorityBars.map(({ x, height }, index) => (
           <rect
             key={x}
             x={x}

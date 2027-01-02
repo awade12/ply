@@ -1,19 +1,23 @@
+import {
+  describeDistance,
+  formatDay,
+  type Issue,
+  type IssueContext,
+  isLate,
+  priorityLabels,
+  readDay,
+  statusLabels,
+} from '@tracker/client'
 import type { ReactElement } from 'react'
-import { formatDay, readDay } from '../../../../shared/date/days.ts'
 import { PanelButton, PanelItem, PanelStack } from '../../../../shared/panel/panel-row.tsx'
 import { ChoiceMenu } from '../../../../shared/ui/choice-menu.tsx'
 import { Icon } from '../../../../shared/ui/icon.tsx'
 import { RoadmapRow } from '../../../roadmap/issue/roadmap-row.tsx'
-import type { IssueContext } from '../../data/issue-context.ts'
-import type { Issue } from '../../data/issue-queries.ts'
 import { useChangeIssue } from '../../data/use-change-issue.ts'
-import { describeDistance, isLate } from '../../due/describe-due.ts'
 import { DueMenu } from '../../due/due-menu.tsx'
 import { findLabels, LabelMark } from '../../label/label-mark.tsx'
 import { LabelMenu } from '../../label/label-menu.tsx'
 import { priorityChoices, statusChoices } from '../../marks/choices.tsx'
-import { priorityLabels } from '../../marks/priority-mark.tsx'
-import { statusLabels } from '../../marks/status-mark.tsx'
 import { MoreProperties } from './more-properties.tsx'
 
 export function IssueProperties({ issue, context }: { issue: Issue; context: IssueContext }) {

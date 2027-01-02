@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { createDocumentSaver, type OpenDocument } from '@tracker/client'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { documentQuery, type OpenDocument, saveDocument } from '../../documents-query.ts'
-import { createDocumentSaver } from './document-saver.ts'
+import { documentQuery, saveDocument } from '../../documents-query.ts'
 
 export function useDocumentSaver(document: OpenDocument) {
   const client = useQueryClient()

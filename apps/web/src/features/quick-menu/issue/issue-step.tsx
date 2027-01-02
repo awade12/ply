@@ -1,5 +1,5 @@
+import type { Issue } from '@tracker/client'
 import { useState } from 'react'
-import type { Issue } from '../../issue/data/issue-queries.ts'
 import { startsEveryWord } from '../list/match-text.tsx'
 import { MenuList } from '../list/menu-list.tsx'
 import type { IssuePlace, IssueStepName, Menu } from '../menu-context.ts'

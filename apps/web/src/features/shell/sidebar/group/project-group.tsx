@@ -1,6 +1,6 @@
+import type { Project } from '@tracker/client'
 import { useState } from 'react'
 import { ProjectMark } from '../../../project/project-tag.tsx'
-import type { Project } from '../../../project/projects-query.ts'
 import { HiddenMenu } from '../arrange/hidden-menu.tsx'
 import { PlaceMenu } from '../arrange/place-menu.tsx'
 import { SortList } from '../arrange/sort-list.tsx'

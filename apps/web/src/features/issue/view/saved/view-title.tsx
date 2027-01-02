@@ -1,8 +1,8 @@
+import type { SavedView } from '@tracker/client'
 import { type RefObject, useRef } from 'react'
 import { Button } from '../../../../shared/ui/button.tsx'
 import { Icon } from '../../../../shared/ui/icon.tsx'
 import { PopoverWindow } from '../../../../shared/window/popover-window.tsx'
-import type { SavedView } from '../../../team/workspace-queries.ts'
 import { NameForm } from './name-form.tsx'
 import { useDeleteView, useUpdateView } from './view-queries.ts'
 

@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
-import { ApiError, api, readJson } from '../../../shared/api/client.ts'
+import { ApiError, readJson } from '@tracker/client'
+import { api } from '../../../shared/api/client.ts'
 
 const loadRoadmap = (name: string) => readJson(api.roadmaps[':name'].$get({ param: { name } }))
 

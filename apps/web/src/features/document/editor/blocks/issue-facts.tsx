@@ -1,7 +1,5 @@
+import { describeHolder, findTeamOf, type Issue, type IssueContext } from '@tracker/client'
 import { Avatar } from '../../../../shared/ui/avatar.tsx'
-import { describeHolder } from '../../../issue/data/describe-holder.ts'
-import { findTeamOf, type IssueContext } from '../../../issue/data/issue-context.ts'
-import type { Issue } from '../../../issue/data/issue-queries.ts'
 import { StatusMark } from '../../../issue/marks/status-mark.tsx'
 
 export function IssueFacts({ issue, context }: { issue: Issue; context: IssueContext }) {

@@ -1,3 +1,4 @@
+import { type IssueContext, listHolders } from '@tracker/client'
 import { type FormEvent, type RefObject, useState } from 'react'
 import { Button } from '../../shared/ui/button.tsx'
 import { ChipMenu } from '../issue/create/chip-menu.tsx'
@@ -9,8 +10,6 @@ import {
   startDraft,
 } from '../issue/create/draft/issue-draft.ts'
 import { FirstMove } from '../issue/create/first-move.tsx'
-import type { IssueContext } from '../issue/data/issue-context.ts'
-import { listHolders } from '../person/describe-person.ts'
 import { TeamAvatar } from '../team/avatar/team-avatar.tsx'
 import { type Template, useDeleteTemplate, useSaveTemplate } from './template-queries.ts'
 

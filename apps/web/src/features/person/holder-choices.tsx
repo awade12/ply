@@ -1,6 +1,5 @@
+import { listHolders, type Person } from '@tracker/client'
 import { Avatar } from '../../shared/ui/avatar.tsx'
-import type { Person } from '../team/workspace-queries.ts'
-import { listHolders } from './describe-person.ts'
 
 export const chooseHolder = (people: Person[], userId: string, teamId: string) => [
   ...listHolders(people, [teamId]).map((person) => ({

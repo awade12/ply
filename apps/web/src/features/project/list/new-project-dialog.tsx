@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import type { Workspace } from '@tracker/client'
 import type { ProjectColor } from '@tracker/contract'
 import { type FormEvent, type RefObject, useRef, useState } from 'react'
 import { ColorPicker } from '../../../shared/color/color-picker.tsx'
 import { Button } from '../../../shared/ui/button.tsx'
 import { DialogWindow } from '../../../shared/window/dialog-window.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { ProjectMark } from '../project-tag.tsx'
 import { createProject, projectsQuery } from '../projects-query.ts'
 

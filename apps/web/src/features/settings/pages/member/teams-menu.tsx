@@ -1,11 +1,12 @@
 // Choosing one team while someone sees all of them leaves only that team. At least one always stays.
+
 import { Menu } from '@base-ui/react/menu'
+import type { Team } from '@tracker/client'
 import { useState } from 'react'
 import { Button } from '../../../../shared/ui/button.tsx'
 import { Icon } from '../../../../shared/ui/icon.tsx'
 import { MenuPopup, menuRow } from '../../../../shared/window/menu-popup.tsx'
 import { TeamAvatar } from '../../../team/avatar/team-avatar.tsx'
-import type { Team } from '../../../team/workspace-queries.ts'
 
 export function nameTeams(teams: Team[], teamIds: string[] | null) {
   if (!teamIds) return 'All teams'

@@ -1,8 +1,8 @@
 // Every Linear team becomes its own team here, unless one with the same code or name already exists.
 // Teams that stay behind keep their choice, in case they're picked again.
+import type { Team } from '@tracker/client'
 import { chooseTeamCode, type LinearIssue, shortenTeamCode } from '@tracker/contract'
 import { useState } from 'react'
-import type { Team } from '../../../team/workspace-queries.ts'
 
 export const newTeam = 'new'
 

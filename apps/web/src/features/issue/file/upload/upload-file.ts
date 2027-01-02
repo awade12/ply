@@ -1,5 +1,5 @@
 // XMLHttpRequest because fetch can't say how much of a file has been sent.
-import { ApiError } from '../../../../shared/api/client.ts'
+import { ApiError } from '@tracker/client'
 
 const tooLarge = 413
 

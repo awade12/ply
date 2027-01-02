@@ -1,8 +1,8 @@
+import type { Label } from '@tracker/client'
 import { type FormEvent, type RefObject, useEffect, useRef, useState } from 'react'
 import { ColorPicker } from '../../../shared/color/color-picker.tsx'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
-import type { Label } from '../../team/workspace-queries.ts'
 import { LabelMark } from './label-mark.tsx'
 import { useDeleteLabel, useUpdateLabel } from './label-queries.ts'
 

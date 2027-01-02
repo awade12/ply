@@ -17,6 +17,7 @@ import { Route as SignedInWorkspaceRouteImport } from './routes/_signed-in/$work
 import { Route as SignedInConnectRouteImport } from './routes/_signed-in/connect'
 import { Route as SignedInCreateTeamRouteImport } from './routes/_signed-in/create-team'
 import { Route as SignedInJoinRouteImport } from './routes/_signed-in/join'
+import { Route as SignedInPhoneRouteImport } from './routes/_signed-in/phone'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsPageRouteImport } from './routes/docs/$page'
 import { Route as RoadmapNameRouteImport } from './routes/roadmap/$name'
@@ -85,6 +86,11 @@ const SignedInCreateTeamRoute = SignedInCreateTeamRouteImport.update({
 const SignedInJoinRoute = SignedInJoinRouteImport.update({
   id: '/join',
   path: '/join',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInPhoneRoute = SignedInPhoneRouteImport.update({
+  id: '/phone',
+  path: '/phone',
   getParentRoute: () => SignedInRoute,
 } as any)
 const DocsIndexRoute = DocsIndexRouteImport.update({
@@ -272,6 +278,7 @@ export interface FileRoutesByFullPath {
   '/connect': typeof SignedInConnectRoute
   '/create-team': typeof SignedInCreateTeamRoute
   '/join': typeof SignedInJoinRoute
+  '/phone': typeof SignedInPhoneRoute
   '/docs/$page': typeof DocsPageRoute
   '/roadmap/$name': typeof RoadmapNameRoute
   '/docs/': typeof DocsIndexRoute
@@ -311,6 +318,7 @@ export interface FileRoutesByTo {
   '/connect': typeof SignedInConnectRoute
   '/create-team': typeof SignedInCreateTeamRoute
   '/join': typeof SignedInJoinRoute
+  '/phone': typeof SignedInPhoneRoute
   '/docs/$page': typeof DocsPageRoute
   '/roadmap/$name': typeof RoadmapNameRoute
   '/docs': typeof DocsIndexRoute
@@ -350,6 +358,7 @@ export interface FileRoutesById {
   '/_signed-in/connect': typeof SignedInConnectRoute
   '/_signed-in/create-team': typeof SignedInCreateTeamRoute
   '/_signed-in/join': typeof SignedInJoinRoute
+  '/_signed-in/phone': typeof SignedInPhoneRoute
   '/docs/$page': typeof DocsPageRoute
   '/roadmap/$name': typeof RoadmapNameRoute
   '/docs/': typeof DocsIndexRoute
@@ -391,6 +400,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/create-team'
     | '/join'
+    | '/phone'
     | '/docs/$page'
     | '/roadmap/$name'
     | '/docs/'
@@ -430,6 +440,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/create-team'
     | '/join'
+    | '/phone'
     | '/docs/$page'
     | '/roadmap/$name'
     | '/docs'
@@ -468,6 +479,7 @@ export interface FileRouteTypes {
     | '/_signed-in/connect'
     | '/_signed-in/create-team'
     | '/_signed-in/join'
+    | '/_signed-in/phone'
     | '/docs/$page'
     | '/roadmap/$name'
     | '/docs/'
@@ -567,6 +579,13 @@ declare module '@tanstack/react-router' {
       path: '/join'
       fullPath: '/join'
       preLoaderRoute: typeof SignedInJoinRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/phone': {
+      id: '/_signed-in/phone'
+      path: '/phone'
+      fullPath: '/phone'
+      preLoaderRoute: typeof SignedInPhoneRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/docs/': {
@@ -886,6 +905,7 @@ interface SignedInRouteChildren {
   SignedInConnectRoute: typeof SignedInConnectRoute
   SignedInCreateTeamRoute: typeof SignedInCreateTeamRoute
   SignedInJoinRoute: typeof SignedInJoinRoute
+  SignedInPhoneRoute: typeof SignedInPhoneRoute
 }
 
 const SignedInRouteChildren: SignedInRouteChildren = {
@@ -893,6 +913,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInConnectRoute: SignedInConnectRoute,
   SignedInCreateTeamRoute: SignedInCreateTeamRoute,
   SignedInJoinRoute: SignedInJoinRoute,
+  SignedInPhoneRoute: SignedInPhoneRoute,
 }
 
 const SignedInRouteWithChildren = SignedInRoute._addFileChildren(

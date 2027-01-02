@@ -1,5 +1,5 @@
+import type { Cycle } from '@tracker/client'
 import { Icon } from '../../shared/ui/icon.tsx'
-import type { Cycle } from './cycles-query.ts'
 
 export const chooseCycle = ({ id, number }: Cycle) => [
   {

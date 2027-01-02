@@ -1,6 +1,7 @@
+import { priorityLabels, statusLabels } from '@tracker/client'
 import { issuePriorities, issueStatuses } from '@tracker/contract'
-import { PriorityMark, priorityLabels } from './priority-mark.tsx'
-import { StatusMark, statusLabels } from './status-mark.tsx'
+import { PriorityMark } from './priority-mark.tsx'
+import { StatusMark } from './status-mark.tsx'
 
 export const statusChoices = issueStatuses.map((value) => ({
   value,

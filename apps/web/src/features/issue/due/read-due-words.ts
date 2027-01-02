@@ -1,5 +1,5 @@
 // Turns words like "next Friday", "in 3 days" or "Jan 8" into a day. Weeks start on Monday.
-import { addDays, describeToday, readDay, writeDay } from '../../../shared/date/days.ts'
+import { addDays, describeToday, readDay, writeDay } from '@tracker/client'
 
 const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 const months = [

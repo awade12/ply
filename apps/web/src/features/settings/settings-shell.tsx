@@ -1,6 +1,6 @@
+import type { Workspace } from '@tracker/client'
 import type { ReactNode } from 'react'
 import { AppShell } from '../shell/app-shell.tsx'
-import type { Workspace } from '../team/workspace-queries.ts'
 import { SettingsSideMenu, SettingsTabs } from './settings-menu.tsx'
 
 type SettingsShellProps = { workspace: Workspace; children: ReactNode }

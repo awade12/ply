@@ -1,11 +1,9 @@
 import { Link } from '@tanstack/react-router'
+import { describeHolder, type IssueContext, type Move } from '@tracker/client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { Button } from '../../../shared/ui/button.tsx'
-import { describeHolder } from '../../issue/data/describe-holder.ts'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
 import { useChangeIssue } from '../../issue/data/use-change-issue.ts'
-import type { Move } from '../moves-query.ts'
 
 export function WaitingList({ moves, context }: { moves: Move[]; context: IssueContext }) {
   return (

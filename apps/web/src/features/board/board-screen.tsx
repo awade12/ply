@@ -1,8 +1,9 @@
 // The drawing part is big, so it only loads when someone opens a board.
+
 import { useSuspenseQuery } from '@tanstack/react-query'
+import type { IssueContext } from '@tracker/client'
 import { lazy, Suspense } from 'react'
 import { documentQuery } from '../document/documents-query.ts'
-import type { IssueContext } from '../issue/data/issue-context.ts'
 
 const BoardSpace = lazy(() => import('./space/board-space.tsx'))
 

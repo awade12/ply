@@ -1,9 +1,8 @@
+import { describeMoment, type IssueContext } from '@tracker/client'
 import { keepDeletedDays } from '@tracker/contract'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
-import { describeMoment } from '../../shared/date/days.ts'
 import { Button } from '../../shared/ui/button.tsx'
-import type { IssueContext } from '../issue/data/issue-context.ts'
 
 const dayMilliseconds = 86_400_000
 

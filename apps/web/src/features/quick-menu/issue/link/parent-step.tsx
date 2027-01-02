@@ -1,6 +1,6 @@
+import { findTeamOf } from '@tracker/client'
 import { useState } from 'react'
 import { Icon } from '../../../../shared/ui/icon.tsx'
-import { findTeamOf } from '../../../issue/data/issue-context.ts'
 import { useChangeIssue } from '../../../issue/data/use-change-issue.ts'
 import { StatusMark } from '../../../issue/marks/status-mark.tsx'
 import { useIssueChoices } from '../../../issue/pick/use-issue-choices.ts'

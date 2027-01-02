@@ -12,3 +12,6 @@ dist
 AGENTS.md
 CLAUDE.md
 .claude
+apps/mobile/ios
+apps/mobile/.expo
+expo-env.d.ts

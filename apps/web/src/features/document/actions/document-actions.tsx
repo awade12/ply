@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import type { DocumentSummary, Workspace } from '@tracker/client'
 import type { ArrangeDocumentInput } from '@tracker/contract'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
-import { arrangeDocument, type DocumentSummary, deleteDocument } from '../documents-query.ts'
+import { arrangeDocument, deleteDocument } from '../documents-query.ts'
 import { MoveDocument, tightOnPhones } from './move-document.tsx'
 
 type DocumentActionsProps = {

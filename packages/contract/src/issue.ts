@@ -46,6 +46,8 @@ export const createIssueInput = z.object({
   nextStep,
 })
 
+export const sendIssueInput = createIssueInput.extend({ id: z.uuid().optional() })
+
 export const passIssueInput = z.object({ holderId, nextStep })
 
 export const updateIssueInput = z
@@ -89,6 +91,8 @@ export const commentInput = z.object({
   text: z.string().trim().min(1).max(10_000, 'This comment is too long'),
 })
 
+export const sendCommentInput = commentInput.extend({ key: z.uuid().optional() })
+
 export const reactions = [
   { name: 'thumbs-up', emoji: '👍', label: 'Thumbs up' },
   { name: 'heart', emoji: '❤️', label: 'Heart' },
@@ -103,6 +107,8 @@ export type ReactionName = (typeof reactions)[number]['name']
 export const reactionInput = z.object({ name: z.enum(reactions.map(({ name }) => name)) })
 
 export type CreateIssueInput = z.input<typeof createIssueInput>
+export type SendIssueInput = z.input<typeof sendIssueInput>
+export type SendCommentInput = z.infer<typeof sendCommentInput>
 export type PassIssueInput = z.infer<typeof passIssueInput>
 export type UpdateIssueInput = z.infer<typeof updateIssueInput>
 export type ChangeIssuesInput = z.infer<typeof changeIssuesInput>

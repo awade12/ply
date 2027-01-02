@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
+import { readJson } from '@tracker/client'
 import { authClient } from '../../../../shared/api/auth-client.ts'
-import { api, readJson } from '../../../../shared/api/client.ts'
+import { api } from '../../../../shared/api/client.ts'
 
 export const devicesQuery = queryOptions({
   queryKey: ['devices'],

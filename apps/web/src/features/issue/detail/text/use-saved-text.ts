@@ -1,7 +1,7 @@
 // Saves while someone writes, and never replaces words that aren't saved yet.
+import type { Issue } from '@tracker/client'
 import { type RefObject, useEffect, useEffectEvent, useRef } from 'react'
 import type { MarkdownHandle } from '../../../../shared/writing/markdown/markdown-editor.tsx'
-import type { Issue } from '../../data/issue-queries.ts'
 import { useChangeIssue } from '../../data/use-change-issue.ts'
 
 const pauseMilliseconds = 2000

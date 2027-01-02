@@ -1,11 +1,12 @@
 // Makes an issue out of every picked note. What was made before something failed is kept.
+
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { Team } from '@tracker/client'
 import { useEffect, useState } from 'react'
 import { deleteIssue, reloadAfterDeleting } from '../../deleted/deleted-queries.ts'
 import { createIssue, issuesQuery } from '../../issue/data/issue-queries.ts'
-import type { Team } from '../../team/workspace-queries.ts'
 import { listPickedNotes, turnIntoCards, turnIntoNotes } from './cards.ts'
 
 const shownMilliseconds = 8000

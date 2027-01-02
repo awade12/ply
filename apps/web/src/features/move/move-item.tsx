@@ -1,32 +1,30 @@
 import { useNavigate } from '@tanstack/react-router'
+import {
+  chooseAction,
+  countDays,
+  describeDays,
+  describePasser,
+  type IssueContext,
+  listHolders,
+  type Move,
+} from '@tracker/client'
 import { stripMarkdown } from '@tracker/contract'
 import { motion } from 'motion/react'
 import type { Ref } from 'react'
 import { Avatar } from '../../shared/ui/avatar.tsx'
 import { Button } from '../../shared/ui/button.tsx'
-import { countDays, describeDays } from '../issue/data/describe-holder.ts'
-import type { IssueContext } from '../issue/data/issue-context.ts'
-import type { Issue } from '../issue/data/issue-queries.ts'
 import { useChangeIssue } from '../issue/data/use-change-issue.ts'
 import { DueText } from '../issue/due/due-text.tsx'
 import { PriorityMark } from '../issue/marks/priority-mark.tsx'
 import { PassPopover } from '../issue/pass/pass-popover.tsx'
-import { listHolders, shortenName } from '../person/describe-person.ts'
-import type { Move } from './moves-query.ts'
 
 type MoveItemProps = { ref?: Ref<HTMLLIElement>; move: Move; context: IssueContext }
-
-function chooseAction({ status }: Issue) {
-  if (status === 'todo' || status === 'backlog') return 'Start'
-  return status === 'in-review' ? 'Review' : 'Continue'
-}
 
 export function MoveItem({ ref, move: { issue, teamCode }, context }: MoveItemProps) {
   const { workspace, userId } = context
   const navigate = useNavigate()
   const change = useChangeIssue()
   const passer = workspace.people.find(({ id }) => id === issue.passerId)
-  const isOwnPick = !passer || passer.id === userId
   const action = chooseAction(issue)
 
   async function act() {
@@ -51,9 +49,7 @@ export function MoveItem({ ref, move: { issue, teamCode }, context }: MoveItemPr
       <Avatar person={passer ?? workspace.people.find(({ id }) => id === userId)} size="large" />
       <div className="min-w-0 flex-1">
         <p className="flex justify-between gap-4 text-ink-soft">
-          <span className="min-w-0 truncate">
-            {isOwnPick ? 'You picked this up' : `${shortenName(passer)} passed this to you`}
-          </span>
+          <span className="min-w-0 truncate">{describePasser(passer, userId)}</span>
           <span className="shrink-0">
             {issue.heldSince && describeDays(countDays(issue.heldSince))}
           </span>

@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import { api, readJson } from '../../../shared/api/client.ts'
+import { readJson } from '@tracker/client'
+import { api } from '../../../shared/api/client.ts'
 
 export const signInOptionsQuery = queryOptions({
   queryKey: ['sign-in-options'],

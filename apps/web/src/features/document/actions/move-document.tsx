@@ -1,7 +1,7 @@
+import type { Workspace } from '@tracker/client'
 import { Button } from '../../../shared/ui/button.tsx'
 import { ChoiceMenu } from '../../../shared/ui/choice-menu.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { useMoveDocument } from './use-move-document.tsx'
 
 export const tightOnPhones = '@max-xl:px-1.5'

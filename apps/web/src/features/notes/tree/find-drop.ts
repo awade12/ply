@@ -1,5 +1,5 @@
 // The middle of a row puts a page inside it. Near its edges the page lands between rows, where the line shows.
-import type { PagePlace } from '../data/page-tree.ts'
+import type { PagePlace } from '@tracker/client'
 
 export type RowBox = {
   id: string

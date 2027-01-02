@@ -1,6 +1,6 @@
+import type { Issue } from '@tracker/client'
 import type { ReactNode } from 'react'
 import { Icon } from '../../../shared/ui/icon.tsx'
-import type { Issue } from '../data/issue-queries.ts'
 import { useSelection } from './selection-context.tsx'
 
 const shownOnPoint =

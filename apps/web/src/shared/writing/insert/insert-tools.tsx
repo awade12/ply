@@ -1,10 +1,9 @@
 import type { Editor, Range } from '@tiptap/core'
+import { type SlashAction, shortenAddress } from '@tracker/client'
 import { imageTypes } from '@tracker/contract'
 import { type Ref, useImperativeHandle, useRef, useState } from 'react'
-import type { SlashAction } from '../menu/slash-choices.ts'
 import { LinkCard } from '../selection/link-card.tsx'
 import { LinkForm } from '../selection/link-form.tsx'
-import { shortenAddress } from '../selection/read-address.ts'
 import { SelectionMenu } from '../selection/selection-menu.tsx'
 import { AnchoredPopup } from './anchored-popup.tsx'
 

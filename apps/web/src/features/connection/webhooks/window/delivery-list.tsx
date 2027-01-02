@@ -1,4 +1,4 @@
-import { describeExactMoment } from '../../../../shared/date/days.ts'
+import { describeExactMoment } from '@tracker/client'
 import type { Delivery } from '../webhook-queries.ts'
 
 function describeDelivery({ deliveredAt, nextAttemptAt, problem }: Delivery) {

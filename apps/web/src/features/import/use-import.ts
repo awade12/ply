@@ -1,6 +1,8 @@
 // Issues go up in parts. If one part fails, trying again skips whatever already arrived,
 // and uses the teams that were already created.
+
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { readJson } from '@tracker/client'
 import {
   maxImportedAtOnce,
   maxWaitsAtOnce,
@@ -8,7 +10,7 @@ import {
   splitIssueKey,
 } from '@tracker/contract'
 import { useRef, useState } from 'react'
-import { api, readJson } from '../../shared/api/client.ts'
+import { api } from '../../shared/api/client.ts'
 import { createTeam } from '../team/create-workspace.ts'
 
 type ImportPlan = ReturnType<typeof planImport>

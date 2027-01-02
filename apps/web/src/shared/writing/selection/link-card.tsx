@@ -1,8 +1,8 @@
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { BubbleMenu } from '@tiptap/react/menus'
+import { shortenAddress } from '@tracker/client'
 import { Button } from '../../ui/button.tsx'
-import { shortenAddress } from './read-address.ts'
 
 export function LinkCard({ editor, onEdit }: { editor: Editor; onEdit: () => void }) {
   const address = useEditorState({

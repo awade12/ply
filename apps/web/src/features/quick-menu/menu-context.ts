@@ -1,6 +1,6 @@
+import type { IssueContext } from '@tracker/client'
 import { createContext, useContext } from 'react'
 import type { IssueStart } from '../issue/create/new-issue-form.tsx'
-import type { IssueContext } from '../issue/data/issue-context.ts'
 
 export type IssuePlace = { teamId: string; number: string }
 

@@ -1,49 +1,7 @@
-import type { SortChoice } from '@tracker/contract'
-import { Icon, type IconName } from '../../../shared/ui/icon.tsx'
+import type { AnswerChoice, SortAnswer } from '@tracker/client'
+import { Icon } from '../../../shared/ui/icon.tsx'
 
-type Answer = SortChoice['answer']
-type Choice = { answer: Answer; icon: IconName; label: string; short: string; note: string }
-
-const nameReady = (hasCycle: boolean, isBacklog: boolean) => {
-  if (hasCycle) return { label: 'Put in this cycle', short: 'Cycle' }
-  return isBacklog
-    ? { label: 'Ready to start', short: 'Ready' }
-    : { label: 'Leave it open', short: 'Open' }
-}
-
-export function listChoices(hasCycle: boolean, isBacklog: boolean): Choice[] {
-  return [
-    {
-      answer: 'give',
-      icon: 'arrow',
-      label: 'Give to someone',
-      short: 'Give',
-      note: 'It becomes their move',
-    },
-    {
-      answer: 'ready',
-      icon: 'cycle',
-      ...nameReady(hasCycle, isBacklog),
-      note: 'Anyone can pick it up',
-    },
-    {
-      answer: 'backlog',
-      icon: 'archive',
-      label: isBacklog ? 'Keep in backlog' : 'Move to backlog',
-      short: 'Backlog',
-      note: 'Not now, but worth keeping',
-    },
-    {
-      answer: 'close',
-      icon: 'close',
-      label: 'Close it',
-      short: 'Close',
-      note: "It doesn't matter anymore",
-    },
-  ]
-}
-
-type AnswerChoicesProps = { choices: Choice[]; onChoose: (answer: Answer) => void }
+type AnswerChoicesProps = { choices: AnswerChoice[]; onChoose: (answer: SortAnswer) => void }
 
 export function AnswerChoices({ choices, onChoose }: AnswerChoicesProps) {
   return (

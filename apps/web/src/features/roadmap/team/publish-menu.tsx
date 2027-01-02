@@ -1,10 +1,10 @@
+import type { Team, Workspace } from '@tracker/client'
 import { useRef } from 'react'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { PopoverWindow } from '../../../shared/window/popover-window.tsx'
 import { PageSwitch } from '../../settings/pages/team/page-switch.tsx'
 import { useChangeTeam } from '../../settings/settings-queries.ts'
-import type { Team, Workspace } from '../../team/workspace-queries.ts'
 import { ShareLink } from './share-link.tsx'
 
 export function PublishMenu({ team, workspace }: { team: Team; workspace: Workspace }) {

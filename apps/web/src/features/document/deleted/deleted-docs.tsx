@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import type { IssueContext } from '@tracker/client'
 import { keepDeletedDays } from '@tracker/contract'
 import { AnimatePresence } from 'motion/react'
 import { DeletedRow } from '../../deleted/deleted-row.tsx'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
 import { PageMark } from '../../notes/look/page-mark.tsx'
 import { type DeletedDocument, restoreDocument } from '../documents-query.ts'
 

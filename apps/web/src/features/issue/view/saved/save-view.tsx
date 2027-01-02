@@ -1,6 +1,6 @@
+import type { SavedView, Team } from '@tracker/client'
 import { useRef } from 'react'
 import { PopoverWindow } from '../../../../shared/window/popover-window.tsx'
-import type { SavedView, Team } from '../../../team/workspace-queries.ts'
 import { filterLook } from '../filter/active-filters.tsx'
 import type { FilterProps } from '../filter/filter-menu.tsx'
 import { useFilters } from '../filter/use-filters.tsx'

@@ -1,8 +1,8 @@
+import type { Issue } from '@tracker/client'
 import { type FormEvent, type RefObject, useRef, useState } from 'react'
 import { Button } from '../../shared/ui/button.tsx'
 import { Icon } from '../../shared/ui/icon.tsx'
 import { PopoverWindow } from '../../shared/window/popover-window.tsx'
-import type { Issue } from '../issue/data/issue-queries.ts'
 import { useSaveAsTemplate } from './template-queries.ts'
 
 export function SaveTemplate({ issue }: { issue: Issue }) {

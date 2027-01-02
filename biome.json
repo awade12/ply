@@ -1,6 +1,16 @@
 {
   "files": {
-    "includes": ["**", "!**/dist", "!**/migrations", "!**/*.gen.ts", "!**/.data", "!**/.turbo"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/migrations",
+      "!**/*.gen.ts",
+      "!**/.data",
+      "!**/.turbo",
+      "!apps/mobile/ios",
+      "!apps/mobile/.expo",
+      "!apps/mobile/expo-env.d.ts"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

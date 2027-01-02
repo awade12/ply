@@ -1,0 +1,99 @@
+{
+  "expo": {
+    "name": "Ply",
+    "slug": "ply",
+    "scheme": "ply",
+    "version": "1.4.0",
+    "platforms": ["ios"],
+    "orientation": "portrait",
+    "icon": "./pictures/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b0c0d",
+    "ios": {
+      "bundleIdentifier": "com.wadeholdings.ply",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-font",
+        {
+          "ios": {
+            "fonts": [
+              "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
+              "./node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
+              "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+              "./node_modules/@expo-google-fonts/inter-tight/600SemiBold/InterTight_600SemiBold.ttf"
+            ]
+          }
+        }
+      ],
+      "expo-splash-screen",
+      "expo-image",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ply adds the pictures you choose to your issues.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "MoveWidget",
+              "displayName": "Your move",
+              "description": "How many things are waiting for you.",
+              "ios": {
+                "supportedFamilies": [
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/features/widget/move-widget.tsx"
+              }
+            }
+          ]
+        }
+      ],
+      "expo-background-task",
+      [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": true,
+            "activationRule": {
+              "supportsText": true,
+              "supportsWebUrlWithMaxCount": 1,
+              "supportsImageWithMaxCount": 6
+            }
+          }
+        }
+      ],
+      "expo-notifications",
+      "./plugins/finish-share-button.cjs"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "7fd8d8b5-c565-463f-a445-0cc94d877967"
+      }
+    }
+  }
+}

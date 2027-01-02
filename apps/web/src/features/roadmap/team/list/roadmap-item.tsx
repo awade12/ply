@@ -1,14 +1,11 @@
 import { Link } from '@tanstack/react-router'
+import { findTeamOf, type Issue, type IssueContext, isWaiting, shortenName } from '@tracker/client'
 import type { RoadmapStage } from '@tracker/contract'
 import { motion } from 'motion/react'
 import { gentle } from '../../../../shared/motion/transitions.ts'
 import { Avatar } from '../../../../shared/ui/avatar.tsx'
-import { findTeamOf, type IssueContext } from '../../../issue/data/issue-context.ts'
-import type { Issue } from '../../../issue/data/issue-queries.ts'
 import { StatusMark } from '../../../issue/marks/status-mark.tsx'
 import { describeCounts } from '../../../issue/sub-issue/sub-issue-counts.tsx'
-import { isWaiting } from '../../../issue/wait/use-waits.ts'
-import { shortenName } from '../../../person/describe-person.ts'
 import { HideButton } from './hide-button.tsx'
 
 type RoadmapItemProps = {

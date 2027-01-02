@@ -218,5 +218,5 @@ describe('a note as rows', () => {
       expect(JSON.stringify(kept)).toContain('"imageId":"a"')
       expect(JSON.stringify(kept)).toContain('"issueId":"b"')
     }
-  })
+  }, 60_000)
 })

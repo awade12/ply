@@ -1,7 +1,8 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
+import { readJson } from '@tracker/client'
 import type { CreateWebhookInput, UpdateWebhookInput } from '@tracker/contract'
 import type { InferResponseType } from 'hono/client'
-import { api, readJson } from '../../../shared/api/client.ts'
+import { api } from '../../../shared/api/client.ts'
 
 const list = api.workspaces[':organizationId'].webhooks
 const one = api.webhooks[':webhookId']

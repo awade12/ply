@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { describeExactMoment } from '../../shared/date/days.ts'
+import { describeExactMoment } from '@tracker/client'
 import { findChanges, openedVersionQuery } from './version-query.ts'
 
 export function VersionLine() {

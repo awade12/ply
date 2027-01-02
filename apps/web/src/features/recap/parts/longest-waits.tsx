@@ -1,10 +1,8 @@
 import { Link } from '@tanstack/react-router'
+import { countDays, describeDays, type IssueContext, type Team } from '@tracker/client'
 import { motion, useReducedMotion } from 'motion/react'
 import { gentle } from '../../../shared/motion/transitions.ts'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
-import { countDays, describeDays } from '../../issue/data/describe-holder.ts'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
-import type { Team } from '../../team/workspace-queries.ts'
 import type { Recap } from '../data/recap-query.ts'
 
 type LongestWaitsProps = { waits: Recap['waits']; team: Team; context: IssueContext }

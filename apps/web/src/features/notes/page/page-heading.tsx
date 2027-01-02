@@ -1,4 +1,4 @@
-import type { Page } from '../data/page-tree.ts'
+import type { Page } from '@tracker/client'
 import type { Pages } from '../data/use-pages.ts'
 import { LookPicker } from '../look/look-picker.tsx'
 

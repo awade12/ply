@@ -1,7 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { formatDay } from '../../../../shared/date/days.ts'
-import { findTeamOf, type IssueContext } from '../../../issue/data/issue-context.ts'
-import type { Issue } from '../../../issue/data/issue-queries.ts'
+import { findTeamOf, formatDay, type Issue, type IssueContext } from '@tracker/client'
 import { StatusMark } from '../../../issue/marks/status-mark.tsx'
 import { HideButton } from './hide-button.tsx'
 

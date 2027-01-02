@@ -1,4 +1,5 @@
 import { Menu } from '@base-ui/react/menu'
+import { modelChoices } from '@tracker/client'
 import { type ChatModel, chatModels } from '@tracker/contract'
 import type { RefObject } from 'react'
 import { Button } from '../../../shared/ui/button.tsx'
@@ -10,13 +11,6 @@ type ModelMenuProps = {
   onChoose: (model: ChatModel) => void
   nextField: RefObject<HTMLElement | null>
 }
-
-const choices: { model: ChatModel; hint: string }[] = [
-  { model: 'claude-fable-5-2', hint: 'For the hardest work. Costs the most' },
-  { model: 'claude-opus-5-6', hint: 'For bigger jobs that need care' },
-  { model: 'claude-sonnet-5-6', hint: 'Good for most things. Half the price of Opus' },
-  { model: 'claude-haiku-5-5', hint: 'For quick questions. Costs the least' },
-]
 
 export function ModelMenu({ selected, onChoose, nextField }: ModelMenuProps) {
   return (
@@ -35,7 +29,7 @@ export function ModelMenu({ selected, onChoose, nextField }: ModelMenuProps) {
       />
       <MenuPopup align="end" nextField={nextField}>
         <Menu.RadioGroup value={selected} onValueChange={onChoose}>
-          {choices.map(({ model, hint }) => (
+          {modelChoices.map(({ model, hint }) => (
             <Menu.RadioItem
               key={model}
               value={model}

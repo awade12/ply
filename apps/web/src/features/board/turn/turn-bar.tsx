@@ -1,5 +1,4 @@
-import { shortenName } from '../../person/describe-person.ts'
-import type { Person } from '../../team/workspace-queries.ts'
+import { type Person, shortenName } from '@tracker/client'
 import type { useTurn } from './use-turn.ts'
 
 type TurnBarProps = { turn: ReturnType<typeof useTurn>; people: Person[]; userId: string }

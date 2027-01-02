@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useMatch } from '@tanstack/react-router'
+import type { Team, Workspace } from '@tracker/client'
 import { Icon } from '../../../../shared/ui/icon.tsx'
 import { unsortedCountsQuery } from '../../../sort/data/sort-queries.ts'
-import type { Team, Workspace } from '../../../team/workspace-queries.ts'
 import { SidebarLink } from '../sidebar-item.tsx'
 
 type TeamLinksProps = { team: Team; workspace: Workspace; onLeave: () => void }

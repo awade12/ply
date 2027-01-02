@@ -1,20 +1,14 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import type { DocumentSummary, IssueContext, Project } from '@tracker/client'
 import { Suspense, useCallback, useState } from 'react'
 import { Button } from '../../shared/ui/button.tsx'
 import { Icon } from '../../shared/ui/icon.tsx'
-import type { IssueContext } from '../issue/data/issue-context.ts'
 import { ProjectShell } from '../project/page/project-shell.tsx'
-import type { Project } from '../project/projects-query.ts'
 import { DocumentActions } from './actions/document-actions.tsx'
 import { DeletedDocs } from './deleted/deleted-docs.tsx'
 import { UndoDocument } from './deleted/undo-document.tsx'
-import {
-  createDocument,
-  type DocumentSummary,
-  deletedDocumentsQuery,
-  documentsQuery,
-} from './documents-query.ts'
+import { createDocument, deletedDocumentsQuery, documentsQuery } from './documents-query.ts'
 import { DocumentEditor } from './editor/document-editor.tsx'
 import { EmptyDocs } from './empty-docs.tsx'
 import { HistoryScreen } from './history/history-screen.tsx'

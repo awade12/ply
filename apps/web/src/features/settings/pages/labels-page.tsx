@@ -1,3 +1,4 @@
+import type { Label, Workspace } from '@tracker/client'
 import { projectColors } from '@tracker/contract'
 import { type FormEvent, useRef, useState } from 'react'
 import { Button } from '../../../shared/ui/button.tsx'
@@ -6,7 +7,6 @@ import { PopoverWindow } from '../../../shared/window/popover-window.tsx'
 import { LabelEditor } from '../../issue/label/label-editor.tsx'
 import { LabelMark } from '../../issue/label/label-mark.tsx'
 import { useCreateLabel } from '../../issue/label/label-queries.ts'
-import type { Label, Workspace } from '../../team/workspace-queries.ts'
 import { SettingsPage } from '../settings-page.tsx'
 
 export function LabelsPage({ workspace }: { workspace: Workspace }) {

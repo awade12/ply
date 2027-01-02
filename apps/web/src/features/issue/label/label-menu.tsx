@@ -1,6 +1,6 @@
+import type { Workspace } from '@tracker/client'
 import { type ReactElement, type RefObject, useRef } from 'react'
 import { PopoverWindow } from '../../../shared/window/popover-window.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { LabelPicker } from './label-picker.tsx'
 
 type LabelMenuProps = {

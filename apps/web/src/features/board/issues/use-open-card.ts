@@ -2,7 +2,7 @@ import { viewportCoordsToSceneCoords } from '@excalidraw/excalidraw'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
+import type { IssueContext } from '@tracker/client'
 import { issuesQuery } from '../../issue/data/issue-queries.ts'
 import { type Card, listCards } from './cards.ts'
 

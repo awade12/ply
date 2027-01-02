@@ -1,5 +1,6 @@
+import { readJson } from '@tracker/client'
 import type { ReactionName } from '@tracker/contract'
-import { api, readJson } from '../../../shared/api/client.ts'
+import { api } from '../../../shared/api/client.ts'
 
 const findComment = (commentId: number) => ({ param: { commentId: String(commentId) } })
 

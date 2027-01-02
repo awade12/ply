@@ -1,7 +1,6 @@
+import { countDaysUntil, type Issue } from '@tracker/client'
 import { type ViewFilters, viewFilters } from '@tracker/contract'
 import { z } from 'zod'
-import { countDaysUntil } from '../../../shared/date/days.ts'
-import type { Issue } from '../data/issue-queries.ts'
 
 const { shape } = viewFilters
 

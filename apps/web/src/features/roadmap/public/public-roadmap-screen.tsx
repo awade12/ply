@@ -1,9 +1,10 @@
 // The page strangers read. It only knows what the server chose to share.
+
 import { Link } from '@tanstack/react-router'
+import { formatDay } from '@tracker/client'
 import { motion } from 'motion/react'
 import { useEffect } from 'react'
 import { PlyMark } from '../../../shared/brand/ply-mark.tsx'
-import { formatDay } from '../../../shared/date/days.ts'
 import { cascade, rise } from '../../../shared/motion/transitions.ts'
 import { StatusMark } from '../../issue/marks/status-mark.tsx'
 import { TeamArt } from '../../team/avatar/team-art.tsx'

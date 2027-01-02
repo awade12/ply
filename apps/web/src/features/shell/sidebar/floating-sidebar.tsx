@@ -1,6 +1,6 @@
+import type { Workspace } from '@tracker/client'
 import { motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { SidebarBackdrop } from './space/sidebar-backdrop.tsx'
 import { SidebarSpace } from './space/sidebar-space.tsx'
 import type { Space } from './space/use-space.ts'

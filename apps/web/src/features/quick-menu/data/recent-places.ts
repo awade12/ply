@@ -1,8 +1,9 @@
 // Only ids are kept in the browser. Names are loaded again, so they are never out of date.
+
 import { useParams, useSearch } from '@tanstack/react-router'
+import type { IssueContext } from '@tracker/client'
 import { useEffect } from 'react'
 import { z } from 'zod'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
 
 const maxKept = 6
 

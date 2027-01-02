@@ -1,6 +1,6 @@
 import { mergeAttributes, Node } from '@tiptap/core'
 import { NodeViewWrapper, type ReactNodeViewProps, ReactNodeViewRenderer } from '@tiptap/react'
-import { readImageLine, writeImageLine } from '@tracker/contract'
+import { imageMarkdown } from '@tracker/client/markdown'
 
 const keepAttribute = (name: string, dataName: string) => ({
   default: null,
@@ -32,17 +32,7 @@ export const ImageBlock = Node.create({
     ]
   },
   addNodeView: () => ReactNodeViewRenderer(ImageBlockView),
-  markdownTokenizer: {
-    name: 'imageBlock',
-    level: 'block',
-    start: (source) => source.search(/^!\[/m),
-    tokenize: (source) => {
-      const found = readImageLine(source)
-      return found && { type: 'imageBlock', ...found }
-    },
-  },
-  parseMarkdown: ({ attrs }) => ({ type: 'imageBlock', attrs }),
-  renderMarkdown: ({ attrs }) => writeImageLine(attrs),
+  ...imageMarkdown,
 })
 
 function ImageBlockView({ node, editor, selected, updateAttributes }: ReactNodeViewProps) {

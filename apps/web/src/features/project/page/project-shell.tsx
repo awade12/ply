@@ -1,10 +1,9 @@
 import { Link } from '@tanstack/react-router'
+import type { Project, Workspace } from '@tracker/client'
 import type { ReactNode } from 'react'
 import { TabLink } from '../../../shared/navigation/tab-link.tsx'
 import { AppShell } from '../../shell/app-shell.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { ProjectMark } from '../project-tag.tsx'
-import type { Project } from '../projects-query.ts'
 
 type ProjectShellProps = {
   workspace: Workspace

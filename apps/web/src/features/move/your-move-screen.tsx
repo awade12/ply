@@ -1,27 +1,14 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { describeCount, describeRest, type Workspace } from '@tracker/client'
 import { AnimatePresence, motion } from 'motion/react'
 import { rise } from '../../shared/motion/transitions.ts'
 import { MovePrompt } from '../notification/move-prompt.tsx'
 import { AppShell } from '../shell/app-shell.tsx'
-import type { Workspace } from '../team/workspace-queries.ts'
 import { MentionList } from './list/mention-list.tsx'
 import { NotYetList } from './list/not-yet-list.tsx'
 import { WaitingList } from './list/waiting-list.tsx'
 import { MoveItem } from './move-item.tsx'
 import { movesQuery } from './moves-query.ts'
-
-const words = ['Nothing', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine']
-
-function describeCount(count: number) {
-  const amount = words[count] ?? String(count)
-  if (count === 0) return `${amount} needs you`
-  return count === 1 ? `${amount} thing needs you` : `${amount} things need you`
-}
-
-function describeRest(count: number) {
-  if (count === 0) return "You're not holding anyone up."
-  return `Clear ${count === 1 ? 'it' : 'these'} and you're not holding anyone up.`
-}
 
 type YourMoveScreenProps = { workspace: Workspace; userId: string }
 

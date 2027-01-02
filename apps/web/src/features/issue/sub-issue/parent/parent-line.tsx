@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { Team, Workspace } from '../../../team/workspace-queries.ts'
-import type { Issue } from '../../data/issue-queries.ts'
+import type { Issue, Team, Workspace } from '@tracker/client'
 import { StatusMark } from '../../marks/status-mark.tsx'
 import { describeCounts } from '../sub-issue-counts.tsx'
 

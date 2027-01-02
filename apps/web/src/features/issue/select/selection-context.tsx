@@ -1,4 +1,5 @@
 // Only issues on screen can stay selected, so nothing hidden by a filter is ever changed.
+import type { Issue } from '@tracker/client'
 import { issueStatuses } from '@tracker/contract'
 import {
   createContext,
@@ -10,7 +11,6 @@ import {
   useState,
 } from 'react'
 import { isFreeKey } from '../../../shared/keyboard/is-free-key.ts'
-import type { Issue } from '../data/issue-queries.ts'
 
 type Selection = {
   selected: Issue[]

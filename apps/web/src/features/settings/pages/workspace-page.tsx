@@ -1,5 +1,5 @@
+import type { Workspace } from '@tracker/client'
 import { EditableText } from '../../../shared/text/editable-text.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { LogoSetting } from '../logo/logo-setting.tsx'
 import { SettingRow, SettingsPage, settingText } from '../settings-page.tsx'
 import { useChangeWorkspace } from '../settings-queries.ts'

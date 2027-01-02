@@ -1,12 +1,11 @@
 // The light behind the top of the sidebar: the open team's avatar, or the open note's cover, large and blurred.
 // It stays dim enough for text on top, even for bright colors.
+import { findOpen, readLightKey, type Workspace } from '@tracker/client'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { findOpen } from '../../../notes/data/page-tree.ts'
 import { useOpenNote, usePages } from '../../../notes/data/use-pages.ts'
-import { PageLight, readLightKey } from '../../../notes/look/page-light.tsx'
+import { PageLight } from '../../../notes/look/page-light.tsx'
 import { useProjects } from '../../../project/project-tag.tsx'
 import { TeamAvatar } from '../../../team/avatar/team-avatar.tsx'
-import type { Workspace } from '../../../team/workspace-queries.ts'
 import { useOpenTeam } from '../group/use-open-team.ts'
 import type { Space } from './use-space.ts'
 

@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
+import { findOpen } from '@tracker/client'
 import { z } from 'zod'
-import { findOpen } from '../notes/data/page-tree.ts'
 import {
   type DocsPlace,
   deletedDocumentsQuery,

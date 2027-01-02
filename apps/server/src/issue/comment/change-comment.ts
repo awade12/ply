@@ -37,7 +37,7 @@ function changeOwnComment(
 export function editComment(database: Database, actorId: string, commentId: number, text: string) {
   return changeOwnComment(database, actorId, commentId, (detail) => {
     if (detail.deletedAt) throw notFound()
-    return text === detail.text ? detail : { text, editedAt: new Date().toISOString() }
+    return text === detail.text ? detail : { ...detail, text, editedAt: new Date().toISOString() }
   })
 }
 

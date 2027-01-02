@@ -1,7 +1,7 @@
 import { Extension, type Range } from '@tiptap/core'
 import { Suggestion } from '@tiptap/suggestion'
+import { findChoices, type SlashAction, type SlashChoice } from '@tracker/client'
 import { renderMenu, slashKey } from './render-menu.ts'
-import { findChoices, type SlashAction, type SlashChoice } from './slash-choices.ts'
 import { SlashList } from './slash-list.tsx'
 
 type Choose = (action: SlashAction, typed?: Range) => void

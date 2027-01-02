@@ -1,7 +1,7 @@
 // The library tells about a move before it saves the new position, so the position comes from the move itself.
 import type { DragDropEventHandlers } from '@dnd-kit/react'
+import { listInside, listUnder, type Page, type PagePlace } from '@tracker/client'
 import { useRef, useState } from 'react'
-import { listInside, listUnder, type Page, type PagePlace } from '../data/page-tree.ts'
 import type { Unfolded } from '../data/use-unfolded.ts'
 import { type Drop, findDrop, type RowBox } from './find-drop.ts'
 

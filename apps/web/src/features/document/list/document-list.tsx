@@ -1,17 +1,8 @@
 import { Link } from '@tanstack/react-router'
+import { type DocumentSummary, describeEditor, type Person } from '@tracker/client'
 import { motion } from 'motion/react'
-import { describeMoment } from '../../../shared/date/days.ts'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { PageMark } from '../../notes/look/page-mark.tsx'
-import { shortenName } from '../../person/describe-person.ts'
-import type { Person } from '../../team/workspace-queries.ts'
-import type { DocumentSummary } from '../documents-query.ts'
-
-export function describeEditor(document: DocumentSummary, people: Person[]) {
-  const editor = people.find(({ id }) => id === document.editorId)
-  const time = describeMoment(document.updatedAt)
-  return editor ? `${shortenName(editor)}, ${time}` : time
-}
 
 type DocumentListProps = {
   documents: DocumentSummary[]

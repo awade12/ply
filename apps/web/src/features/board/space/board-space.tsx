@@ -1,5 +1,6 @@
 // Excalidraw draws, and Ply brings its own tools. Its own menus and windows are hidden in
 // board.css, and closed here when one of its shortcuts opens them.
+import type { IssueContext, OpenDocument } from '@tracker/client'
 import '../canvas/board-files.ts'
 import { Excalidraw, FONT_FAMILY } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
@@ -11,9 +12,8 @@ import { createPortal } from 'react-dom'
 import { quick } from '../../../shared/motion/transitions.ts'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
-import { type OpenDocument, uploadImage } from '../../document/documents-query.ts'
+import { uploadImage } from '../../document/documents-query.ts'
 import { DocumentStatus } from '../../document/editor/document-status.tsx'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
 import type { BoardSlots } from '../board-screen.tsx'
 import { readColor } from '../canvas/board-colors.ts'
 import { pressKey } from '../canvas/draw.ts'

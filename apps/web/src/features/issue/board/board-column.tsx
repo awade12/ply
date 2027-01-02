@@ -1,11 +1,10 @@
 import { CollisionPriority } from '@dnd-kit/abstract'
 import { useDroppable } from '@dnd-kit/react'
+import { type Issue, type IssueContext, statusLabels } from '@tracker/client'
 import type { IssueStatus } from '@tracker/contract'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
-import type { IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
-import { StatusMark, statusLabels } from '../marks/status-mark.tsx'
+import { StatusMark } from '../marks/status-mark.tsx'
 import { IssueCard } from './issue-card.tsx'
 
 const maxDone = 20

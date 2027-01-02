@@ -1,11 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { type IssueContext, listMentionable } from '@tracker/client'
 import { useState } from 'react'
 import { Button } from '../../../../../shared/ui/button.tsx'
 import { MarkdownEditor } from '../../../../../shared/writing/markdown/markdown-editor.tsx'
 import { MarkdownText } from '../../../../../shared/writing/markdown/markdown-text.tsx'
-import { listMentionable } from '../../../../person/describe-person.ts'
 import { editComment } from '../../../data/comment-queries.ts'
-import type { IssueContext } from '../../../data/issue-context.ts'
 import { uploadIssueImage } from '../../../data/issue-queries.ts'
 
 type CommentTextProps = {

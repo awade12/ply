@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator'
-import { commentInput, reactionInput } from '@tracker/contract'
+import { commentInput, reactionInput, sendCommentInput } from '@tracker/contract'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { requireUser } from '../../account/session.ts'
@@ -16,14 +16,16 @@ const reactionPath = zValidator(
   z.object({ commentId: z.coerce.number().int().positive(), ...reactionInput.shape }),
 )
 const comment = zValidator('json', commentInput)
+const sentComment = zValidator('json', sendCommentInput)
 
 export function createCommentRoutes(services: Services) {
   const { database } = services
   return new Hono()
     .use(requireUser(services))
-    .post('/issues/:issueId/comments', issuePath, comment, async (context) => {
+    .post('/issues/:issueId/comments', issuePath, sentComment, async (context) => {
       const { issueId } = context.req.valid('param')
-      await addComment(database, context.var.user.id, issueId, context.req.valid('json').text)
+      const { text, key } = context.req.valid('json')
+      await addComment(database, context.var.user.id, issueId, text, key)
       return context.json({ saved: true }, 201)
     })
     .patch('/comments/:commentId', commentPath, comment, async (context) => {

@@ -1,11 +1,9 @@
+import { describeEvent, describeTime, type IssueContext, type IssueEvent } from '@tracker/client'
 import { useState } from 'react'
 import { Avatar } from '../../../../../shared/ui/avatar.tsx'
-import type { IssueContext } from '../../../data/issue-context.ts'
-import type { IssueEvent } from '../../../data/issue-queries.ts'
 import { CommentActions } from './comment-actions.tsx'
 import { ReactionList, ReactionPicker, useReactions } from './comment-reactions.tsx'
 import { CommentText } from './comment-text.tsx'
-import { describeEvent, describeTime } from './describe-event.ts'
 
 type ActivityItemProps = {
   event: IssueEvent

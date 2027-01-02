@@ -2,9 +2,10 @@
 import { createECDH, hkdfSync } from 'node:crypto'
 import { sendNotification, WebPushError } from 'web-push'
 import type { Environment } from '../environment.ts'
+import { createSendToPhone } from './phone/send-to-phone.ts'
 
 export type PushMessage = { title: string; body: string; url: string; tag: string }
-export type Device = { endpoint: string; publicKey: string; secret: string }
+export type Device = { endpoint: string; publicKey: string | null; secret: string | null }
 
 const goneStatuses = new Set([403, 404, 410])
 const keepSeconds = 86_400
@@ -21,11 +22,15 @@ export function createPushKeys(secret: string) {
   }
 }
 
-export function createSendPush({ APP_URL, AUTH_SECRET }: Environment) {
+export function createSendPush(environment: Environment) {
+  const { APP_URL, AUTH_SECRET } = environment
   const subject = APP_URL.startsWith('https:') ? APP_URL : 'mailto:tracker@example.com'
   const vapidDetails = { subject, ...createPushKeys(AUTH_SECRET) }
 
+  const sendToPhone = createSendToPhone(environment)
+
   return async ({ endpoint, publicKey, secret }: Device, message: PushMessage) => {
+    if (!publicKey || !secret) return sendToPhone(endpoint, message)
     try {
       await sendNotification(
         { endpoint, keys: { p256dh: publicKey, auth: secret } },

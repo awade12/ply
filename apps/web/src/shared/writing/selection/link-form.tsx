@@ -1,6 +1,6 @@
+import { readAddress } from '@tracker/client'
 import { type RefObject, useState } from 'react'
 import { Button } from '../../ui/button.tsx'
-import { readAddress } from './read-address.ts'
 
 type LinkFormProps = {
   address: string

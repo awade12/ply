@@ -1,4 +1,5 @@
 // The chat sits beside the page and stays there while the page changes. Without room for both, it lies on top.
+import type { IssueContext } from '@tracker/client'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   type ReactNode,
@@ -10,7 +11,6 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { cascade, unfold } from '../../shared/motion/transitions.ts'
-import type { IssueContext } from '../issue/data/issue-context.ts'
 import { AskContext } from './ask-context.ts'
 import { AskPanel } from './ask-panel.tsx'
 import { useChat } from './chat/use-chat.ts'

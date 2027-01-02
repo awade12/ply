@@ -1,11 +1,9 @@
 import { Link } from '@tanstack/react-router'
+import { type IssueContext, shortenName, type Team } from '@tracker/client'
 import { motion, useReducedMotion } from 'motion/react'
 import { gentle } from '../../../shared/motion/transitions.ts'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
 import { nobody } from '../../issue/view/view-search.ts'
-import { shortenName } from '../../person/describe-person.ts'
-import type { Team } from '../../team/workspace-queries.ts'
 import type { Recap } from '../data/recap-query.ts'
 
 type WhoHasMovesProps = {

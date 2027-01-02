@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
+import type { IssueContext } from '@tracker/client'
 import { SettingsPage } from '../settings-page.tsx'
 import { membersQuery } from '../settings-queries.ts'
 import { InviteSection } from './member/invite/invite-section.tsx'

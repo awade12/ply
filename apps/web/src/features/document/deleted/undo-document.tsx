@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import type { DocumentSummary } from '@tracker/client'
 import { UndoMessage } from '../../../shared/window/undo-message.tsx'
-import { type DocumentSummary, restoreDocument } from '../documents-query.ts'
+import { restoreDocument } from '../documents-query.ts'
 
 type UndoDocumentProps = { document?: DocumentSummary; onClose: () => void }
 

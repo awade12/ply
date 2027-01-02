@@ -1,4 +1,5 @@
 export * from './connect/assistant.ts'
+export * from './connect/phone.ts'
 export * from './connect/webhook.ts'
 export * from './issue.ts'
 export * from './linear/import-issues.ts'

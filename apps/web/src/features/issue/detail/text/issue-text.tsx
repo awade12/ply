@@ -1,5 +1,5 @@
+import type { Issue } from '@tracker/client'
 import { EditableText } from '../../../../shared/text/editable-text.tsx'
-import type { Issue } from '../../data/issue-queries.ts'
 import { useChangeIssue } from '../../data/use-change-issue.ts'
 import { IssueDescription } from './issue-description.tsx'
 

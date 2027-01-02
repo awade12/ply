@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
+import { findTeamOf, type Issue, type IssueContext } from '@tracker/client'
 import { hasEveryWord } from '../../quick-menu/list/match-text.tsx'
-import { findTeamOf, type IssueContext } from '../data/issue-context.ts'
-import { type Issue, issuesQuery } from '../data/issue-queries.ts'
+import { issuesQuery } from '../data/issue-queries.ts'
 
 const maxShown = 50
 

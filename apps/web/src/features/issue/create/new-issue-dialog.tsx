@@ -1,6 +1,6 @@
+import type { IssueContext } from '@tracker/client'
 import { useRef } from 'react'
 import { DialogWindow } from '../../../shared/window/dialog-window.tsx'
-import type { IssueContext } from '../data/issue-context.ts'
 import type { CreatedIssue } from '../data/issue-queries.ts'
 import { type IssueStart, NewIssueForm } from './new-issue-form.tsx'
 

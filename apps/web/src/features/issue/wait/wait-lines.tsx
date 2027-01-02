@@ -1,8 +1,6 @@
 import { Link } from '@tanstack/react-router'
+import { findBlockers, findTeamOf, type Issue, type IssueContext, isWaiting } from '@tracker/client'
 import { Fragment } from 'react'
-import { findTeamOf, type IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
-import { findBlockers, isWaiting } from './use-waits.ts'
 
 type LinkedIssue = Issue['waitsOn'][number] | Issue
 

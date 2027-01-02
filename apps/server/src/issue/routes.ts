@@ -1,8 +1,8 @@
 import { zValidator } from '@hono/zod-validator'
 import {
   changeIssuesInput,
-  createIssueInput,
   passIssueInput,
+  sendIssueInput,
   updateIssueInput,
 } from '@tracker/contract'
 import { Hono } from 'hono'
@@ -68,11 +68,12 @@ export function createIssueRoutes(services: Services) {
     .post(
       '/teams/:teamId/issues',
       teamPath,
-      zValidator('json', createIssueInput),
+      zValidator('json', sendIssueInput),
       async (context) => {
         const { teamId } = context.req.valid('param')
-        const input = context.req.valid('json')
-        return context.json(await createIssue(database, context.var.user.id, teamId, input), 201)
+        const { id, ...input } = context.req.valid('json')
+        const actorId = context.var.user.id
+        return context.json(await createIssue(database, actorId, teamId, input, { id }), 201)
       },
     )
     .post('/issues/change', zValidator('json', changeIssuesInput), async (context) => {

@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { tagColors, type Workspace } from '@tracker/client'
 import type { ProjectColor } from '@tracker/contract'
-import { tagColors } from '../../shared/color/tag-colors.ts'
-import type { Workspace } from '../team/workspace-queries.ts'
 import { projectsQuery } from './projects-query.ts'
 
 export function ProjectMark({ color }: { color?: ProjectColor }) {

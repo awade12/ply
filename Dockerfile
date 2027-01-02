@@ -4,6 +4,7 @@ RUN npm install --global pnpm@12.10.1
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
+COPY packages/client/package.json packages/client/
 COPY packages/contract/package.json packages/contract/
 COPY packages/database/package.json packages/database/
 RUN pnpm install --frozen-lockfile

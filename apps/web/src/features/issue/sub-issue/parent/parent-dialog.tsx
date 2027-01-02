@@ -1,5 +1,4 @@
-import type { IssueContext } from '../../data/issue-context.ts'
-import type { Issue } from '../../data/issue-queries.ts'
+import type { Issue, IssueContext } from '@tracker/client'
 import { IssuePicker } from '../../pick/issue-picker.tsx'
 import { canHold } from './can-hold.ts'
 

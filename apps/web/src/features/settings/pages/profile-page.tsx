@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { formatDay } from '@tracker/client'
 import { useState } from 'react'
-import { formatDay } from '../../../shared/date/days.ts'
 import { EditableText } from '../../../shared/text/editable-text.tsx'
 import { Button } from '../../../shared/ui/button.tsx'
 import { sessionQuery } from '../../account/session-query.ts'

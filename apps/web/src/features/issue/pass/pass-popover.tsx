@@ -1,9 +1,8 @@
 import { Popover } from '@base-ui/react/popover'
+import { type Person, shortenName } from '@tracker/client'
 import type { PassIssueInput } from '@tracker/contract'
 import { type FormEvent, type ReactElement, useState } from 'react'
 import { Button } from '../../../shared/ui/button.tsx'
-import { shortenName } from '../../person/describe-person.ts'
-import type { Person } from '../../team/workspace-queries.ts'
 import { PersonPicker } from './person-picker.tsx'
 
 type PassFormProps = { people: Person[]; onPass: (pass: PassIssueInput) => void }

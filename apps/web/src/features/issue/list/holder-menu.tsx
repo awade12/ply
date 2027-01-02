@@ -1,10 +1,8 @@
+import { describeHolder, findTeamOf, type Issue, type IssueContext } from '@tracker/client'
 import { AnimatePresence, motion } from 'motion/react'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { ChoiceMenu } from '../../../shared/ui/choice-menu.tsx'
 import { chooseHolder } from '../../person/holder-choices.tsx'
-import { describeHolder } from '../data/describe-holder.ts'
-import { findTeamOf, type IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
 
 type HolderMenuProps = {
   issue: Issue

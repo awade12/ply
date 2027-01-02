@@ -1,7 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
+import { readJson } from '@tracker/client'
 import { type FormEvent, useState } from 'react'
 import { authClient } from '../../shared/api/auth-client.ts'
-import { api, readJson } from '../../shared/api/client.ts'
+import { api } from '../../shared/api/client.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { TextField } from '../../shared/ui/text-field.tsx'
 

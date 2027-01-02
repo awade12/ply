@@ -1,5 +1,5 @@
+import type { Issue } from '@tracker/client'
 import { motion } from 'motion/react'
-import type { Issue } from '../data/issue-queries.ts'
 
 const maxBlocks = 10
 

@@ -1,12 +1,15 @@
 import { Link } from '@tanstack/react-router'
+import {
+  formatDay,
+  type Project,
+  projectStatusLabels,
+  readDay,
+  type Workspace,
+} from '@tracker/client'
 import { motion } from 'motion/react'
-import { formatDay, readDay } from '../../../shared/date/days.ts'
 import { rise } from '../../../shared/motion/transitions.ts'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
-import { projectStatusLabels } from '../project-choices.tsx'
 import { ProjectMark } from '../project-tag.tsx'
-import type { Project } from '../projects-query.ts'
 
 const percent = 100
 

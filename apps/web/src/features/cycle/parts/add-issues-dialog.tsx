@@ -1,12 +1,10 @@
+import { type Cycle, findTeamOf, type Issue, type IssueContext } from '@tracker/client'
 import { useRef, useState } from 'react'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { DialogWindow } from '../../../shared/window/dialog-window.tsx'
-import { findTeamOf, type IssueContext } from '../../issue/data/issue-context.ts'
-import type { Issue } from '../../issue/data/issue-queries.ts'
 import { useChangeIssue } from '../../issue/data/use-change-issue.ts'
 import { PriorityMark } from '../../issue/marks/priority-mark.tsx'
 import { StatusMark } from '../../issue/marks/status-mark.tsx'
-import type { Cycle } from '../cycles-query.ts'
 
 type AddIssuesDialogProps = {
   cycle: Cycle

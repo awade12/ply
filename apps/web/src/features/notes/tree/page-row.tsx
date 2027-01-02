@@ -1,10 +1,10 @@
 // Deep pages move in less, so their names keep some room.
 import { useDraggable } from '@dnd-kit/react'
+import type { Page } from '@tracker/client'
 import type { ReactNode } from 'react'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { SidebarLink } from '../../shell/sidebar/sidebar-item.tsx'
-import type { Page } from '../data/page-tree.ts'
 import { PageMark } from '../look/page-mark.tsx'
 import type { Drop } from './find-drop.ts'
 

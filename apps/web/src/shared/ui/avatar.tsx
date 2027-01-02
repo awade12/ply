@@ -1,13 +1,7 @@
+import { findPersonColor } from '@tracker/client'
 import { Icon } from './icon.tsx'
 
-const colors = ['#3f7f72', '#94713a', '#4a669e', '#7a5c9e', '#8a5560', '#55773f']
-
 const sizes = { small: 'size-5 text-[10px]', large: 'size-8 text-[13px]' }
-
-function colorFor(id: string) {
-  const total = [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0)
-  return colors[total % colors.length]
-}
 
 type AvatarProps = {
   person?: { id: string; name: string; isAgent?: boolean }
@@ -35,7 +29,7 @@ export function Avatar({ person, size = 'small' }: AvatarProps) {
   return (
     <span
       aria-hidden="true"
-      style={{ backgroundColor: colorFor(person.id) }}
+      style={{ backgroundColor: findPersonColor(person.id) }}
       className={`relative grid shrink-0 place-items-center rounded-full font-semibold text-white ${sizes[size]}`}
     >
       {person.name.charAt(0).toUpperCase()}

@@ -1,10 +1,11 @@
 import { queryOptions } from '@tanstack/react-query'
+import { readJson } from '@tracker/client'
 import type {
   ArrangeDocumentInput,
   CreateDocumentInput,
   SaveDocumentInput,
 } from '@tracker/contract'
-import { api, readJson } from '../../shared/api/client.ts'
+import { api } from '../../shared/api/client.ts'
 
 const projectRoute = api.projects[':projectId']
 const workspaceRoute = api.workspaces[':organizationId']
@@ -19,9 +20,6 @@ const loadDocuments = ({ organizationId, projectId }: DocsPlace) =>
     ? readJson(projectRoute.documents.$get({ param: { projectId } }))
     : readJson(workspaceRoute.documents.$get({ param: { organizationId } }))
 const loadDocument = (documentId: string) => readJson(route.$get({ param: { documentId } }))
-
-export type DocumentSummary = Awaited<ReturnType<typeof loadDocuments>>[number]
-export type OpenDocument = Awaited<ReturnType<typeof loadDocument>>
 
 export const documentsQuery = (place: DocsPlace) =>
   queryOptions({

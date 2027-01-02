@@ -1,6 +1,5 @@
-import { describeExactMoment } from '../../../shared/date/days.ts'
+import { describeExactMoment, type Person } from '@tracker/client'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
-import type { Person } from '../../team/workspace-queries.ts'
 import type { DocumentVersion } from '../documents-query.ts'
 
 type VersionListProps = {

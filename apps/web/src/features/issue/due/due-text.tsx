@@ -1,5 +1,4 @@
-import type { Issue } from '../data/issue-queries.ts'
-import { describeDue, isLate } from './describe-due.ts'
+import { describeDue, type Issue, isLate } from '@tracker/client'
 
 export function DueText({ issue }: { issue: Issue }) {
   const { dueOn, status } = issue

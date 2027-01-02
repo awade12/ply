@@ -1,9 +1,8 @@
+import { type IconName, type IssueContext, listHolders } from '@tracker/client'
 import type { ReactNode } from 'react'
 import { Avatar } from '../../../../shared/ui/avatar.tsx'
-import { Icon, type IconName } from '../../../../shared/ui/icon.tsx'
-import { listHolders } from '../../../person/describe-person.ts'
+import { Icon } from '../../../../shared/ui/icon.tsx'
 import { ProjectMark, useProjectChoices } from '../../../project/project-tag.tsx'
-import type { IssueContext } from '../../data/issue-context.ts'
 import { LabelMark } from '../../label/label-mark.tsx'
 import { type FilterKey, nobody } from '../view-search.ts'
 

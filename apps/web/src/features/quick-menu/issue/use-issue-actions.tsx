@@ -1,18 +1,24 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
+import {
+  describeBlockers,
+  describeDue,
+  describeHolder,
+  findTeamOf,
+  type IconName,
+  type Issue,
+  isWaiting,
+  statusLabels,
+} from '@tracker/client'
 import { useState } from 'react'
-import { Icon, type IconName } from '../../../shared/ui/icon.tsx'
+import { Icon } from '../../../shared/ui/icon.tsx'
 import { cyclesQuery } from '../../cycle/cycles-query.ts'
 import { useDeleteIssue } from '../../deleted/use-delete.ts'
-import { describeHolder } from '../../issue/data/describe-holder.ts'
-import { findTeamOf } from '../../issue/data/issue-context.ts'
-import { type Issue, issueQuery } from '../../issue/data/issue-queries.ts'
+import { issueQuery } from '../../issue/data/issue-queries.ts'
 import { useChangeIssue } from '../../issue/data/use-change-issue.ts'
-import { describeDue } from '../../issue/due/describe-due.ts'
 import { findLabels } from '../../issue/label/label-mark.tsx'
-import { StatusMark, statusLabels } from '../../issue/marks/status-mark.tsx'
+import { StatusMark } from '../../issue/marks/status-mark.tsx'
 import { describeCounts } from '../../issue/sub-issue/sub-issue-counts.tsx'
-import { describeBlockers, isWaiting } from '../../issue/wait/use-waits.ts'
 import type { MenuRow } from '../list/menu-row.tsx'
 import type { IssuePlace, IssueStepName, Menu } from '../menu-context.ts'
 

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { describeToday } from '@tracker/client'
 import { motion } from 'motion/react'
 import { useState } from 'react'
-import { describeToday } from '../../../shared/date/days.ts'
 import { cascade, rise } from '../../../shared/motion/transitions.ts'
 import { Segments } from '../../../shared/navigation/segments.tsx'
 import { Button } from '../../../shared/ui/button.tsx'

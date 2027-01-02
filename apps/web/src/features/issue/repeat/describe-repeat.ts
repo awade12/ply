@@ -1,5 +1,5 @@
+import { formatDay, readDay } from '@tracker/client'
 import { mostDaysEarly, type Repeat, type RepeatRhythm } from '@tracker/contract'
-import { formatDay, readDay } from '../../../shared/date/days.ts'
 
 const rhythmLabels: Record<RepeatRhythm, string> = {
   weekday: 'Every weekday',

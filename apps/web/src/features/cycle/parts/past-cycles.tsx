@@ -1,4 +1,4 @@
-import { type Cycle, describeDates } from '../cycles-query.ts'
+import { type Cycle, describeDates } from '@tracker/client'
 
 export function PastCycles({ cycles }: { cycles: Cycle[] }) {
   return (

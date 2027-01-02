@@ -1,12 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import type { Mention, Workspace } from '@tracker/client'
 import { stripMarkdown } from '@tracker/contract'
 import { AnimatePresence, motion } from 'motion/react'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { Button } from '../../../shared/ui/button.tsx'
 import { finishMention } from '../../issue/data/comment-queries.ts'
-import type { Workspace } from '../../team/workspace-queries.ts'
-import type { Mention } from '../moves-query.ts'
 
 type MentionListProps = { mentions: Mention[]; workspace: Workspace }
 

@@ -1,7 +1,7 @@
+import { findTeamOf, type IssueContext } from '@tracker/client'
 import { type RefObject, useId, useState } from 'react'
 import { useHighlight } from '../../../../shared/list/use-highlight.ts'
 import { Icon } from '../../../../shared/ui/icon.tsx'
-import { findTeamOf, type IssueContext } from '../../../issue/data/issue-context.ts'
 import { IssueFacts } from '../blocks/issue-facts.tsx'
 import { useLinkableIssues } from '../blocks/use-linkable-issues.ts'
 

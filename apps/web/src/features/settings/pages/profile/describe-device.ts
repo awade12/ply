@@ -1,5 +1,6 @@
 // Edge and Opera also call themselves Chrome, and Chrome calls itself Safari, so the order matters.
 const browsers: [RegExp, string][] = [
+  [/^Ply/, 'The Ply app'],
   [/Edg/, 'Edge'],
   [/OPR/, 'Opera'],
   [/Firefox|FxiOS/, 'Firefox'],

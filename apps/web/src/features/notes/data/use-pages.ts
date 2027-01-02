@@ -1,6 +1,8 @@
 // Moves show at once and are saved behind it. If a save fails, the list loads again.
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMatch, useNavigate } from '@tanstack/react-router'
+import { listInside, type Page, type PagePlace, putInPlace, type Workspace } from '@tracker/client'
 import type { ArrangeDocumentInput } from '@tracker/contract'
 import { useOfferUndo } from '../../deleted/undo-provider.tsx'
 import {
@@ -10,8 +12,6 @@ import {
   documentsQuery,
   restoreDocument,
 } from '../../document/documents-query.ts'
-import type { Workspace } from '../../team/workspace-queries.ts'
-import { listInside, type Page, type PagePlace, putInPlace } from './page-tree.ts'
 
 type NewPage = { parentId: string | null; isBoard: boolean }
 

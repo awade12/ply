@@ -82,6 +82,23 @@ In Coolify, add the image `rustfs/rustfs:1.1.0` with a volume at `/data`, on the
 
 If you raise `MAX_FILE_MB`, check what stands in front of Ply as well. nginx allows 1 MB until you change `client_max_body_size`, and Cloudflare's free plan stops at 100 MB.
 
+## Notifications on iPhones
+
+The [iPhone app](iphone-app.md) can tell people about their next move while it's closed. Your Ply sends those messages straight to Apple, so no other company sees them. Apple only accepts them from whoever signs the app, so this is for an app you [build yourself](iphone-app.md#build-it) with a paid Apple Developer account.
+
+1. On [developer.apple.com](https://developer.apple.com/account/resources/authkeys/list), open **Keys** and make one with **Apple Push Notifications service** turned on. For its environment, choose both.
+2. Download the key. Apple lets you do that once, so keep the file somewhere safe.
+3. Tell Ply about it:
+
+| Setting             | What it is                                                         |
+| ------------------- | ------------------------------------------------------------------ |
+| `APPLE_PUSH_KEY`    | The text in the file, on one line. The line breaks may be left out |
+| `APPLE_PUSH_KEY_ID` | The key's ID, 10 characters. It's also in the file's name          |
+| `APPLE_TEAM_ID`     | Your team's ID, 10 characters, under **Membership details**        |
+| `APPLE_APP_ID`      | The app's `bundleIdentifier`. Normally `com.wadeholdings.ply`      |
+
+Without these, everything else in the app works and it doesn't offer notifications.
+
 ## Sign in with GitHub
 
 Create an OAuth app in GitHub, with `https://ply.your-domain.com/api/auth/callback/github` as its callback address. Then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Leave them empty to hide the button.
@@ -98,6 +115,7 @@ Create an OAuth app in GitHub, with `https://ply.your-domain.com/api/auth/callba
 | `RESEND_API_KEY`, `SMTP_URL`, `MAIL_FROM`  | [Sending email](#email)                                                    |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | [Signing in with GitHub](#sign-in-with-github)                             |
 | `STORAGE_URL` and the rest                 | [Where files are kept](#files)                                             |
+| `APPLE_PUSH_KEY` and the rest              | [Notifications on iPhones](#notifications-on-iphones)                      |
 | `SIGN_UP_EMAILS`                           | [Who can join](#who-can-join) without an invite                            |
 | `WEBHOOKS_CAN_REACH_PRIVATE`               | Set it to `true` to let webhooks reach tools in your own network, like n8n |
 | `CLAUDE_API_URL`                           | Where the Ply agent reaches Claude, if you use a gateway of your own       |

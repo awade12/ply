@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
+import type { Workspace } from '@tracker/client'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { TeamAvatar } from '../../team/avatar/team-avatar.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { countIssues } from './count-issues.ts'
 
 type ImportResultProps = {

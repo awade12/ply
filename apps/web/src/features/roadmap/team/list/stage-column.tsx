@@ -1,7 +1,6 @@
+import type { Issue, IssueContext } from '@tracker/client'
 import type { RoadmapStage } from '@tracker/contract'
 import { AnimatePresence } from 'motion/react'
-import type { IssueContext } from '../../../issue/data/issue-context.ts'
-import type { Issue } from '../../../issue/data/issue-queries.ts'
 import { stageNames } from '../../data/arrange-roadmap.ts'
 import { RoadmapItem } from './roadmap-item.tsx'
 

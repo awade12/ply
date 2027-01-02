@@ -1,6 +1,6 @@
+import type { IssueContext } from '@tracker/client'
 import type { ChatModel } from '@tracker/contract'
 import { type RefObject, useEffect } from 'react'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
 import { useAssistantChanges } from '../assistant-queries.ts'
 import type { Chat } from '../chat/use-chat.ts'
 import { AddButton } from './files/add-button.tsx'

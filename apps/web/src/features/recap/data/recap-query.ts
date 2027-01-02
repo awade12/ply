@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { api, readJson } from '../../../shared/api/client.ts'
+import { readJson } from '@tracker/client'
+import { api } from '../../../shared/api/client.ts'
 import { chooseLastShown } from './weeks.ts'
 
 const loadRecap = (teamId: string, week: string) =>

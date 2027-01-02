@@ -1,9 +1,10 @@
 // What the person has open, in words for Claude and with a mark for the person.
+
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
+import type { IssueContext } from '@tracker/client'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { documentQuery } from '../../document/documents-query.ts'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
 import { PageMark } from '../../notes/look/page-mark.tsx'
 import { ProjectMark, useProjects } from '../../project/project-tag.tsx'
 import { useCurrentPlace } from '../../quick-menu/data/recent-places.ts'

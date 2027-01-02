@@ -1,5 +1,5 @@
+import { addDays, describeToday, readDay, writeDay } from '@tracker/client'
 import { useEffect, useRef, useState } from 'react'
-import { addDays, describeToday, readDay, writeDay } from '../../../shared/date/days.ts'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { weekdayOf } from './read-due-words.ts'

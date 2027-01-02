@@ -1,9 +1,10 @@
+import type { Issue } from '@tracker/client'
 import { useRef } from 'react'
 import {
   MarkdownEditor,
   type MarkdownHandle,
 } from '../../../../shared/writing/markdown/markdown-editor.tsx'
-import { type Issue, uploadIssueImage } from '../../data/issue-queries.ts'
+import { uploadIssueImage } from '../../data/issue-queries.ts'
 import { useSavedText } from './use-saved-text.ts'
 
 export function IssueDescription({ issue }: { issue: Issue }) {

@@ -1,5 +1,5 @@
+import { formatDay, readDay } from '@tracker/client'
 import { useState } from 'react'
-import { formatDay, readDay } from '../../../shared/date/days.ts'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { useChangeIssue } from '../../issue/data/use-change-issue.ts'
 import { findDueChoices } from '../../issue/due/read-due-words.ts'

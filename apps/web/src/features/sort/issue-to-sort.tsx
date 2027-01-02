@@ -1,16 +1,20 @@
 import { Link } from '@tanstack/react-router'
+import {
+  describeSuggestion,
+  formatDay,
+  type IssueContext,
+  listChoices,
+  type SortAnswer,
+  statusLabels,
+  type Team,
+  type UnsortedIssue,
+} from '@tracker/client'
 import type { SortChoice } from '@tracker/contract'
 import { useEffect, useRef, useState } from 'react'
-import { formatDay } from '../../shared/date/days.ts'
 import { MarkdownText } from '../../shared/writing/markdown/markdown-text.tsx'
-import type { IssueContext } from '../issue/data/issue-context.ts'
-import { statusLabels } from '../issue/marks/status-mark.tsx'
-import type { Team } from '../team/workspace-queries.ts'
-import { AnswerChoices, listChoices } from './answer/answer-choices.tsx'
+import { AnswerChoices } from './answer/answer-choices.tsx'
 import { GiveChoices } from './answer/give-choices.tsx'
 import { SuggestedAnswer } from './answer/suggested-answer.tsx'
-import { describeChoice } from './data/describe-choice.ts'
-import type { UnsortedIssue } from './data/sort-queries.ts'
 import { useSortKeys } from './data/use-sort-keys.ts'
 
 type IssueToSortProps = {
@@ -25,15 +29,13 @@ export function IssueToSort({ issue, team, context, hasCycle, onAnswer }: IssueT
   const { workspace, userId } = context
   const [isGiving, setIsGiving] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
-  const { suggestion } = issue
-  const suggested =
-    suggestion && describeChoice(suggestion.choice, { people: workspace.people, userId, hasCycle })
-  const gift = suggestion?.choice.answer === 'give' ? suggestion.choice : undefined
+  const suggested = describeSuggestion(issue, { people: workspace.people, userId, hasCycle })
+  const gift = suggested?.choice.answer === 'give' ? suggested.choice : undefined
   const choices = listChoices(hasCycle, issue.status === 'backlog')
 
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
 
-  function choose(answer: SortChoice['answer']) {
+  function choose(answer: SortAnswer) {
     if (answer === 'give') setIsGiving(true)
     else onAnswer({ answer })
   }
@@ -42,7 +44,7 @@ export function IssueToSort({ issue, team, context, hasCycle, onAnswer }: IssueT
     if (isGiving) return false
     const choice = choices[Number(key) - 1]
     if (choice) choose(choice.answer)
-    else if (key === 'enter' && suggestion && suggested) onAnswer(suggestion.choice)
+    else if (key === 'enter' && suggested) onAnswer(suggested.choice)
     else return false
     return true
   })
@@ -84,12 +86,11 @@ export function IssueToSort({ issue, team, context, hasCycle, onAnswer }: IssueT
           />
         ) : (
           <>
-            {suggestion && suggested && (
+            {suggested && (
               <SuggestedAnswer
-                title={suggested}
-                suggestion={suggestion}
-                people={workspace.people}
-                onAgree={() => onAnswer(suggestion.choice)}
+                title={suggested.title}
+                text={suggested.text}
+                onAgree={() => onAnswer(suggested.choice)}
               />
             )}
             <AnswerChoices choices={choices} onChoose={choose} />

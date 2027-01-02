@@ -1,0 +1,69 @@
+/* Everything see-through here goes from see-through to the background color, which gradients can't read from the theme. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+@import "@tracker/client/theme.css";
+
+@theme {
+  --font-sans: "Inter";
+  --font-title: "Inter Tight";
+
+  --color-canvas: #0b0c0d;
+  --color-float: #1d1e21;
+  --color-press: #2a2c30;
+  --color-quiet: #6e717a;
+  --color-idle: #9a9da6;
+}
+
+@utility fade-to-bottom {
+  background-image: linear-gradient(to bottom, #0b0c0d00 0%, #0b0c0d99 35%, #0b0c0d 72%);
+}
+
+@utility melt-up-canvas {
+  background-image: linear-gradient(
+    to top,
+    #0b0c0d00 0%,
+    #0b0c0d66 35%,
+    #0b0c0dd9 75%,
+    #0b0c0d 100%
+  );
+}
+
+@utility melt-down-canvas {
+  background-image: linear-gradient(
+    to bottom,
+    #0b0c0d00 0%,
+    #0b0c0d66 35%,
+    #0b0c0dd9 75%,
+    #0b0c0d 100%
+  );
+}
+
+@utility melt-up-raised {
+  background-image: linear-gradient(
+    to top,
+    #14151800 0%,
+    #14151866 35%,
+    #141518d9 75%,
+    #141518 100%
+  );
+}
+
+@utility melt-down-raised {
+  background-image: linear-gradient(
+    to bottom,
+    #14151800 0%,
+    #14151866 35%,
+    #141518d9 75%,
+    #141518 100%
+  );
+}
+
+@utility mask-up {
+  background-image: linear-gradient(to top, #0000 0%, #000 60%);
+}
+
+@utility mask-down {
+  background-image: linear-gradient(to bottom, #0000 0%, #000 60%);
+}

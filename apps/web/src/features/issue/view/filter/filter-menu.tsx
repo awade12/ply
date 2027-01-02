@@ -1,8 +1,8 @@
 import { Menu } from '@base-ui/react/menu'
+import type { IssueContext } from '@tracker/client'
 import { Button } from '../../../../shared/ui/button.tsx'
 import { Icon } from '../../../../shared/ui/icon.tsx'
 import { MenuPopup, menuRow } from '../../../../shared/window/menu-popup.tsx'
-import type { IssueContext } from '../../data/issue-context.ts'
 import type { FilterKey, ViewSearch } from '../view-search.ts'
 import { useFilters } from './use-filters.tsx'
 

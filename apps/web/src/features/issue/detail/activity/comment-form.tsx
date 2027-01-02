@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { type Issue, type IssueContext, listMentionable } from '@tracker/client'
 import { useRef, useState } from 'react'
 import { Button } from '../../../../shared/ui/button.tsx'
 import { Icon } from '../../../../shared/ui/icon.tsx'
@@ -6,10 +7,8 @@ import {
   MarkdownEditor,
   type MarkdownHandle,
 } from '../../../../shared/writing/markdown/markdown-editor.tsx'
-import { listMentionable } from '../../../person/describe-person.ts'
 import { addComment } from '../../data/comment-queries.ts'
-import type { IssueContext } from '../../data/issue-context.ts'
-import { type Issue, uploadIssueImage } from '../../data/issue-queries.ts'
+import { uploadIssueImage } from '../../data/issue-queries.ts'
 
 export function CommentForm({ issue, context }: { issue: Issue; context: IssueContext }) {
   const [text, setText] = useState('')

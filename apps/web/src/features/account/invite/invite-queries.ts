@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { api, readJson } from '../../../shared/api/client.ts'
+import { readJson } from '@tracker/client'
+import { api } from '../../../shared/api/client.ts'
 import { workspacesQuery } from '../../team/workspace-queries.ts'
 
 const route = api.invites[':inviteId']

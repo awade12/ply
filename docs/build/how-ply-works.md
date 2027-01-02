@@ -1,6 +1,6 @@
 # How Ply works
 
-One server, one database and one web app, all in TypeScript. This page shows where things are and how a change travels.
+One server, one database, a web app and an iPhone app, all in TypeScript. This page shows where things are and how a change travels.
 
 ## The parts
 
@@ -8,6 +8,8 @@ One server, one database and one web app, all in TypeScript. This page shows whe
 | ------------------- | ---------------------------------------------------------------------- |
 | `apps/web`          | The app in the browser: React, TanStack Router and Query, Tailwind     |
 | `apps/server`       | The API, sign-in, live updates, MCP and webhooks: Hono and Better Auth |
+| `apps/mobile`       | The iPhone app: Expo, React Native and NativeWind                      |
+| `packages/client`   | What the web and iPhone apps share: words, colors and changes          |
 | `packages/contract` | The rules for every input, used by both sides: Zod                     |
 | `packages/database` | Tables and migrations: Drizzle and Postgres                            |
 | `docs`              | These pages. The app builds its help from them                         |

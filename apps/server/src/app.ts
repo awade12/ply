@@ -7,6 +7,7 @@ import { secureHeaders } from 'hono/secure-headers'
 import { z } from 'zod'
 import { isInviteOnly } from './account/can-sign-up.ts'
 import { createDeviceRoutes } from './account/device/routes.ts'
+import { createPhoneRoutes } from './account/phone/routes.ts'
 import { createAgentRoutes } from './agent/routes.ts'
 import { createKeyRoutes } from './api-key/routes.ts'
 import { createAssistantRoutes } from './assistant/routes.ts'
@@ -49,6 +50,7 @@ function createApi(services: Services) {
       context.json({
         github: Boolean(environment.GITHUB_CLIENT_ID),
         inviteOnly: isInviteOnly(environment),
+        phoneApp: true,
       }),
     )
     .post('/local-sign-in-link', zValidator('json', z.object({ email: z.email() })), (context) => {
@@ -60,6 +62,7 @@ function createApi(services: Services) {
     .route('/roadmaps', createRoadmapRoutes(services))
     .route('/live', createLiveRoutes(services))
     .route('/mcp', createMcpRoute(services))
+    .route('/phone', createPhoneRoutes(services))
     .route('/', createDeviceRoutes(services))
     .route('/', createInviteRoutes(services))
     .route('/', createMemberRoutes(services))

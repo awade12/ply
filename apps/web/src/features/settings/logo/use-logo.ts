@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { api, readJson } from '../../../shared/api/client.ts'
+import { readJson } from '@tracker/client'
+import { api } from '../../../shared/api/client.ts'
 import { workspacesQuery } from '../../team/workspace-queries.ts'
 
 const route = api.workspaces[':organizationId'].logo

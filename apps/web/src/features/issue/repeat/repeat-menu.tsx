@@ -1,8 +1,7 @@
+import type { Issue, IssueContext } from '@tracker/client'
 import type { Repeat } from '@tracker/contract'
 import { type ReactElement, useRef } from 'react'
 import { PopoverWindow } from '../../../shared/window/popover-window.tsx'
-import type { IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
 import { RepeatEditor } from './repeat-editor.tsx'
 
 type RepeatMenuProps = {

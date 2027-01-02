@@ -1,5 +1,5 @@
+import type { Issue } from '@tracker/client'
 import { findStage, maxShipped, type RoadmapStage } from '@tracker/contract'
-import type { Issue } from '../../issue/data/issue-queries.ts'
 
 export const stageNames: Record<RoadmapStage, string> = {
   now: 'Now',

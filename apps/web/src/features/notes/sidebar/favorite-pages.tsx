@@ -1,7 +1,6 @@
+import type { Page, Workspace } from '@tracker/client'
 import type { Layout } from '../../shell/sidebar/arrange/use-layout.ts'
 import { SidebarLink } from '../../shell/sidebar/sidebar-item.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
-import type { Page } from '../data/page-tree.ts'
 import { PageMark } from '../look/page-mark.tsx'
 
 type FavoritePagesProps = {

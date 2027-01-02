@@ -1,10 +1,9 @@
+import type { Issue, IssueContext } from '@tracker/client'
 import { type RefObject, useId, useRef, useState } from 'react'
 import { useHighlight } from '../../../shared/list/use-highlight.ts'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { DialogWindow } from '../../../shared/window/dialog-window.tsx'
 import { IssueFacts } from '../../document/editor/blocks/issue-facts.tsx'
-import type { IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
 import { useIssueChoices } from './use-issue-choices.ts'
 
 type ExtraRow = { id: string; title: string; act: () => void }

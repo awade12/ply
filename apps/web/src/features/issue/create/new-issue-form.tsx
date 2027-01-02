@@ -1,17 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  describeDue,
+  type IssueContext,
+  listHolders,
+  shortenName,
+  type Team,
+} from '@tracker/client'
 import type { CreateIssueInput, IssueStatus } from '@tracker/contract'
 import { type FormEvent, type RefObject, useState } from 'react'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { chooseCycle } from '../../cycle/cycle-choices.tsx'
 import { useOpenCycle } from '../../cycle/cycles-query.ts'
-import { listHolders, shortenName } from '../../person/describe-person.ts'
 import { TeamAvatar } from '../../team/avatar/team-avatar.tsx'
-import type { Team } from '../../team/workspace-queries.ts'
 import { templatesQuery } from '../../template/template-queries.ts'
-import type { IssueContext } from '../data/issue-context.ts'
 import { type CreatedIssue, createIssue } from '../data/issue-queries.ts'
-import { describeDue } from '../due/describe-due.ts'
 import { DueMenu } from '../due/due-menu.tsx'
 import { statusChoices } from '../marks/choices.tsx'
 import { ChipButton } from './chip-button.tsx'

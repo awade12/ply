@@ -1,7 +1,8 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
+import { readJson } from '@tracker/client'
 import type { SearchPlace } from '@tracker/contract'
 import { useEffect, useState } from 'react'
-import { api, readJson } from '../../../shared/api/client.ts'
+import { api } from '../../../shared/api/client.ts'
 
 const settleMilliseconds = 90
 

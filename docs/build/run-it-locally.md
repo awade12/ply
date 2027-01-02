@@ -38,6 +38,10 @@ This opens a second copy at `http://127.0.0.1:3200`, with a made-up team and its
 
 To try files on issues too, run `pnpm storage:start` first. It needs Docker, and starts a private [RustFS](https://rustfs.com) on port 9020. For `pnpm dev`, fill in the `STORAGE_` settings in `.env` as it says there.
 
+## The iPhone app
+
+It's in `apps/mobile`, and needs a Mac with Xcode. [Ply on your iPhone](../start/iphone-app.md#build-it) says how to start it. To try it with sample work, run `pnpm demo` and sign in at `127.0.0.1:3200`.
+
 ## Commands
 
 | Command                  | What it does                                        |

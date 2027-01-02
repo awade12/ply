@@ -1,6 +1,5 @@
+import { tagColors, type Workspace } from '@tracker/client'
 import type { ProjectColor } from '@tracker/contract'
-import { tagColors } from '../../../shared/color/tag-colors.ts'
-import type { Workspace } from '../../team/workspace-queries.ts'
 
 export function LabelMark({ color }: { color?: ProjectColor }) {
   return (

@@ -1,6 +1,6 @@
+import type { SlashChoice } from '@tracker/client'
 import { Icon } from '../../ui/icon.tsx'
 import { MenuList, type MenuProps } from './menu-list.tsx'
-import type { SlashChoice } from './slash-choices.ts'
 
 export function SlashList(props: MenuProps<SlashChoice>) {
   return (

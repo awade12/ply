@@ -1,11 +1,8 @@
+import { describeToday, type Issue, type IssueContext, listHolders } from '@tracker/client'
 import { findNextRepeat, type Repeat, repeatRhythms } from '@tracker/contract'
 import { type ReactNode, type RefObject, useEffect, useState } from 'react'
-import { describeToday } from '../../../shared/date/days.ts'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
-import { listHolders } from '../../person/describe-person.ts'
-import type { IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
 import { DueCalendar } from '../due/due-calendar.tsx'
 import { describeEarly, describeNext, describeRhythm, listEarlyChoices } from './describe-repeat.ts'
 

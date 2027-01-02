@@ -1,11 +1,11 @@
 import type { Editor } from '@tiptap/core'
+import type { IssueContext } from '@tracker/client'
 import { type Ref, useImperativeHandle, useRef, useState } from 'react'
 import { AnchoredPopup } from '../../../../shared/writing/insert/anchored-popup.tsx'
 import type { IssueInsert } from '../../../../shared/writing/insert/insert-tools.tsx'
 import { placeBlock } from '../../../../shared/writing/insert/place-block.ts'
 import { NewIssueDialog } from '../../../issue/create/new-issue-dialog.tsx'
 import type { IssueStart } from '../../../issue/create/new-issue-form.tsx'
-import type { IssueContext } from '../../../issue/data/issue-context.ts'
 import { IssuePicker } from './issue-picker.tsx'
 
 const maxIssueTitle = 200

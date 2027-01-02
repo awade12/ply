@@ -1,16 +1,21 @@
 // Shows what an issue is doing right now on top of its shape. The shape underneath still does the
 // moving, picking and connecting, so only the name of the issue can be clicked here.
+
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { AppState, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { Link } from '@tanstack/react-router'
+import {
+  describeHolder,
+  describeMissing,
+  findTeamOf,
+  type Issue,
+  type IssueContext,
+} from '@tracker/client'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { quick } from '../../../shared/motion/transitions.ts'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
 import { useLinkableIssues } from '../../document/editor/blocks/use-linkable-issues.ts'
-import { describeHolder, describeMissing } from '../../issue/data/describe-holder.ts'
-import { findTeamOf, type IssueContext } from '../../issue/data/issue-context.ts'
-import type { Issue } from '../../issue/data/issue-queries.ts'
 import { StatusMark } from '../../issue/marks/status-mark.tsx'
 import { type Card, cardRadius, listCards } from './cards.ts'
 

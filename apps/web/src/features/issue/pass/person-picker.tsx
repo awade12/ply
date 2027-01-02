@@ -1,8 +1,7 @@
+import { type Person, shortenName } from '@tracker/client'
 import { motion } from 'motion/react'
 import { useId } from 'react'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
-import { shortenName } from '../../person/describe-person.ts'
-import type { Person } from '../../team/workspace-queries.ts'
 
 type PersonPickerProps = {
   people: Person[]

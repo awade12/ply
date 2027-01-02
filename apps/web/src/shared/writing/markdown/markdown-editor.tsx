@@ -1,6 +1,7 @@
 import { Placeholder } from '@tiptap/extensions'
 import { Slice } from '@tiptap/pm/model'
 import { EditorContent, useEditor } from '@tiptap/react'
+import { readPlainText } from '@tracker/client/markdown'
 import { type Ref, useImperativeHandle, useRef, useState } from 'react'
 import { markdownExtensions } from '../blocks/text-extensions.ts'
 import { type InsertHandle, InsertTools } from '../insert/insert-tools.tsx'
@@ -9,7 +10,7 @@ import { type UploadImage, useImages } from '../insert/use-images.ts'
 import { createMentionMenu, type MentionPerson } from '../mention/mention-menu.tsx'
 import { isMenuOpen } from '../menu/render-menu.ts'
 import { createSlashMenu } from '../menu/slash-menu.ts'
-import { readMarkdown, readPlainText, writeMarkdown } from './convert-markdown.ts'
+import { readMarkdown, writeMarkdown } from './convert-markdown.ts'
 
 export type MarkdownHandle = { show: (text: string) => void }
 

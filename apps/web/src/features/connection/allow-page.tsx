@@ -1,12 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import type { Workspace } from '@tracker/client'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { cascade, rise } from '../../shared/motion/transitions.ts'
 import { EntryPage } from '../../shared/page/entry-page.tsx'
 import { Button } from '../../shared/ui/button.tsx'
 import { WorkspaceLogo } from '../team/avatar/workspace-logo.tsx'
-import type { Workspace } from '../team/workspace-queries.ts'
 import { appRequestQuery, useAnswerApp } from './connection-queries.ts'
 
 type AllowPageProps = { request: string; email: string; workspaces: Workspace[] }

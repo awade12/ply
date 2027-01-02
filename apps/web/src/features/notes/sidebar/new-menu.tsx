@@ -3,7 +3,7 @@ import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { MenuPopup } from '../../../shared/window/menu-popup.tsx'
 import type { Pages } from '../data/use-pages.ts'
-import { IconArt } from '../look/page-mark.tsx'
+import { IconArt } from '../look/icon-art.tsx'
 
 const choices = [
   { isBoard: false, icon: 'book', name: 'Page', text: 'Write, plan and keep lists' },

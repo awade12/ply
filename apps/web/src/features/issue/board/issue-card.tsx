@@ -1,18 +1,22 @@
 import { useSortable } from '@dnd-kit/react/sortable'
 import { Link } from '@tanstack/react-router'
+import {
+  describeBlockers,
+  describeHolder,
+  findTeamOf,
+  formatDay,
+  type Issue,
+  type IssueContext,
+  isWaiting,
+} from '@tracker/client'
 import type { IssueStatus } from '@tracker/contract'
-import { formatDay } from '../../../shared/date/days.ts'
 import { Avatar } from '../../../shared/ui/avatar.tsx'
-import { describeHolder } from '../data/describe-holder.ts'
-import { findTeamOf, type IssueContext } from '../data/issue-context.ts'
-import type { Issue } from '../data/issue-queries.ts'
 import { DueText } from '../due/due-text.tsx'
 import { LabelNames } from '../label/label-mark.tsx'
 import { PriorityMark } from '../marks/priority-mark.tsx'
 import { SelectButton } from '../select/select-button.tsx'
 import { useSelection } from '../select/selection-context.tsx'
 import { SubIssueCounts } from '../sub-issue/sub-issue-counts.tsx'
-import { describeBlockers, isWaiting } from '../wait/use-waits.ts'
 
 const settle = { duration: 220, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' }
 

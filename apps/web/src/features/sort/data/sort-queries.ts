@@ -1,16 +1,11 @@
 import { queryOptions } from '@tanstack/react-query'
-import type { SortChoice, UndoSortInput } from '@tracker/contract'
-import { api, readJson } from '../../../shared/api/client.ts'
-
-const loadUnsorted = (teamId: string) =>
-  readJson(api.teams[':teamId'].unsorted.$get({ param: { teamId } }))
-
-export type UnsortedIssue = Awaited<ReturnType<typeof loadUnsorted>>[number]
+import { readJson } from '@tracker/client'
+import { api } from '../../../shared/api/client.ts'
 
 export const unsortedQuery = (teamId: string) =>
   queryOptions({
     queryKey: ['unsorted', teamId],
-    queryFn: () => loadUnsorted(teamId),
+    queryFn: () => readJson(api.teams[':teamId'].unsorted.$get({ param: { teamId } })),
     staleTime: 0,
   })
 
@@ -27,9 +22,3 @@ export const holdingQuery = (organizationId: string) =>
     queryFn: () =>
       readJson(api.moves[':organizationId'].counts.$get({ param: { organizationId } })),
   })
-
-export const sendSort = (issueId: string, json: SortChoice) =>
-  readJson(api.issues[':issueId'].sort.$post({ param: { issueId }, json }))
-
-export const sendUndo = (issueId: string, json: UndoSortInput) =>
-  readJson(api.issues[':issueId'].unsort.$post({ param: { issueId }, json }))

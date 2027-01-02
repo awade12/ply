@@ -1,6 +1,6 @@
 import { Extension, type JSONContent } from '@tiptap/core'
 import { EditorContent, useEditor } from '@tiptap/react'
-import type { IssueContext } from '../../issue/data/issue-context.ts'
+import type { IssueContext } from '@tracker/client'
 import { documentExtensions } from '../editor/blocks/extensions.ts'
 import { IssueBlockContext } from '../editor/blocks/issue-block.tsx'
 import { compareBlocks } from './compare-content.ts'

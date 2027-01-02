@@ -1,11 +1,10 @@
 import { Menu } from '@base-ui/react/menu'
 import { useNavigate } from '@tanstack/react-router'
+import type { Page, Workspace } from '@tracker/client'
 import { Button } from '../../../shared/ui/button.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { MenuPopup, menuRow } from '../../../shared/window/menu-popup.tsx'
 import { useMoveDocument } from '../../document/actions/use-move-document.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
-import type { Page } from '../data/page-tree.ts'
 import type { Pages } from '../data/use-pages.ts'
 
 type PageOptionsProps = { page: Page; pages: Pages; workspace: Workspace }

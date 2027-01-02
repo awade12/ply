@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
+import type { Workspace } from '@tracker/client'
 import { useSearch } from '../../quick-menu/data/search-query.ts'
 import { MatchedText } from '../../quick-menu/list/match-text.tsx'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { PageMark } from '../look/page-mark.tsx'
 
 type FoundNotesProps = { words: string; workspace: Workspace; onLeave: () => void }

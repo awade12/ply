@@ -1,7 +1,8 @@
 // A project's docs offer that project's issues. A note without a project can show any issue in the workspace.
+
 import { useQueries, useQuery } from '@tanstack/react-query'
-import type { IssueContext } from '../../../issue/data/issue-context.ts'
-import { type Issue, issuesQuery, projectIssuesQuery } from '../../../issue/data/issue-queries.ts'
+import type { Issue, IssueContext } from '@tracker/client'
+import { issuesQuery, projectIssuesQuery } from '../../../issue/data/issue-queries.ts'
 
 type Loaded = { data?: Issue[] }
 

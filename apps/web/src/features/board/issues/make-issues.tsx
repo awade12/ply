@@ -1,10 +1,10 @@
+import type { Team, Workspace } from '@tracker/client'
 import { useState } from 'react'
 import { Button } from '../../../shared/ui/button.tsx'
 import { ChoiceMenu } from '../../../shared/ui/choice-menu.tsx'
 import { Icon } from '../../../shared/ui/icon.tsx'
 import { useOpenTeam } from '../../shell/sidebar/group/use-open-team.ts'
 import { TeamAvatar } from '../../team/avatar/team-avatar.tsx'
-import type { Team, Workspace } from '../../team/workspace-queries.ts'
 import type { Made } from './use-note-issues.ts'
 
 const describeCount = (count: number) => (count === 1 ? '1 issue' : `${count} issues`)

@@ -1,6 +1,6 @@
+import type { Workspace } from '@tracker/client'
 import { motion, useReducedMotion } from 'motion/react'
 import { unfold } from '../../../shared/motion/transitions.ts'
-import type { Workspace } from '../../team/workspace-queries.ts'
 import { SidebarSpace } from './space/sidebar-space.tsx'
 import type { Space } from './space/use-space.ts'
 

@@ -1,5 +1,7 @@
 // A reaction shows right away, and the page asks the server for the real list afterwards.
+
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { IssueContext, IssueDetail, IssueEvent } from '@tracker/client'
 import { type ReactionName, reactions } from '@tracker/contract'
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef } from 'react'
@@ -7,8 +9,6 @@ import { Button } from '../../../../../shared/ui/button.tsx'
 import { Icon } from '../../../../../shared/ui/icon.tsx'
 import { PopoverWindow } from '../../../../../shared/window/popover-window.tsx'
 import { changeReaction } from '../../../data/comment-queries.ts'
-import type { IssueContext } from '../../../data/issue-context.ts'
-import type { IssueDetail, IssueEvent } from '../../../data/issue-queries.ts'
 
 type Reactions = IssueEvent['reactions']
 type Change = { name: ReactionName; isOn: boolean }
